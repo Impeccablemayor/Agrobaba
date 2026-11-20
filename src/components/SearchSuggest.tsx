@@ -10,6 +10,8 @@ interface SearchSuggestProps {
   placeholder?: string;
   inputClassName?: string;
   autoFocus?: boolean;
+  /** Accessible name for the input when no visible <label> is attached (screen readers). */
+  ariaLabel?: string;
 }
 
 const GROUP_CONFIG: Record<SuggestGroupType, { icon: string; color: string }> = {
@@ -20,7 +22,7 @@ const GROUP_CONFIG: Record<SuggestGroupType, { icon: string; color: string }> = 
   popular: { icon: 'fa-fire', color: 'var(--accent)' },
 };
 
-export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope = 'products', placeholder, inputClassName, autoFocus }: SearchSuggestProps) {
+export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope = 'products', placeholder, inputClassName, autoFocus, ariaLabel }: SearchSuggestProps) {
   const [groups, setGroups] = useState<SuggestGroup[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
@@ -100,6 +102,7 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
         type="text"
         className={inputClassName}
         placeholder={placeholder}
+        aria-label={ariaLabel}
         value={value}
         autoFocus={autoFocus}
         autoComplete="off"

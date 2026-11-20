@@ -33,8 +33,12 @@ export function Layout() {
     );
   }
 
+  // Leaf & Loam redesign is rolled out page by page: the theme class re-defines the colour and type
+  // tokens only where it is set, so other pages keep today's look until they are redesigned.
+  const isLeafLoam = pathname === '/';
+
   return (
-    <div className="app-layout-wrapper">
+    <div className={isLeafLoam ? 'app-layout-wrapper theme-leaf-loam' : 'app-layout-wrapper'}>
       {phase === 'degraded' && (
         <div className="server-unavailable-banner" role="alert">
           <span>

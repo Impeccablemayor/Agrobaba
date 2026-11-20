@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, timeAgo, roleLabel } from '../lib/format';
 import { useAuth } from '../contexts/AuthContext';
 import { deleteDemand } from '../lib/demands';
@@ -47,7 +47,8 @@ export const DemandCard = memo(function DemandCard({ demand, onDeleted }: { dema
         </button>
       )}
       {demand.buyerRole && <div className="demand-poster">Demand by {roleLabel(demand.buyerRole)}</div>}
-      <h4>{demand.title}</h4>
+      {/* Real link for keyboard and screen-reader users; same destination as the card's onClick. */}
+      <h4><Link to={`/demands/${demand.id}`} onClick={(e) => e.stopPropagation()}>{demand.title}</Link></h4>
       <p>
         {demand.description.substring(0, 100)}
         {demand.description.length > 100 ? '...' : ''}

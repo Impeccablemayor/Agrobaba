@@ -68,7 +68,7 @@ export function NotificationBell() {
         type="button"
         className="nav-action-icon"
         title="Notifications"
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         onClick={toggleOpen}
       >
         <i className="fa-regular fa-bell"></i>

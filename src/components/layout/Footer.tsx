@@ -22,10 +22,10 @@ export function Footer() {
               </span>
             </Link>
             <p className="footer-tagline">
-              Connecting verified farmers, buyers, agro-dealers, and service providers across Nigeria. Direct agricultural commerce, transparent pricing, and secure trade.
+              Connecting farmers, agro-dealers, agricultural service providers and buyers across Nigeria. Direct agricultural trade with clear prices and quantities.
             </p>
             <div className="footer-trust-pill">
-              <i className="fa-solid fa-shield-halved"></i> Escrow Protected Transactions
+              <i className="fa-solid fa-lock"></i> Online payments processed by Flutterwave
             </div>
             <div className="footer-social-links">
               <a href="https://facebook.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">

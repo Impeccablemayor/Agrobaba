@@ -168,7 +168,8 @@ export function Navbar() {
             ) : (
               <div className="user-nav-actions">
                 {/* Messages */}
-                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label="Messages">
+                {/* Accessible name includes the visible count (WCAG 2.5.3 label in name). */}
+                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label={unreadCount > 0 ? `Messages, ${unreadCount} unread` : 'Messages'}>
                   <i className="fa-regular fa-comment-dots"></i>
                   {unreadCount > 0 && <span className="nav-counter-badge">{unreadCount}</span>}
                 </Link>
@@ -179,7 +180,7 @@ export function Navbar() {
                 </div>
 
                 {/* Cart */}
-                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label="Shopping Cart">
+                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label={count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'}>
                   <i className="fa-solid fa-cart-shopping"></i>
                   {count > 0 && <span className="nav-counter-badge">{count}</span>}
                 </Link>

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, starString } from '../lib/format';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -95,7 +95,9 @@ export const ProductCard = memo(function ProductCard({
 
         {/* Product Title */}
         <h3 className="card-name" title={product.name}>
-          {product.name}
+          {/* A real link so keyboard and screen-reader users can open the listing (the card's own
+              onClick only works with a mouse or touch). Same destination as the card. */}
+          <Link to={detailPath} onClick={(e) => e.stopPropagation()}>{product.name}</Link>
         </h3>
 
         {/* Recommendation Reason tag if applicable */}
