@@ -178,17 +178,25 @@
 .hp-btn-ghost-light:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
 /* ---------------- Hero ---------------- */
-/* Experiment: brand-green side panels on wide screens (founder request). The warm hero content sits in the
-   centred container; the green shows only where the screen is wider than the container (1240px). */
-.hp-hero { background: var(--primary); padding: 0; }
-.hp-hero > .container {
-  /* Warm ground with a soft amber glow: amber is felt on the first screen without large saturated areas. */
-  background:
-    radial-gradient(ellipse 75% 60% at 100% 0%, rgba(var(--accent-rgb), 0.38) 0%, rgba(var(--accent-rgb), 0) 70%),
-    radial-gradient(ellipse 55% 45% at 0% 100%, rgba(var(--accent-rgb), 0.18) 0%, rgba(var(--accent-rgb), 0) 70%),
-    linear-gradient(180deg, var(--warm-white) 0%, var(--bg) 100%);
-  padding-block: 28px 32px;
-}
+/* Experiment: the whole hero is brand green with white text (founder request). No amber glow on green
+   (amber + green blends to olive); amber stays crisp in the search button, chips and photo frame.
+   Contrast: white 6.54-9.88:1, #E6F1EA 5.65-8.54:1 across the gradient; amber focus ring 3.1:1. */
+.hp-hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); padding: 0; color: #fff; }
+.hp-hero > .container { padding-block: 28px 32px; }
+.hp-hero :focus-visible { outline-color: var(--accent); }
+.hp .hp-hero .hp-h1 { color: #fff; }
+.hp-hero .hp-lede,
+.hp-hero .hp-popular-label,
+.hp-hero .hp-pay-note { color: #E6F1EA; }
+.hp-hero .hp-pay-note i { color: var(--accent); }
+.hp-hero .hp-search { border-color: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35); }
+.hp-hero .hp-search:focus-within { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.55); }
+.hp-hero .hp-search-icon { color: var(--primary); }
+.hp-hero .hp-btn-primary { background: #fff; color: var(--primary); }
+.hp-hero .hp-btn-primary:hover { background: var(--primary-light); color: var(--primary-dark); }
+.hp-hero .hp-btn-secondary { background: transparent; color: #fff; border-color: #fff; }
+.hp-hero .hp-btn-secondary:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hp-hero .hp-hero-media { background: var(--primary-dark); }
 .hp-hero-grid { display: grid; gap: 28px; align-items: center; }
 .hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
 .hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; }
