@@ -26,8 +26,10 @@
   --accent-dark: #D4880F;     /* amber hover fill */
   --accent-light: #FFF8EE;
   --accent-ink: #7A4C04;      /* amber family as text: 6.96:1 on #FFF8EE */
-  --accent-soft: #FFE9C2;     /* amber chips/tiles: #1A1A1A 14.7:1, #374151 8.7:1 */
-  --accent-wash: #FFF3DC;     /* warm section ground: #374151 9.4:1, green 5.95:1 */
+  /* Amber experiment (branch feature/ui-ux-amber-experiment; base = tag homepage-base-1):
+     richer amber tints. Was #FFE9C2 / #FFF3DC. */
+  --accent-soft: #FFDFA3;     /* amber chips/tiles: #1A1A1A 13.5:1, brown 8.1:1 */
+  --accent-wash: #FFE3AD;     /* "How buying works" ground: #374151 8.3:1, green 5.25:1 */
   --warm-white: #FFF8EE;      /* hero / warm sections: muted 4.58:1, green 6.2:1 */
 
   /* Neutrals */
@@ -75,7 +77,7 @@
 /* ---------------- Header (shared component, homepage scope) ---------------- */
 .theme-leaf-loam .site-header {
   background: var(--bg);
-  border-top: 4px solid var(--accent);   /* brand stripe: amber over the green-led header */
+  border-top: 6px solid var(--accent);   /* brand stripe: amber over the green-led header */
   border-bottom: 1px solid var(--border-mid);
   box-shadow: none;
 }
@@ -113,7 +115,7 @@
 /* Mobile bottom tab bar */
 .theme-leaf-loam .mobile-bottom-nav { background: var(--bg); border-top: 1px solid var(--border-mid); box-shadow: 0 -4px 14px rgba(26, 26, 26, 0.06); }
 .theme-leaf-loam .bottom-nav-item { color: var(--muted); font-size: 12px; min-height: 48px; }
-.theme-leaf-loam .bottom-nav-item.active { color: var(--primary); }
+.theme-leaf-loam .bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* ---------------- Page shell ---------------- */
 .theme-leaf-loam .main-content-area { background: var(--bg); }
@@ -144,8 +146,19 @@
 .hp-h2 i { color: var(--primary); font-size: 0.8em; }
 /* Recurring brand mark: a short amber bar under every section heading. */
 .hp-section-head .hp-h2::after {
-  content: ""; display: block; width: 44px; height: 4px; margin-top: 10px; border-radius: 2px; background: var(--accent);
+  content: ""; display: block; width: 64px; height: 6px; margin-top: 10px; border-radius: 3px; background: var(--accent);
 }
+
+/* Amber strip under the hero (experiment): saturated but short, always dark text (8.26:1). */
+.hp-strip { background: var(--accent); color: var(--text); }
+.hp-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-block: 14px; }
+.hp-strip-text { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.5; min-width: 0; }
+.hp-strip-text i { margin-top: 4px; color: var(--text); }
+.hp-strip-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font-size: 15px; font-weight: 800; text-decoration: none; border: 2px solid var(--text);
+}
+.hp-strip-btn:hover { background: var(--text); color: var(--bg); }
 .hp-section-intro { margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--text-secondary); max-width: 62ch; }
 
 /* Buttons */
@@ -168,7 +181,8 @@
 .hp-hero {
   /* Warm ground with a soft amber glow: amber is felt on the first screen without large saturated areas. */
   background:
-    radial-gradient(ellipse 70% 55% at 100% 0%, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0) 70%),
+    radial-gradient(ellipse 75% 60% at 100% 0%, rgba(var(--accent-rgb), 0.38) 0%, rgba(var(--accent-rgb), 0) 70%),
+    radial-gradient(ellipse 55% 45% at 0% 100%, rgba(var(--accent-rgb), 0.18) 0%, rgba(var(--accent-rgb), 0) 70%),
     linear-gradient(180deg, var(--warm-white) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
   padding: 28px 0 32px;
@@ -192,9 +206,9 @@
 .hp-search .hp-search-input:focus-visible { outline: none; }
 .hp-search-btn {
   flex-shrink: 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-sm);
-  background: var(--primary); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: var(--accent); color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer;   /* 8.26:1 */
 }
-.hp-search-btn:hover { background: var(--primary-dark); }
+.hp-search-btn:hover { background: var(--accent-dark); color: var(--text); }   /* 6.07:1 */
 
 /* Phones: one scrollable row so the main actions stay on the first screen; wraps from 640px. */
 .hp-popular {
@@ -207,7 +221,7 @@
 .hp-popular-label { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
 .hp-chip {
   display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
-  border-radius: 999px; border: 1px solid rgba(var(--accent-rgb), 0.55); background: var(--accent-soft);
+  border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft);
   font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none;
 }
 .hp-chip:hover { border-color: var(--accent-dark); background: var(--accent); color: var(--text); }
@@ -220,8 +234,8 @@
 .hp-pay-note i { color: var(--primary); margin-top: 3px; }
 
 .hp-hero-media {
-  margin: 0 8px 8px 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light);
-  box-shadow: 8px 8px 0 0 var(--accent);   /* amber frame offset behind the photo */
+  margin: 0 12px 12px 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light);
+  box-shadow: 12px 12px 0 0 var(--accent);   /* amber frame offset behind the photo */
 }
 .hp-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .hp-hero-caption {
@@ -258,7 +272,7 @@
 .hp .hp-cat:hover { border-color: rgba(var(--primary-rgb), 0.45); background: var(--primary-subtle); color: var(--text); transform: none; box-shadow: none; }
 .hp-cat-icon {
   flex-shrink: 0; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
-  background: var(--primary-light); color: var(--primary); font-size: 18px;
+  background: var(--accent-soft); color: var(--earth-brown); font-size: 18px;   /* experiment: amber tiles (was light green) */
 }
 .hp-cat-text { display: grid; gap: 2px; min-width: 0; }
 .hp-cat-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
@@ -268,7 +282,7 @@
 .hp-cat-all .hp-cat-icon { background: var(--accent); color: var(--text); }
 .hp .hp-cat-all:hover .hp-cat-icon { background: var(--bg); }
 .hp-cat-all .hp-cat-note { color: var(--text-secondary); }
-.hp .hp-cat:not(.hp-cat-all):hover .hp-cat-icon { background: var(--accent-soft); }
+.hp .hp-cat:not(.hp-cat-all):hover .hp-cat-icon { background: var(--accent); color: var(--text); }
 
 /* Profile prompt */
 .hp-prompt {
@@ -385,7 +399,7 @@
 .hp-band-side h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #fff; }
 
 /* ---------------- Footer (shared component, homepage scope) ---------------- */
-.theme-leaf-loam .site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 0; }
+.theme-leaf-loam .site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 6px solid var(--accent); }
 .theme-leaf-loam .site-footer h4 { color: #fff; font-size: 16px; }
 .theme-leaf-loam .footer-tagline { color: #E8D9CB; font-size: 15px; line-height: 1.6; }
 .theme-leaf-loam .footer-col a,
@@ -444,7 +458,7 @@
   .hp-demand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hp-hero-media img { aspect-ratio: 4 / 3.4; }
   .hp .hp-h1 { max-width: 20ch; }
-  .hp-hero-media { margin: 0 14px 14px 0; box-shadow: 14px 14px 0 0 var(--accent); }
+  .hp-hero-media { margin: 0 20px 20px 0; box-shadow: 20px 20px 0 0 var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

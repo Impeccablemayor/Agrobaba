@@ -226,6 +226,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* AMBER STRIP (experiment): points buyers to the Demand Board, an existing feature */}
+      <section className="hp-strip" aria-label="Post a buyer demand">
+        <div className="container hp-strip-inner">
+          <p className="hp-strip-text">
+            <i className="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+            <span><strong>Can&apos;t find what you need?</strong> Post it on the Demand Board and let sellers respond.</span>
+          </p>
+          <Link to="/demands/new" className="hp-strip-btn">
+            Post a demand <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </Link>
+        </div>
+      </section>
+
       {/* CATEGORIES: straight after the hero so discovery starts on the first scroll */}
       <section className="hp-section" aria-labelledby="hp-cat-title">
         <div className="container">
