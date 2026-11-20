@@ -178,14 +178,16 @@
 .hp-btn-ghost-light:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
 /* ---------------- Hero ---------------- */
-.hp-hero {
+/* Experiment: brand-green side panels on wide screens (founder request). The warm hero content sits in the
+   centred container; the green shows only where the screen is wider than the container (1240px). */
+.hp-hero { background: var(--primary); padding: 0; }
+.hp-hero > .container {
   /* Warm ground with a soft amber glow: amber is felt on the first screen without large saturated areas. */
   background:
     radial-gradient(ellipse 75% 60% at 100% 0%, rgba(var(--accent-rgb), 0.38) 0%, rgba(var(--accent-rgb), 0) 70%),
     radial-gradient(ellipse 55% 45% at 0% 100%, rgba(var(--accent-rgb), 0.18) 0%, rgba(var(--accent-rgb), 0) 70%),
     linear-gradient(180deg, var(--warm-white) 0%, var(--bg) 100%);
-  border-bottom: 1px solid var(--border);
-  padding: 28px 0 32px;
+  padding-block: 28px 32px;
 }
 .hp-hero-grid { display: grid; gap: 28px; align-items: center; }
 .hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
@@ -440,7 +442,7 @@
   .hp-grid { gap: 16px; }
 }
 @media (min-width: 768px) {
-  .hp-hero { padding: 40px 0 44px; }
+  .hp-hero > .container { padding-block: 40px 44px; }
   .hp-section { padding: 52px 0; }
   .hp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hp-hero-media img { aspect-ratio: 21 / 9; }
