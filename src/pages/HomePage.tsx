@@ -155,7 +155,6 @@ export default function HomePage() {
       <section className="hp-hero" aria-labelledby="hp-hero-title">
         <div className="container hp-hero-grid">
           <div className="hp-hero-copy">
-            <p className="hp-kicker">Nigeria&apos;s agricultural marketplace</p>
             {/* `hero-main-title` / `category-feature-card` are kept only as hooks for e2e/marketplace.spec.ts. */}
             <h1 id="hp-hero-title" className="hp-h1 hero-main-title">
               Buy and sell farm produce, inputs and services across Nigeria

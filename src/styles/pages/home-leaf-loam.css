@@ -175,12 +175,6 @@
 }
 .hp-hero-grid { display: grid; gap: 28px; align-items: center; }
 .hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
-.hp-kicker {
-  margin: 0; justify-self: start; font-size: 14px; font-weight: 700; color: var(--text);
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--accent); padding: 6px 14px 6px 10px; border-radius: 999px;   /* dark text 8.26:1 */
-}
-.hp-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--earth-brown); }
 .hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; }
 
 .hp-search {
