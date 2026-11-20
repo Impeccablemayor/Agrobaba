@@ -296,7 +296,7 @@ export default function HomePage() {
 
       {/* DEMANDS YOU COULD FULFILL */}
       {matchingDemands.length > 0 && (
-        <section className="hp-section hp-section-soft">
+        <section className="hp-section hp-section-warm">
           <div className="container">
             <SectionHead
               title="Buyer demands you can supply"
@@ -367,7 +367,7 @@ export default function HomePage() {
 
       {/* FRESH PRODUCE RAIL */}
       {produceRail.length > 0 && (
-        <section className="hp-section hp-section-soft">
+        <section className="hp-section hp-section-green">
           <div className="container">
             <SectionHead
               title="Fresh farm produce"
@@ -404,7 +404,7 @@ export default function HomePage() {
       )}
 
       {/* HOW BUYING WORKS (accurate to today's order flow) */}
-      <section className="hp-section hp-section-soft" aria-labelledby="hp-how-title">
+      <section className="hp-section hp-section-amber" aria-labelledby="hp-how-title">
         <div className="container">
           <div className="hp-section-head">
             <div>

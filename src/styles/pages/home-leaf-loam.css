@@ -26,6 +26,9 @@
   --accent-dark: #D4880F;     /* amber hover fill */
   --accent-light: #FFF8EE;
   --accent-ink: #7A4C04;      /* amber family as text: 6.96:1 on #FFF8EE */
+  --accent-soft: #FFE9C2;     /* amber chips/tiles: #1A1A1A 14.7:1, #374151 8.7:1 */
+  --accent-wash: #FFF3DC;     /* warm section ground: #374151 9.4:1, green 5.95:1 */
+  --warm-white: #FFF8EE;      /* hero / warm sections: muted 4.58:1, green 6.2:1 */
 
   /* Neutrals */
   --bg: #FFFFFF;
@@ -72,6 +75,7 @@
 /* ---------------- Header (shared component, homepage scope) ---------------- */
 .theme-leaf-loam .site-header {
   background: var(--bg);
+  border-top: 4px solid var(--accent);   /* brand stripe: amber over the green-led header */
   border-bottom: 1px solid var(--border-mid);
   box-shadow: none;
 }
@@ -138,6 +142,10 @@
   text-wrap: balance;
 }
 .hp-h2 i { color: var(--primary); font-size: 0.8em; }
+/* Recurring brand mark: a short amber bar under every section heading. */
+.hp-section-head .hp-h2::after {
+  content: ""; display: block; width: 44px; height: 4px; margin-top: 10px; border-radius: 2px; background: var(--accent);
+}
 .hp-section-intro { margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--text-secondary); max-width: 62ch; }
 
 /* Buttons */
@@ -158,17 +166,21 @@
 
 /* ---------------- Hero ---------------- */
 .hp-hero {
-  background: linear-gradient(180deg, var(--primary-subtle) 0%, var(--bg) 100%);
+  /* Warm ground with a soft amber glow: amber is felt on the first screen without large saturated areas. */
+  background:
+    radial-gradient(ellipse 70% 55% at 100% 0%, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0) 70%),
+    linear-gradient(180deg, var(--warm-white) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
   padding: 28px 0 32px;
 }
 .hp-hero-grid { display: grid; gap: 28px; align-items: center; }
 .hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
 .hp-kicker {
-  margin: 0; font-size: 14px; font-weight: 700; color: var(--earth-brown);
+  margin: 0; justify-self: start; font-size: 14px; font-weight: 700; color: var(--text);
   display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); padding: 6px 14px 6px 10px; border-radius: 999px;   /* dark text 8.26:1 */
 }
-.hp-kicker::before { content: ""; width: 22px; height: 4px; border-radius: 2px; background: var(--accent); }
+.hp-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--earth-brown); }
 .hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; }
 
 .hp-search {
@@ -201,10 +213,10 @@
 .hp-popular-label { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
 .hp-chip {
   display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
-  border-radius: 999px; border: 1px solid var(--border-mid); background: var(--bg);
+  border-radius: 999px; border: 1px solid rgba(var(--accent-rgb), 0.55); background: var(--accent-soft);
   font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none;
 }
-.hp-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.hp-chip:hover { border-color: var(--accent-dark); background: var(--accent); color: var(--text); }
 
 .hp-hero-actions { display: grid; gap: 10px; }
 .hp-pay-note {
@@ -213,7 +225,10 @@
 }
 .hp-pay-note i { color: var(--primary); margin-top: 3px; }
 
-.hp-hero-media { margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light); }
+.hp-hero-media {
+  margin: 0 8px 8px 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light);
+  box-shadow: 8px 8px 0 0 var(--accent);   /* amber frame offset behind the photo */
+}
 .hp-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .hp-hero-caption {
   position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; align-items: center; gap: 8px;
@@ -227,6 +242,11 @@
 .hp-section { padding: 40px 0; }
 .hp-section-tight { padding: 16px 0; }
 .hp-section-soft { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+/* Section grounds: one light-green (produce), one warm amber (how buying works), warm white for buyer demands.
+   Cards inside stay white; text on these grounds is #374151 or darker (>= 8.7:1). */
+.hp-section-green { background: var(--primary-light); }
+.hp-section-amber { background: var(--accent-wash); border-top: 1px solid rgba(var(--accent-rgb), 0.35); border-bottom: 1px solid rgba(var(--accent-rgb), 0.35); }
+.hp-section-warm { background: var(--warm-white); }
 .hp-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px; margin-bottom: 20px; }
 .hp-see-all {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
@@ -249,7 +269,12 @@
 .hp-cat-text { display: grid; gap: 2px; min-width: 0; }
 .hp-cat-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .hp-cat-note { display: none; font-size: 13px; line-height: 1.4; color: var(--muted); }
-.hp-cat-all .hp-cat-icon { background: var(--earth-light); color: var(--earth-brown); }
+.hp .hp-cat-all { background: var(--accent-soft); border-color: rgba(var(--accent-rgb), 0.6); }
+.hp .hp-cat-all:hover { background: var(--accent); border-color: var(--accent-dark); }
+.hp-cat-all .hp-cat-icon { background: var(--accent); color: var(--text); }
+.hp .hp-cat-all:hover .hp-cat-icon { background: var(--bg); }
+.hp-cat-all .hp-cat-note { color: var(--text-secondary); }
+.hp .hp-cat:not(.hp-cat-all):hover .hp-cat-icon { background: var(--accent-soft); }
 
 /* Profile prompt */
 .hp-prompt {
@@ -264,12 +289,14 @@
 .hp .product-card { border: 1px solid var(--border-mid); border-radius: var(--radius); box-shadow: none; background: var(--bg); min-width: 0; }
 .hp .product-card:hover { transform: none; border-color: rgba(var(--primary-rgb), 0.45); box-shadow: var(--shadow); }
 .hp .product-card .card-img { height: auto; aspect-ratio: 4 / 3; background: var(--bg-soft); }
-.hp .card-img-inner { background: var(--bg-soft); color: var(--muted); }
-.hp .card-img-inner i { font-size: 26px; color: #9AA1A9; }
+/* Warm placeholder (the old cool blue-grey read lavender next to the brand colours). Decorative only. */
+.hp .product-card .card-img { background: var(--warm-white); }
+.hp .card-img-inner { background: var(--warm-white); color: var(--earth-brown); }
+.hp .card-img-inner i { font-size: 26px; color: #B69C82; }
 .hp .cat-label { background: rgba(26, 26, 26, 0.72); font-size: 12px; text-transform: none; letter-spacing: 0; padding: 3px 8px; }
 .hp .disc-tag { background: var(--accent); color: var(--text); font-size: 12px; font-weight: 800; }
 .hp .quick-add { display: none; } /* hover-only duplicate of the card button; unusable on touch */
-.hp .not-interested-btn { width: 36px; height: 36px; font-size: 14px; }
+.hp .not-interested-btn { width: 36px; height: 36px; font-size: 14px; background: rgba(26, 26, 26, 0.72); color: #fff; }
 .hp .product-card .card-body { padding: 12px; gap: 6px; }
 .hp .card-stars { font-size: 12px; margin: 0; color: var(--accent-dark); }
 .hp .stars-render { font-size: 12px; color: var(--accent-dark); }
@@ -281,7 +308,8 @@
 .hp .card-seller-info { display: grid; gap: 4px; margin: 0; }
 .hp .seller-name { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .hp .verified-chip, .hp .business-chip { font-size: 12px; padding: 2px 6px; }
-.hp .verified-chip { background: var(--success-light); color: var(--success); border-color: transparent; }
+/* One green in the brand: "Verified" uses the primary green, not a second (bluer) success green. */
+.hp .verified-chip { background: var(--primary-light); color: var(--primary); border-color: transparent; }
 .hp .business-chip { background: var(--earth-light); color: var(--earth-brown); border-color: transparent; }
 .hp .seller-location {
   font-size: 13px; color: var(--muted);
@@ -306,7 +334,7 @@
 .hp-demand-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .hp .demand-card { border: 1px solid var(--border-mid); border-radius: var(--radius); background: var(--bg); box-shadow: none; padding: 16px; }
 .hp .demand-card:hover { transform: none; border-color: rgba(var(--primary-rgb), 0.45); box-shadow: var(--shadow); }
-.hp .demand-tag { background: var(--earth-light); color: var(--earth-brown); font-size: 12px; }
+.hp .demand-tag { background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
 .hp .demand-poster { font-size: 13px; color: var(--muted); }
 .hp .demand-card h4 { font-size: 17px; line-height: 1.35; }
 .hp .demand-card h4 a { color: var(--text); text-decoration: none; }
@@ -318,16 +346,16 @@
 /* Flash sale */
 .hp-timer {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-  background: var(--accent-light); color: var(--accent-ink); font-weight: 700; font-size: 14px;
+  background: var(--accent); color: var(--text); font-weight: 700; font-size: 14px;
 }
 .hp-flash-row { gap: 12px; }
 
 /* Empty states */
 .hp-empty {
   display: grid; justify-items: center; gap: 12px; text-align: center; padding: 28px 20px;
-  border: 1px dashed var(--border-field); border-radius: var(--radius); background: var(--bg-soft);
+  border: 1px dashed rgba(var(--accent-rgb), 0.9); border-radius: var(--radius); background: var(--warm-white);
 }
-.hp-empty i { font-size: 26px; color: var(--primary); }
+.hp-empty i { font-size: 26px; color: var(--accent-dark); }
 .hp-empty p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); max-width: 46ch; }
 
 /* How buying works */
@@ -338,7 +366,8 @@
 }
 .hp-step-num {
   position: absolute; left: 16px; top: 16px; width: 34px; height: 34px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 800; font-size: 16px;
+  display: grid; place-items: center; background: var(--accent); color: var(--text); font-weight: 800; font-size: 16px;
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .hp-step h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--text); }
 .hp-step p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
@@ -349,7 +378,12 @@
 .hp-note i { color: var(--earth-brown); margin-top: 4px; }
 
 /* Sell / source band */
-.hp-band { background: var(--primary-dark); color: #fff; padding: 40px 0; }
+.hp-band {
+  /* Solid green: amber blended into green turns olive, so amber stays a clean edge and the button. */
+  background: var(--primary-dark);
+  border-top: 6px solid var(--accent);
+  color: #fff; padding: 40px 0;
+}
 .hp-band-grid { display: grid; gap: 28px; }
 .hp-band-title { margin: 0 0 10px; font-size: clamp(24px, 5vw, 32px); font-weight: 800; color: #fff; letter-spacing: -0.015em; }
 .hp-band p { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: #E6F1EA; max-width: 58ch; }
@@ -416,6 +450,7 @@
   .hp-demand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hp-hero-media img { aspect-ratio: 4 / 3.4; }
   .hp .hp-h1 { max-width: 20ch; }
+  .hp-hero-media { margin: 0 14px 14px 0; box-shadow: 14px 14px 0 0 var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
