@@ -537,17 +537,3 @@
 .hp-step h3 { color: #fff; }
 .hp-step p { color: #E6F1EA; }
 .hp-step-num { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25); }
-
-/* TEST (founder, 21 Nov 2026): white text on solid amber (#F4A11D) surfaces.
-   NOTE: white on #F4A11D is 2.11:1 — fails WCAG AA (4.5:1). Remove this block to go back to dark text. */
-.hp-strip, .hp-strip-text, .hp-strip-text i { color: #fff; }
-.hp-search-btn, .hp-search-btn:hover { color: #fff; }
-.hp .card-add-btn, .hp .card-add-btn.is-service, .hp .card-add-btn.is-quote,
-.hp .card-add-btn:hover, .hp .card-add-btn.is-service:hover, .hp .card-add-btn.is-quote:hover { color: #fff; }
-.hp-g-mid .hp-see-all, .hp-g-dark .hp-see-all,
-.hp-g-mid .hp-see-all:hover, .hp-g-dark .hp-see-all:hover { color: #fff; }
-.hp-g-dark .hp-cat .hp-cat-icon, .hp-g-mid .hp-cat .hp-cat-icon { color: #fff; }
-.hp-step-num { color: #fff; }
-.hp-timer { color: #fff; }
-.hp-prompt .hp-btn-primary, .hp-prompt .hp-btn-primary:hover,
-.hp-empty .hp-btn-secondary, .hp-empty .hp-btn-secondary:hover { color: #fff; }
