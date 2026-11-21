@@ -12,6 +12,7 @@ Business rules and money wording live in `.claude/skills/agrobaba-marketplace-ux
 | `src/styles/base.css` | Buttons, form fields, tables, breadcrumb |
 | `src/styles/design-system.css` | App shell (header, category bar, tab bar, footer), cards, status chips, tabs, banners, states, menus, dialogs, search suggestions, pagination, admin shell, page header |
 | `src/styles/pages/discovery.css` | Shop, product and service pages (`.shop-*`, `.pd-*`, `.svc-*`, `.lg-*`, `.seller-card*`) — Batch 2 |
+| `src/styles/pages/checkout.css` | Cart, checkout and payment confirmation (`.co-*`) — Batch 3 |
 | `src/styles/pages/home-leaf-loam.css` | Homepage only (`.hp-*`) |
 | `src/components/ui/` | `EmptyState`, `ErrorState`, `Skeleton` (+ `CardGridSkeleton`, `RowsSkeleton`), `StatusBadge`, `Pagination`, `PageHeader` |
 | `src/components/ListingGallery.tsx`, `ListingSellerCard.tsx` | Listing photos (swipe + thumbnails) and the "Sold by / Provided by" block |
@@ -86,3 +87,14 @@ the one approved exception) · themed browser surfaces (selection, caret, scroll
 - **Service:** booking, never cart. Price or "Price on request", engagement text from the provider's
   method, "How booking works" steps, booking form in a sticky side card (jump link on phones).
   No payment-protection wording on services (there is no in-app payment for bookings).
+
+## Buying patterns (Batch 3)
+
+- **Cart:** one card per seller ("From {seller}", seller subtotal) with line cards, not a table; quantity
+  stepper bound by the listing's min/step/max and stock; line problems shown on the line; "Remove" is
+  a named text button. A note explains that sellers send their parts separately.
+- **Checkout:** numbered sections (1 address, 2 delivery, 3 review and pay). Delivery choices are real
+  radio cards; coverage problems sit next to them and the disabled pay button says why. The pay button
+  states the amount. Coupon has a label. Collected fields must be ones the order API actually accepts.
+- **Payment result:** one card per state (confirming, confirmed, still processing with "Check again",
+  failed, no reference). Never says "paid" from the redirect alone — only from the server's verify.

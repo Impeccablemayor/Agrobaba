@@ -5,6 +5,10 @@ import { formatPrice } from '../../lib/format';
 import { groupCartBySeller } from '../../lib/cart';
 import { formatUnitQuantity } from '../../lib/units';
 import { OptimizedImage } from '../../components/common/OptimizedImage';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
+import type { CartItem } from '../../types';
 
 export default function CartPage() {
   const navigate = useNavigate();
@@ -22,179 +26,183 @@ export default function CartPage() {
   }, []);
 
   const issueCount = cart.filter((item) => item.issue).length;
+  const itemCount = cart.length;
 
   return (
-    <div className="section">
+    <div className="section co-page">
       <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item active">Cart</li>
-          </ol>
-        </nav>
+        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} />
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Shopping Cart</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Review your items before checking out.</p>
-        </div>
+        <header className="co-head">
+          <h1>Your cart</h1>
+          {itemCount > 0 && (
+            <p>
+              {itemCount} item{itemCount !== 1 ? 's' : ''}
+              {sellerGroups.length > 1 ? ` from ${sellerGroups.length} sellers` : ''}
+            </p>
+          )}
+        </header>
 
         {cart.length === 0 ? (
-          loading ? null : (
-          <div className="empty-cart">
-            <i className="fa-solid fa-cart-shopping"></i>
-            <p>Your cart is empty. Browse the shop and add some produce, inputs or equipment.</p>
-            <Link to="/shop" className="btn-primary btn-inline btn-sm">
-              <i className="fa-solid fa-store"></i> Browse Shop
-            </Link>
-          </div>
+          loading ? (
+            <RowsSkeleton rows={3} label="Loading your cart…" />
+          ) : (
+            <EmptyState
+              icon="fa-cart-shopping"
+              title="Your cart is empty"
+              action={(
+                <>
+                  <Link to="/shop" className="btn-primary">Browse the shop</Link>
+                  <Link to="/demands/new" className="btn-outline">Post a buyer demand</Link>
+                </>
+              )}
+            >
+              Add produce, inputs or equipment from the shop. Can’t find what you need? Post a demand and let sellers come to you.
+            </EmptyState>
           )
         ) : (
-          <div className="row g-4">
-            <div className="col-lg-8">
+          <div className="co-layout">
+            <div className="co-main">
+              {sellerGroups.length > 1 && (
+                <p className="co-note">
+                  <i className="fa-solid fa-truck" aria-hidden="true"></i>
+                  Each seller packs and sends their part separately, so items may arrive at different times.
+                </p>
+              )}
+
               {sellerGroups.map((group) => {
                 const groupTotal = group.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const headingId = `cart-seller-${group.sellerId}`;
                 return (
-                  <div key={group.sellerId} style={{ marginBottom: 16, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-                    {sellerGroups.length > 1 && (
-                      <div style={{ padding: '10px 16px', background: 'var(--bg-soft)', borderBottom: '1px solid var(--border)', fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between' }}>
-                        <span><i className="fa-solid fa-store" style={{ color: 'var(--primary)' }}></i> Sold by {group.sellerName}</span>
-                        <span>{formatPrice(groupTotal)}</span>
-                      </div>
-                    )}
-                    <div style={{ overflowX: 'auto' }}>
-                      <table className="cart-table" style={{ minWidth: 560 }}>
-                        <thead>
-                          <tr>
-                            <th>Item</th>
-                            <th className="num">Quantity</th>
-                            <th className="num">Price</th>
-                            <th className="num">Size</th>
-                            <th></th>
-                            <th className="num">Subtotal</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {group.items.map((item) => (
-                            <tr key={item.id}>
-                              <td>
-                                <Link
-                                  to={`/shop/product/${item.productId}`}
-                                  style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'inherit', textDecoration: 'none' }}
-                                >
-                                  <div style={{ width: 48, height: 48, background: 'var(--bg-soft)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                    {item.image ? (
-                                      <OptimizedImage
-                                        src={item.image}
-                                        targetWidth={96}
-                                        targetHeight={96}
-                                        crop="fill"
-                                        style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }}
-                                        alt={item.name}
-                                      />
-                                    ) : (
-                                      <i className="fa-solid fa-box" style={{ color: 'var(--muted)' }}></i>
-                                    )}
-                                  </div>
-                                  <div>
-                                    <div style={{ fontWeight: 500 }}>{item.name}</div>
-                                    <div style={{ fontSize: 10, color: 'var(--muted)', marginTop: 2 }}>1 item</div>
-                                    {item.acceptedQuoteId && (
-                                      <div style={{ fontSize: 10, color: 'var(--primary)', fontWeight: 700, marginTop: 2 }}>
-                                        <i className="fa-solid fa-handshake"></i> Negotiated Price
-                                      </div>
-                                    )}
-                                  </div>
-                                </Link>
-                                {item.issue && (
-                                  <div role="alert" style={{ fontSize: 11, color: 'var(--danger)', fontWeight: 700, marginTop: 6, maxWidth: 320 }}>
-                                    <i className="fa-solid fa-triangle-exclamation"></i> {item.issue}
-                                  </div>
-                                )}
-                              </td>
-                              <td>
-                                {item.acceptedQuoteId ? (
-                                  // Negotiated Commerce roadmap - a locked quote's quantity is
-                                  // part of the agreed deal; changing it here would invalidate the
-                                  // negotiation, so it's shown read-only, not an editable spinner.
-                                  <div style={{ fontWeight: 600, fontSize: 13 }}>{formatUnitQuantity(item.quantity, item.unit)}</div>
-                                ) : (
-                                  <>
-                                    <input
-                                      type="number"
-                                      aria-label={`Quantity of ${item.name}`}
-                                      // Bounded by live stock and the listing's order rules (was a hard
-                                      // max of 99, which blocked bulk orders like 120 bags).
-                                      min={item.minOrderQuantity || 1}
-                                      max={Math.min(item.available ?? Number.MAX_SAFE_INTEGER, item.maxOrderQuantity ?? Number.MAX_SAFE_INTEGER)}
-                                      step={item.incrementQuantity || 1}
-                                      value={item.quantity}
-                                      style={{ width: 76, padding: '4px 8px', border: `1.5px solid ${item.issue ? 'var(--danger)' : 'var(--border-mid)'}`, borderRadius: 6, fontSize: 13 }}
-                                      onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
-                                    />
-                                    {/* "1 item" (above) is the cart line/order-container - this caption is
-                                        the physical quantity *inside* that one item, formatted with its
-                                        unit (e.g. "20,000 pieces"), never a separate row per unit. */}
-                                    <div style={{ fontSize: 10, color: 'var(--muted)', marginTop: 2 }}>{formatUnitQuantity(item.quantity, item.unit)}</div>
-                                  </>
-                                )}
-                              </td>
-                              <td>{formatPrice(item.price)}</td>
-                              <td>{item.size || '—'}</td>
-                              <td>
-                                <button
-                                  onClick={() => removeFromCart(item.id)}
-                                  style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: 16 }}
-                                >
-                                  <i className="fa-solid fa-trash"></i>
-                                </button>
-                              </td>
-                              <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(item.price * item.quantity)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                  <section key={group.sellerId} className="co-seller" aria-labelledby={headingId}>
+                    <div className="co-seller-head">
+                      <h2 id={headingId}><span className="co-seller-from">From</span> {group.sellerName}</h2>
+                      <span className="co-seller-total">{formatPrice(groupTotal)}</span>
                     </div>
-                  </div>
+                    <ul className="co-lines">
+                      {group.items.map((item) => (
+                        <CartLine
+                          key={item.id}
+                          item={item}
+                          onRemove={() => void removeFromCart(item.id)}
+                          onQuantity={(q) => void updateQuantity(item.id, q)}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 );
               })}
-              <Link to="/shop" className="cart-continue"><i className="fa-solid fa-arrow-left"></i> Continue shopping</Link>
+
+              <Link to="/shop" className="btn-link co-continue">
+                <i className="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue shopping
+              </Link>
             </div>
 
-            <div className="col-lg-4">
-              <div className="summary-card">
-                <h3>Order Summary</h3>
-                <div className="summary-row">
-                  <span>Items ({cart.length})</span>
-                  <span>{formatPrice(total)}</span>
-                </div>
-                <div className="summary-row">
-                  <span>Delivery</span>
-                  <span style={{ fontSize: 13 }}>Arranged at checkout</span>
-                </div>
-                <div className="summary-row total">
-                  <span>Total</span>
-                  <span>{formatPrice(total)}</span>
-                </div>
+            <aside className="co-summary" aria-labelledby="cart-summary-title">
+              <h2 id="cart-summary-title">Summary</h2>
+              <dl className="co-rows">
+                <div><dt>Items ({itemCount})</dt><dd>{formatPrice(total)}</dd></div>
+                <div><dt>Delivery</dt><dd className="co-muted">Chosen at checkout</dd></div>
+                <div className="co-total"><dt>Total so far</dt><dd>{formatPrice(total)}</dd></div>
+              </dl>
 
-                {issueCount > 0 && (
-                  <p role="status" style={{ fontSize: 12, color: 'var(--danger)', margin: '12px 0 0', fontWeight: 600 }}>
-                    {issueCount === 1 ? '1 item needs' : `${issueCount} items need`} attention before checkout.
-                  </p>
-                )}
-                <button
-                  onClick={() => navigate('/checkout')}
-                  disabled={checkingStock || issueCount > 0}
-                  className="btn-primary btn-inline"
-                  style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}
-                >
-                  <i className={`fa-solid ${checkingStock ? 'fa-spinner fa-spin' : 'fa-lock'}`}></i>{' '}
-                  {checkingStock ? 'Checking stock…' : issueCount > 0 ? 'Fix cart to continue' : 'Proceed to Checkout'}
-                </button>
-              </div>
-            </div>
+              {issueCount > 0 && (
+                <p role="status" className="co-alert co-alert-danger">
+                  <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  {issueCount === 1 ? '1 item needs' : `${issueCount} items need`} attention before checkout.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate('/checkout')}
+                disabled={checkingStock || issueCount > 0}
+                className="btn-primary co-cta"
+              >
+                {checkingStock
+                  ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Checking stock…</>
+                  : issueCount > 0 ? 'Fix your cart to continue' : 'Continue to checkout'}
+              </button>
+              <p className="co-small">You’ll choose delivery and pay through Flutterwave on the next step.</p>
+            </aside>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function CartLine({ item, onRemove, onQuantity }: { item: CartItem; onRemove: () => void; onQuantity: (q: number) => void }) {
+  const min = item.minOrderQuantity || 1;
+  const step = item.incrementQuantity || 1;
+  const max = Math.min(item.available ?? Number.MAX_SAFE_INTEGER, item.maxOrderQuantity ?? Number.MAX_SAFE_INTEGER);
+  const issueId = `cart-issue-${item.id}`;
+  const qtyId = `cart-qty-${item.id}`;
+  return (
+    <li className={`co-line${item.issue ? ' has-issue' : ''}`}>
+      <Link to={`/shop/product/${item.productId}`} className="co-line-img" tabIndex={-1} aria-hidden="true">
+        {item.image ? (
+          <OptimizedImage src={item.image} targetWidth={128} targetHeight={128} crop="fill" alt="" />
+        ) : (
+          <i className="fa-solid fa-seedling"></i>
+        )}
+      </Link>
+      <div className="co-line-body">
+        <div className="co-line-top">
+          <div className="co-line-info">
+            <Link to={`/shop/product/${item.productId}`} className="co-line-name">{item.name}</Link>
+            <p className="co-line-meta">
+              {formatPrice(item.price)}{item.unit ? ` per ${item.unit}` : ' each'}
+              {item.size && item.size !== 'Standard' ? ` · Size: ${item.size}` : ''}
+            </p>
+            {item.acceptedQuoteId && (
+              <span className="chip chip-success co-chip"><i className="fa-solid fa-handshake" aria-hidden="true"></i> Agreed price from quote</span>
+            )}
+          </div>
+          <p className="co-line-total">{formatPrice(item.price * item.quantity)}</p>
+        </div>
+
+        {item.issue && (
+          <p id={issueId} role="alert" className="co-alert co-alert-danger">
+            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {item.issue}
+          </p>
+        )}
+
+        <div className="co-line-actions">
+          {item.acceptedQuoteId ? (
+            // A locked quote's quantity is part of the agreed deal, so it is shown read-only.
+            <p className="co-line-qty-fixed">Quantity: <strong>{formatUnitQuantity(item.quantity, item.unit)}</strong></p>
+          ) : (
+            <div className="co-qty">
+              <label htmlFor={qtyId} className="visually-hidden">Quantity of {item.name}</label>
+              <div className="qty-stepper qty-stepper-sm">
+                <button type="button" onClick={() => onQuantity(item.quantity - step)} disabled={item.quantity - step < min} aria-label={`Decrease quantity of ${item.name}`}>
+                  <i className="fa-solid fa-minus" aria-hidden="true"></i>
+                </button>
+                <input
+                  id={qtyId}
+                  type="number"
+                  inputMode="numeric"
+                  // Bounded by live stock and the listing's order rules.
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={item.quantity}
+                  aria-invalid={item.issue ? true : undefined}
+                  aria-describedby={item.issue ? issueId : undefined}
+                  onChange={(e) => onQuantity(Number(e.target.value))}
+                />
+                <button type="button" onClick={() => onQuantity(item.quantity + step)} disabled={item.quantity + step > max} aria-label={`Increase quantity of ${item.name}`}>
+                  <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              {item.unit && <span className="co-line-unit">{item.unit}</span>}
+            </div>
+          )}
+          <button type="button" className="co-remove" onClick={onRemove} aria-label={`Remove ${item.name} from cart`}>
+            <i className="fa-solid fa-trash" aria-hidden="true"></i> Remove
+          </button>
+        </div>
+      </div>
+    </li>
   );
 }

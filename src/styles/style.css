@@ -14,7 +14,6 @@
 @import './pages/home.css';
 @import './pages/shop.css';
 @import './pages/demands.css';
-@import './pages/cart-checkout.css';
 @import './pages/account.css';
 @import './pages/admin.css';
 @import './pages/auth.css';
@@ -26,4 +25,5 @@
    styles. Imported last so they win over the legacy page CSS above. */
 @import './design-system.css';
 @import './pages/discovery.css';
+@import './pages/checkout.css';
 @import './pages/home-leaf-loam.css';
