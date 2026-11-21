@@ -481,20 +481,20 @@ export default function HomePage() {
       <section className="hp-band" aria-labelledby="hp-sell-title">
         <div className="container hp-band-grid">
           <div className="hp-band-main">
-            <h2 id="hp-sell-title" className="hp-band-title">Sell on AgroBaba</h2>
+            {/* Copy restored to the pre-redesign wording at the founder's request (21 Nov 2026). */}
+            <h2 id="hp-sell-title" className="hp-band-title">Are you a Farmer, Dealer, or Service Provider?</h2>
             <p>
-              For farmers, agro-dealers and agricultural service providers. Listing is free; AgroBaba keeps a 3% fee
-              on each product sale (never on delivery). To receive payouts you verify your ID and add a bank account.
+              List your harvests, agricultural inputs, machinery, or expertise directly to serious buyers across Nigeria. Transparent escrow payout and zero listing fees.
             </p>
             <Link to={user ? '/account/post-listing' : '/register'} className="hp-btn hp-btn-accent">
-              <i className="fa-solid fa-circle-plus" aria-hidden="true"></i> Start selling
+              <i className="fa-solid fa-circle-plus" aria-hidden="true"></i> Start Selling Today
             </Link>
           </div>
           <div className="hp-band-side">
-            <h3>Looking for something specific?</h3>
-            <p>Post the crop, feed or equipment you need, with quantity and budget. Sellers respond with their listings.</p>
+            <h3>Sourcing Specific Crops, Feeds, or Equipment?</h3>
+            <p>Post your exact requirements on the Demand Board. Verified farmers and suppliers will send you competitive quotes directly with no middleman hassle.</p>
             <Link to="/demands/new" className="hp-btn hp-btn-ghost-light">
-              <i className="fa-solid fa-pen-to-square" aria-hidden="true"></i> Post a demand
+              <i className="fa-solid fa-pen-to-square" aria-hidden="true"></i> Post a Buyer Demand
             </Link>
           </div>
         </div>
