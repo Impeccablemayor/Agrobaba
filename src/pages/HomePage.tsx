@@ -240,7 +240,7 @@ export default function HomePage() {
       </section>
 
       {/* CATEGORIES: straight after the hero so discovery starts on the first scroll */}
-      <section className="hp-section" aria-labelledby="hp-cat-title">
+      <section className="hp-section hp-g-dark" aria-labelledby="hp-cat-title">
         <div className="container">
           <div className="hp-section-head">
             <h2 id="hp-cat-title" className="hp-h2">Shop by category</h2>
@@ -275,7 +275,7 @@ export default function HomePage() {
 
       {/* COMPLETE YOUR PROFILE PROMPT */}
       {user && profileStatus && profileStatus !== 'completed' && (
-        <section className="hp-section hp-section-tight">
+        <section className="hp-section hp-section-tight hp-g-dark">
           <div className="container">
             <div className="hp-prompt">
               <div>
@@ -294,7 +294,7 @@ export default function HomePage() {
 
       {/* RECOMMENDED FOR YOU (PERSONALIZED) */}
       {filteredRecommended.length > 0 && (
-        <section className="hp-section">
+        <section className="hp-section hp-g-mid">
           <div className="container">
             <SectionHead title="Recommended for you" intro="Based on what you told us and what you browse." />
             <div className="hp-grid">
@@ -308,7 +308,7 @@ export default function HomePage() {
 
       {/* DEMANDS YOU COULD FULFILL */}
       {matchingDemands.length > 0 && (
-        <section className="hp-section hp-section-warm">
+        <section className="hp-section hp-g-dark">
           <div className="container">
             <SectionHead
               title="Buyer demands you can supply"
@@ -327,7 +327,7 @@ export default function HomePage() {
 
       {/* FLASH DEALS (IF ACTIVE) */}
       {flashSale && !expired && flashSale.items.length > 0 && (
-        <section className="hp-section">
+        <section className="hp-section hp-g-mid">
           <div className="container">
             <div className="hp-section-head">
               <div>
@@ -352,7 +352,7 @@ export default function HomePage() {
       )}
 
       {/* LATEST LISTINGS */}
-      <section className="hp-section">
+      <section className="hp-section hp-g-mid">
         <div className="container">
           <SectionHead
             title="Latest on the marketplace"
@@ -379,7 +379,7 @@ export default function HomePage() {
 
       {/* FRESH PRODUCE RAIL */}
       {produceRail.length > 0 && (
-        <section className="hp-section hp-section-green">
+        <section className="hp-section hp-g-dark">
           <div className="container">
             <SectionHead
               title="Fresh farm produce"
@@ -398,7 +398,7 @@ export default function HomePage() {
 
       {/* AGRICULTURAL SERVICES */}
       {servicesRail.length > 0 && (
-        <section className="hp-section">
+        <section className="hp-section hp-g-mid">
           <div className="container">
             <SectionHead
               title="Agricultural services"
@@ -449,7 +449,7 @@ export default function HomePage() {
       </section>
 
       {/* DEMAND BOARD PREVIEW */}
-      <section className="hp-section" aria-labelledby="hp-demand-title">
+      <section className="hp-section hp-g-mid" aria-labelledby="hp-demand-title">
         <div className="container">
           <div className="hp-section-head">
             <div>
