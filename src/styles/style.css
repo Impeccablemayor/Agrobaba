@@ -25,4 +25,5 @@
 /* Leaf & Loam design system (redesign Batch 1): shared components site-wide, then homepage-only
    styles. Imported last so they win over the legacy page CSS above. */
 @import './design-system.css';
+@import './pages/discovery.css';
 @import './pages/home-leaf-loam.css';

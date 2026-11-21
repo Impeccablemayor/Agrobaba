@@ -13,7 +13,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
           item.href ? (
             <li key={i} className="breadcrumb-item"><Link to={item.href}>{item.label}</Link></li>
           ) : (
-            <li key={i} className="breadcrumb-item active">{item.label}</li>
+            <li key={i} className="breadcrumb-item active" aria-current="page">{item.label}</li>
           )
         )}
       </ol>

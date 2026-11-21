@@ -749,12 +749,7 @@
 .hero-content-col { display: flex; flex-direction: column; justify-content: center; }
 .flash-header-left { display: flex; align-items: center; gap: 10px; }
 
-.category-sidebar-group { margin-bottom: 20px; }
 .footer-brand-col { display: flex; flex-direction: column; gap: 14px; }
 
-.qty-size-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .scroll-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; }
-.login-prompt { background: var(--primary-light); padding: 16px; border-radius: var(--radius); text-align: center; margin: 20px 0; }
-.book-form { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
-.shop-search { width: 100%; margin-bottom: 20px; }

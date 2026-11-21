@@ -11,8 +11,10 @@ Business rules and money wording live in `.claude/skills/agrobaba-marketplace-ux
 | `src/styles/tokens.css` | Every colour, type, radius, shadow and interaction token (with measured contrast) |
 | `src/styles/base.css` | Buttons, form fields, tables, breadcrumb |
 | `src/styles/design-system.css` | App shell (header, category bar, tab bar, footer), cards, status chips, tabs, banners, states, menus, dialogs, search suggestions, pagination, admin shell, page header |
+| `src/styles/pages/discovery.css` | Shop, product and service pages (`.shop-*`, `.pd-*`, `.svc-*`, `.lg-*`, `.seller-card*`) — Batch 2 |
 | `src/styles/pages/home-leaf-loam.css` | Homepage only (`.hp-*`) |
 | `src/components/ui/` | `EmptyState`, `ErrorState`, `Skeleton` (+ `CardGridSkeleton`, `RowsSkeleton`), `StatusBadge`, `Pagination`, `PageHeader` |
+| `src/components/ListingGallery.tsx`, `ListingSellerCard.tsx` | Listing photos (swipe + thumbnails) and the "Sold by / Provided by" block |
 
 Legacy page CSS still loads before the design-system layer; each redesign batch folds its pages into
 these patterns and deletes the old rules.
@@ -73,3 +75,14 @@ Money and tables use tabular figures. Headings: one `h1` per page (`PageHeader`)
 No eyebrow labels above headings · no one-sided accent bars on boxes · no emoji as icons ·
 no gradient text · no zero-blur offset "block" shadows as a depth system (the homepage hero frame is
 the one approved exception) · themed browser surfaces (selection, caret, scrollbar, focus).
+
+## Discovery patterns (Batch 2)
+
+- **Shop:** search first; desktop (≥1024px) has a category tree + filters sidebar; phones/tablets get a
+  Filters bottom sheet (dialog: focus trapped, Escape closes, focus returns) and sub-category chips.
+  Active refinements show as removable amber chips; sort is a labelled select; result count is live.
+- **Product:** gallery, then the buy column: category chip, title, price **per unit**, bulk-price table,
+  stock, the action (Add to cart / Request a quote / owner "Edit listing"), seller card, "How buying works".
+- **Service:** booking, never cart. Price or "Price on request", engagement text from the provider's
+  method, "How booking works" steps, booking form in a sticky side card (jump link on phones).
+  No payment-protection wording on services (there is no in-app payment for bookings).
