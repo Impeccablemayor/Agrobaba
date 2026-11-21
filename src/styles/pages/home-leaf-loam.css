@@ -530,3 +530,10 @@
 /* Major clickables are white: "Start selling" in the band */
 .hp-band .hp-btn-accent { background: #fff; color: var(--primary); }
 .hp-band .hp-btn-accent:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+/* Experiment (founder, 21 Nov 2026): "How buying works" step cards in brand green on the amber section.
+   White title 6.54:1, #E6F1EA body 5.65:1; amber number circles keep dark text (8.26:1). */
+.hp-step { background: var(--primary); border-color: transparent; box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.45); }
+.hp-step h3 { color: #fff; }
+.hp-step p { color: #E6F1EA; }
+.hp-step-num { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25); }
