@@ -99,7 +99,7 @@ export function Footer() {
             <span className="dot-divider">&middot;</span>
             <Link to="/contact">Help & Support</Link>
             <span className="dot-divider">&middot;</span>
-            <span>Empowering Nigerian Agriculture 🌱</span>
+            <span>Empowering Nigerian agriculture</span>
           </div>
         </div>
       </div>

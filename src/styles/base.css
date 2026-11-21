@@ -7,12 +7,14 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 15px;
+  font-size: 16px;          /* was 15px: everything rem-based was rendered small */
   -webkit-text-size-adjust: 100%;
 }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
   background-color: var(--bg-soft);
   color: var(--text);
   line-height: 1.55;
@@ -75,165 +77,143 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
-/* ===== BUTTONS & FORMS ===== */
-/* ===== BUTTONS DESIGN SYSTEM ===== */
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
+/* =====================================================================================
+   BUTTONS — one vocabulary for the whole product (Leaf & Loam, Batch 1)
+   Roles: .btn-primary  = the main action on a light surface (green, white text 6.54:1)
+          .btn-secondary = medium/small actions and highlights (AMBER, dark text 8.26:1)
+          .btn-outline  = secondary action on light surfaces (green outline)
+          .btn-outline-accent = quiet amber-family action (amber outline, amber-ink text)
+          .btn-danger   = destructive (red, white text 4.83:1)
+          .btn-link     = text-only action
+   On green surfaces the MAJOR action is white (see .on-green in design-system.css).
+   Sizes: default 44px tall (touch target), .btn-sm 40px for dense tables/toolbars.
+   ===================================================================================== */
+.btn-primary, .btn-secondary, .btn-outline, .btn-outline-accent, .btn-danger, .btn-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.btn-primary:hover {
-  background: var(--primary-dark);
-  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.28);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
+  min-height: var(--tap-min);
+  padding: 10px 18px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  border: 2px solid transparent;
+  font-size: var(--fs-md);
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition: var(--transition);
 }
 
-.btn-secondary:hover {
-  background: var(--accent-dark);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.28);
-  transform: translateY(-1px);
-}
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
 
-.btn-outline {
-  background: transparent;
-  color: var(--primary);
-  border: 1.5px solid var(--primary);
-  padding: 9.5px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: var(--transition);
-}
+.btn-secondary { background: var(--accent); border-color: var(--accent); color: var(--text); }
+.btn-secondary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--text); }
 
-.btn-outline:hover {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  border-color: var(--primary-dark);
-}
+.btn-outline { background: var(--bg); color: var(--primary); border-color: var(--primary); }
+.btn-outline:hover { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary-dark); }
 
-.btn-outline-accent {
-  background: transparent;
-  color: var(--accent-dark);
-  border: 1.5px solid var(--accent);
-  padding: 9.5px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: var(--transition);
-}
+.btn-outline-accent { background: var(--bg); color: var(--accent-ink); border-color: var(--accent); }
+.btn-outline-accent:hover { background: var(--accent-soft); color: var(--text); border-color: var(--accent-dark); }
 
-.btn-outline-accent:hover {
-  background: var(--accent-light);
-  color: var(--accent-dark);
-  border-color: var(--accent-dark);
-}
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { background: #B42318; border-color: #B42318; color: #fff; }
 
-.btn-danger {
-  background: var(--danger);
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: var(--transition);
+.btn-link {
+  background: transparent; border-color: transparent; color: var(--primary);
+  padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 3px;
 }
+.btn-link:hover { color: var(--primary-dark); }
 
-.btn-danger:hover {
-  background: #B42318;
+.btn-primary:disabled, .btn-secondary:disabled, .btn-outline:disabled, .btn-outline-accent:disabled,
+.btn-danger:disabled, .btn-link:disabled,
+.btn-primary[aria-disabled="true"], .btn-secondary[aria-disabled="true"], .btn-outline[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-sm {
-  padding: 6px 14px;
-  font-size: 12px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: var(--fs-md);
 }
 
 .btn-inline {
   width: auto;
 }
 
-/* ===== FORMS, INPUTS, AND CONTROLS ===== */
+/* =====================================================================================
+   FORMS — 48px fields, 16px text (no iOS zoom), 3:1 outlines, visible focus, error state
+   Use: <div class="form-group"><label for=…>…</label><input id=… aria-describedby=…>
+        <p class="form-help">…</p> / <p class="form-error" role="alert">…</p></div>
+   Invalid fields: aria-invalid="true" (or .is-invalid).
+   ===================================================================================== */
 .form-group {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .form-group label {
   display: block;
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text);
   margin-bottom: 6px;
 }
+
+.form-help { margin-top: 6px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+.form-error { margin-top: 6px; font-size: var(--fs-sm); color: var(--danger); font-weight: 600; line-height: 1.45; }
+.form-required { color: var(--danger); margin-left: 2px; }
 
 input[type="checkbox"], input[type="radio"] {
   accent-color: var(--primary);
   cursor: pointer;
+  width: 18px;
+  height: 18px;
 }
 
-input[type="text"], input[type="email"], input[type="password"],
-input[type="tel"], input[type="date"], input[type="number"],
+input[type="text"], input[type="email"], input[type="password"], input[type="search"],
+input[type="tel"], input[type="date"], input[type="number"], input[type="url"],
 input[type="file"], select, textarea {
   width: 100%;
-  border: 1.5px solid var(--border-mid);
+  min-height: 48px;
+  border: 1.5px solid var(--border-field);
   border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  font-size: 13.5px;
+  padding: 11px 14px;
+  font-size: var(--fs-base);
   outline: none;
   background: #fff;
   color: var(--text);
   transition: var(--transition);
 }
+input[type="file"] { padding: 9px 10px; }
+
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
+  box-shadow: var(--focus-ring);
+}
+
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"],
+input.is-invalid, select.is-invalid, textarea.is-invalid {
+  border-color: var(--danger);
+}
+input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus, textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+}
+
+input:disabled, select:disabled, textarea:disabled {
+  background: var(--bg-soft);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 textarea {
-  min-height: 100px;
+  min-height: 110px;
   resize: vertical;
+  line-height: 1.5;
 }
 
 /* ===== BREADCRUMB ===== */
@@ -243,7 +223,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-md);
   margin-bottom: 20px;
   flex-wrap: wrap;
 }
@@ -315,7 +295,7 @@ textarea {
 .text-primary { color: var(--primary) !important; }
 .text-accent { color: var(--accent) !important; }
 
-/* General tables */
+/* General tables (sentence-case headers, 14px cells, tabular figures) */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -323,22 +303,21 @@ textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
+  font-variant-numeric: tabular-nums;
 }
 .table th {
   background: var(--bg-soft);
-  color: var(--muted);
-  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid var(--border);
 }
 .table td {
   padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: var(--fs-md);
   vertical-align: middle;
 }
 .table tr:last-child td {
@@ -362,7 +341,7 @@ textarea {
 }
 .top-links a {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-decoration: none;
   transition: var(--transition);
 }

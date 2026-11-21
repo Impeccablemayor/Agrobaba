@@ -19,8 +19,8 @@ import { isFreshProduce } from '../lib/listingLabels';
 import type { Product } from '../types';
 
 /*
- * Homepage — Leaf & Loam direction (approved 2026). Styles live in styles/pages/home-leaf-loam.css and are
- * scoped to `.theme-leaf-loam` (set by Layout on this route only). Copy follows the AgroBaba marketplace
+ * Homepage — Leaf & Loam direction (approved 2026). Homepage styles: styles/pages/home-leaf-loam.css (.hp-*);
+ * shared components and tokens: design-system.css / tokens.css. Copy follows the AgroBaba marketplace
  * skill: no escrow/guarantee claims; product orders and service bookings are described separately.
  */
 

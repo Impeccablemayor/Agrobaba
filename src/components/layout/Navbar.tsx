@@ -7,6 +7,7 @@ import { NotificationBell } from './NotificationBell';
 import { SearchSuggest } from '../SearchSuggest';
 import { ConfirmDialog } from '../ConfirmDialog';
 import type { Suggestion } from '../../lib/search';
+import { badgeCount } from '../../lib/format';
 
 export function Navbar() {
   const { user, phase, logout } = useAuth();
@@ -169,9 +170,9 @@ export function Navbar() {
               <div className="user-nav-actions">
                 {/* Messages */}
                 {/* Accessible name includes the visible count (WCAG 2.5.3 label in name). */}
-                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label={unreadCount > 0 ? `Messages, ${unreadCount} unread` : 'Messages'}>
+                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label={unreadCount > 0 ? `Messages, ${badgeCount(unreadCount)} unread` : 'Messages'}>
                   <i className="fa-regular fa-comment-dots"></i>
-                  {unreadCount > 0 && <span className="nav-counter-badge">{unreadCount}</span>}
+                  {unreadCount > 0 && <span className="nav-counter-badge" aria-hidden="true">{badgeCount(unreadCount)}</span>}
                 </Link>
 
                 {/* Notifications */}
@@ -180,9 +181,9 @@ export function Navbar() {
                 </div>
 
                 {/* Cart */}
-                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label={count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'}>
+                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label={count > 0 ? `Shopping cart, ${badgeCount(count)} items` : 'Shopping cart'}>
                   <i className="fa-solid fa-cart-shopping"></i>
-                  {count > 0 && <span className="nav-counter-badge">{count}</span>}
+                  {count > 0 && <span className="nav-counter-badge" aria-hidden="true">{badgeCount(count)}</span>}
                 </Link>
 
                 {/* User Dropdown */}

@@ -33,12 +33,9 @@ export function Layout() {
     );
   }
 
-  // Leaf & Loam redesign is rolled out page by page: the theme class re-defines the colour and type
-  // tokens only where it is set, so other pages keep today's look until they are redesigned.
-  const isLeafLoam = pathname === '/';
-
   return (
-    <div className={isLeafLoam ? 'app-layout-wrapper theme-leaf-loam' : 'app-layout-wrapper'}>
+    <div className="app-layout-wrapper">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       {phase === 'degraded' && (
         <div className="server-unavailable-banner" role="alert">
           <span>
@@ -54,7 +51,7 @@ export function Layout() {
       <Navbar />
       {showCategoryBar && <CategoryBar />}
 
-      <main className="main-content-area">
+      <main className="main-content-area" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
 

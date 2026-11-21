@@ -1,0 +1,75 @@
+# AgroBaba design system — "Leaf & Loam"
+
+The visual standard for every AgroBaba screen. Source of truth: the homepage on
+`feature/ui-ux-amber-experiment`, generalised in redesign Batch 1 (Nov 2026).
+Business rules and money wording live in `.claude/skills/agrobaba-marketplace-ux/` and win on any conflict.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `src/styles/tokens.css` | Every colour, type, radius, shadow and interaction token (with measured contrast) |
+| `src/styles/base.css` | Buttons, form fields, tables, breadcrumb |
+| `src/styles/design-system.css` | App shell (header, category bar, tab bar, footer), cards, status chips, tabs, banners, states, menus, dialogs, search suggestions, pagination, admin shell, page header |
+| `src/styles/pages/home-leaf-loam.css` | Homepage only (`.hp-*`) |
+| `src/components/ui/` | `EmptyState`, `ErrorState`, `Skeleton` (+ `CardGridSkeleton`, `RowsSkeleton`), `StatusBadge`, `Pagination`, `PageHeader` |
+
+Legacy page CSS still loads before the design-system layer; each redesign batch folds its pages into
+these patterns and deletes the old rules.
+
+## Colour
+
+| Role | Token | Value | Rule |
+|---|---|---|---|
+| Brand / primary action | `--primary` | `#1B6B3A` | Buttons, links, current selection. 6.54:1 |
+| Hover, deep surfaces | `--primary-dark` | `#144D2A` | White text 9.88:1 |
+| Tint | `--primary-light` | `#E8F5EE` | Chips, selected rows. Never muted text on it |
+| Secondary brand | `--accent` | `#F4A11D` | Fills only, always dark text (8.26:1). Never amber text on white |
+| Amber tiles/chips | `--accent-soft` | `#FFDFA3` | Dark text 13.5:1 |
+| Amber as text | `--accent-ink` | `#7A4C04` | On amber tints |
+| Warm white | `--warm-white` | `#FFF8EE` | Empty states, placeholders, warm sections |
+| Depth | `--earth-brown` | `#5A381E` | Footer, info notes |
+| Text | `--text` / `--text-secondary` / `--muted` | `#1A1A1A` / `#374151` / `#6B7280` | 17.4 / 10.3 / 4.83:1 |
+| Field outline | `--border-field` | `#868B93` | 3.43:1 (form fields must be visible) |
+| Status | `--success` `--warning` `--danger` | `#15803D` `#B45309` `#DC2626` | Warning is NOT the brand amber |
+
+Proportions: the homepage (a persuasion page) is boldly green with amber actions. Task screens
+(account, seller, admin, forms) are restrained: white/near-white content, green for actions and
+selection, amber for medium/small actions and highlights, brown for depth.
+
+## Clickable roles
+
+| Role | Class | Look |
+|---|---|---|
+| Main action on light surfaces | `.btn-primary` | Green, white text |
+| Main action on green surfaces | white button | White, green text |
+| Medium/small actions, highlights | `.btn-secondary`, `.card-add-btn`, chips | Amber, dark text |
+| Secondary action | `.btn-outline` | Green outline |
+| Quiet amber action | `.btn-outline-accent` | Amber outline, amber-ink text |
+| Destructive | `.btn-danger` | Red, white text |
+| Text action | `.btn-link` | Underlined green |
+
+Sizes: 44px tall by default, `.btn-sm` 40px for dense toolbars. Header icons 40px (36px at ≤360px).
+
+## Type
+
+Noto Sans (OFL) everywhere: naira sign, tabular figures, Yoruba/Hausa/Igbo letters. Base 16px.
+Fixed product scale: 12 / 13 / 14 / 16 / 18 / 20 / 24 / 30 (`--fs-xs` … `--fs-3xl`). Nothing below 12px.
+Money and tables use tabular figures. Headings: one `h1` per page (`PageHeader`).
+
+## Components and states
+
+- Every interactive element has hover, focus (3px green ring; amber on green surfaces), active, disabled.
+- Loading: skeletons for lists and grids, `LoadingSpinner` only for whole-page waits.
+- Empty: `EmptyState` says what is missing and offers the next action.
+- Errors: `ErrorState` — never show an empty list when a request failed.
+- Status: `StatusBadge` (success / pending / danger / info / neutral) — label always carries meaning.
+- Menus and dropdowns must not be clipped by scrolling containers (`ActionMenu` uses fixed positioning).
+- Forms: label above the field, help text below, inline error with `aria-invalid`, 48px fields, 16px text.
+- Tables: sentence-case headers, 14px cells; on phones use a scrolling container or a card layout.
+
+## Rules from the design review (Impeccable)
+
+No eyebrow labels above headings · no one-sided accent bars on boxes · no emoji as icons ·
+no gradient text · no zero-blur offset "block" shadows as a depth system (the homepage hero frame is
+the one approved exception) · themed browser surfaces (selection, caret, scrollbar, focus).

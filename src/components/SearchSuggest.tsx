@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { getSearchSuggestions, type Suggestion, type SuggestGroup, type SuggestGroupType } from '../lib/search';
 
 interface SearchSuggestProps {
@@ -25,6 +25,7 @@ const GROUP_CONFIG: Record<SuggestGroupType, { icon: string; color: string }> = 
 export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope = 'products', placeholder, inputClassName, autoFocus, ariaLabel }: SearchSuggestProps) {
   const [groups, setGroups] = useState<SuggestGroup[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const listId = useId();
   const [highlighted, setHighlighted] = useState(-1);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -103,6 +104,11 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
         className={inputClassName}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={isOpen && visibleGroups.length > 0}
+        aria-controls={isOpen && visibleGroups.length > 0 ? listId : undefined}
+        aria-activedescendant={isOpen && highlighted >= 0 ? `${listId}-${highlighted}` : undefined}
         value={value}
         autoFocus={autoFocus}
         autoComplete="off"
@@ -111,14 +117,10 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
         onFocus={() => { if (visibleGroups.length > 0) setIsOpen(true); }}
       />
       {isOpen && visibleGroups.length > 0 && (
-        <div style={{
-          position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4,
-          background: 'var(--bg, #fff)', border: '1px solid var(--border, #e2e2e2)', borderRadius: 10,
-          boxShadow: '0 12px 28px rgba(0,0,0,0.16)', zIndex: 60, maxHeight: 360, overflowY: 'auto',
-        }}>
+        <div className="ds-suggest" id={listId} role="listbox">
           {visibleGroups.map((group) => (
             <div key={group.type}>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--muted, #888)', padding: '8px 12px 4px' }}>
+              <div className="ds-suggest-group" role="presentation">
                 {group.label}
               </div>
               {group.items.map((item) => {
@@ -128,15 +130,14 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
                   <button
                     key={`${group.type}-${item.value}`}
                     type="button"
+                    id={`${listId}-${idx}`}
+                    role="option"
+                    aria-selected={idx === highlighted}
+                    tabIndex={-1}
+                    className={`ds-suggest-item${idx === highlighted ? ' is-active' : ''}`}
                     onMouseDown={(e) => { e.preventDefault(); selectItem(item, group.type); }}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
-                      padding: '8px 12px', border: 'none',
-                      background: idx === highlighted ? 'var(--primary-light, #f0f7f2)' : 'transparent',
-                      cursor: 'pointer', fontSize: 13, color: idx === highlighted ? 'var(--primary-dark)' : 'inherit', fontWeight: idx === highlighted ? 600 : 400,
-                    }}
                   >
-                    <i className={`fa-solid ${GROUP_CONFIG[group.type].icon}`} style={{ color: GROUP_CONFIG[group.type].color, width: 14 }}></i>
+                    <i className={`fa-solid ${GROUP_CONFIG[group.type].icon}`} style={{ color: GROUP_CONFIG[group.type].color }} aria-hidden="true"></i>
                     {item.label}
                   </button>
                 );

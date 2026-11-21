@@ -2,8 +2,16 @@ export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
 }
 
-export function formatPrice(amount: number): string {
+/** Naira amount. Price-on-request listings have no price: show a dash instead of throwing
+ *  (a null price crashed Admin → Products — audit F1). */
+export function formatPrice(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return '—';
   return '₦' + amount.toLocaleString('en-NG');
+}
+
+/** Header counter text: large counts collapse to "99+" so badges keep their size. */
+export function badgeCount(n: number): string {
+  return n > 99 ? '99+' : String(n);
 }
 
 export function formatDate(dateStr?: string | null): string {

@@ -1,7 +1,7 @@
 /* =====================================================================================
    LEAF & LOAM — homepage stage of the AgroBaba redesign
-   Scoped to `.theme-leaf-loam` (Layout sets it on "/" only), so every other page keeps the
-   current look until it is redesigned and approved. Rolling out = moving the token block to :root.
+   Homepage-only styles (.hp-*). Site-wide tokens: tokens.css; shared components: design-system.css
+   (since redesign Batch 1 the shell, header and footer are site-wide).
 
    Palette: original AgroBaba green (#1B6B3A) + logo-family earth brown (#5A381E) + restrained amber
    (#F4A11D, fills with dark text only). Contrast measured (WCAG 2): primary on white 6.54:1,
@@ -10,115 +10,7 @@
    Type: Noto Sans (OFL) — naira sign, tabular figures, Yoruba/Hausa/Igbo letters.
    ===================================================================================== */
 
-.theme-leaf-loam {
-  /* Brand */
-  --primary: #1B6B3A;
-  --primary-rgb: 27, 107, 58;
-  --primary-dark: #144D2A;
-  --primary-darker: #0E3A1F;
-  --primary-light: #E8F5EE;
-  --primary-subtle: #F3FAF6;
-  --earth-brown: #5A381E;
-  --earth-brown-light: #7A5233;
-  --earth-light: #F6F0EA;
-  --accent: #F4A11D;          /* fills only, always with dark text */
-  --accent-rgb: 244, 161, 29;
-  --accent-dark: #D4880F;     /* amber hover fill */
-  --accent-light: #FFF8EE;
-  --accent-ink: #7A4C04;      /* amber family as text: 6.96:1 on #FFF8EE */
-  /* Amber experiment (branch feature/ui-ux-amber-experiment; base = tag homepage-base-1):
-     richer amber tints. Was #FFE9C2 / #FFF3DC. */
-  --accent-soft: #FFDFA3;     /* amber chips/tiles: #1A1A1A 13.5:1, brown 8.1:1 */
-  --accent-wash: #FFE3AD;     /* "How buying works" ground: #374151 8.3:1, green 5.25:1 */
-  --warm-white: #FFF8EE;      /* hero / warm sections: muted 4.58:1, green 6.2:1 */
-
-  /* Neutrals */
-  --bg: #FFFFFF;
-  --bg-soft: #FAFAFA;
-  --text: #1A1A1A;
-  --text-secondary: #374151;
-  --muted: #6B7280;
-  --border: #F0F0F0;          /* dividers */
-  --border-mid: #E5E7EB;      /* cards */
-  --border-field: #868B93;    /* form-field outlines need 3:1 */
-  --dark: #1A1A1A;
-
-  /* Semantic (kept apart from the amber accent) */
-  --success: #15803D;
-  --success-light: #ECF8F0;
-  --danger: #DC2626;
-  --danger-light: #FEF2F2;
-  --warning: #B45309;
-  --warning-light: #FFF7E8;
-
-  /* Type & shape */
-  --font-sans: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.06);
-  --shadow: 0 6px 18px -6px rgba(26, 26, 26, 0.14);
-  --shadow-md: 0 10px 24px -8px rgba(26, 26, 26, 0.16);
-
-  font-family: var(--font-sans);
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.theme-leaf-loam button,
-.theme-leaf-loam input,
-.theme-leaf-loam select,
-.theme-leaf-loam textarea { font-family: inherit; }
-
-.theme-leaf-loam :focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* ---------------- Header (shared component, homepage scope) ---------------- */
-.theme-leaf-loam .site-header {
-  background: var(--bg);
-  border-top: 6px solid var(--accent);   /* brand stripe: amber over the green-led header */
-  border-bottom: 1px solid var(--border-mid);
-  box-shadow: none;
-}
-.theme-leaf-loam .navbar-brand-logo-img { height: 46px; width: auto; }
-.theme-leaf-loam .desktop-nav-links { background: transparent; border: 0; }
-.theme-leaf-loam .desktop-nav-link { color: var(--text-secondary); font-size: 15px; font-weight: 600; }
-.theme-leaf-loam .desktop-nav-link:hover,
-.theme-leaf-loam .desktop-nav-link.active { color: var(--primary); background: var(--primary-light); box-shadow: none; }
-.theme-leaf-loam .header-search-wrap { border: 1px solid var(--border-field); background: var(--bg); box-shadow: none; }
-.theme-leaf-loam .header-search-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15); }
-.theme-leaf-loam .header-search-wrap input { font-size: 15px; color: var(--text); }
-.theme-leaf-loam .header-search-wrap input::placeholder { color: var(--muted); }
-.theme-leaf-loam .btn-nav-login { color: var(--text); font-size: 15px; }
-.theme-leaf-loam .btn-nav-join,
-.theme-leaf-loam .quick-post-btn { background: var(--primary); color: #fff; box-shadow: none; font-size: 15px; }
-.theme-leaf-loam .btn-nav-join:hover,
-.theme-leaf-loam .quick-post-btn:hover { background: var(--primary-dark); box-shadow: none; }
-.theme-leaf-loam .nav-action-icon { color: var(--text-secondary); min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-.theme-leaf-loam .nav-counter-badge {
-  background: var(--accent); color: var(--text); font-weight: 800; font-size: 11px;
-  border: 2px solid var(--bg);
-}
-.theme-leaf-loam .user-avatar-initial { background: var(--primary); color: #fff; }
-
-/* Category strip under the header */
-.theme-leaf-loam .category-subnav { background: var(--bg); border-bottom: 1px solid var(--border-mid); box-shadow: none; }
-.theme-leaf-loam .cat-pill-item {
-  min-height: 40px; font-size: 14px; color: var(--text-secondary); background: var(--bg);
-  border: 1px solid var(--border-mid); box-shadow: none;
-}
-.theme-leaf-loam .cat-pill-item i { color: var(--primary); }
-.theme-leaf-loam .cat-pill-item:hover,
-.theme-leaf-loam .cat-pill-item.active { background: var(--primary-light); border-color: rgba(var(--primary-rgb), 0.35); color: var(--primary-dark); }
-
-/* Mobile bottom tab bar */
-.theme-leaf-loam .mobile-bottom-nav { background: var(--bg); border-top: 1px solid var(--border-mid); box-shadow: 0 -4px 14px rgba(26, 26, 26, 0.06); }
-.theme-leaf-loam .bottom-nav-item { color: var(--muted); font-size: 12px; min-height: 48px; }
-.theme-leaf-loam .bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
-
 /* ---------------- Page shell ---------------- */
-.theme-leaf-loam .main-content-area { background: var(--bg); }
 .hp { color: var(--text); }
 .hp .container { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
@@ -408,35 +300,6 @@
 .hp-band-side { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .hp-band-side h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #fff; }
 
-/* ---------------- Footer (shared component, homepage scope) ---------------- */
-.theme-leaf-loam .site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 6px solid var(--accent); }
-.theme-leaf-loam .site-footer h4 { color: #fff; font-size: 16px; }
-.theme-leaf-loam .footer-tagline { color: #E8D9CB; font-size: 15px; line-height: 1.6; }
-.theme-leaf-loam .footer-col a,
-.theme-leaf-loam .footer-contact-list span,
-.theme-leaf-loam .footer-contact-list a { color: #E8D9CB; font-size: 15px; }
-.theme-leaf-loam .footer-col a:hover,
-.theme-leaf-loam .footer-contact-list a:hover { color: #fff; }
-.theme-leaf-loam .footer-col i,
-.theme-leaf-loam .footer-contact-list i { color: var(--accent); }
-.theme-leaf-loam .footer-trust-pill { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px; }
-.theme-leaf-loam .footer-trust-pill i { color: var(--accent); }
-.theme-leaf-loam .footer-social-links a { width: 44px; height: 44px; color: #fff; background: rgba(255, 255, 255, 0.1); }
-.theme-leaf-loam .footer-social-links a:hover { background: var(--accent); color: var(--text); }
-.theme-leaf-loam .footer-bottom-bar { border-top-color: rgba(255, 255, 255, 0.18); }
-.theme-leaf-loam .footer-bottom-bar,
-.theme-leaf-loam .footer-bottom-bar p,
-.theme-leaf-loam .footer-bottom-links,
-.theme-leaf-loam .footer-bottom-links span { color: #D9C7B6; font-size: 14px; }
-.theme-leaf-loam .footer-bottom-links a { color: #fff; font-size: 14px; }
-.theme-leaf-loam .footer-col h4 { border-bottom-color: var(--accent); font-size: 14px; }
-.theme-leaf-loam .footer-col ul li a { font-size: 15px; }
-/* Phones/tablets: the bottom tab bar space belongs under the footer, not between page and footer. */
-@media (max-width: 768px) {
-  .theme-leaf-loam .main-content-area { padding-bottom: 0; }
-  .theme-leaf-loam .site-footer { padding-bottom: calc(24px + 74px + env(safe-area-inset-bottom, 0px)); }
-}
-
 /* ---------------- Breakpoints (mobile first) ---------------- */
 @media (min-width: 520px) {
   .hp-hero-actions { grid-template-columns: 1fr 1fr; }
@@ -472,7 +335,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp *, .theme-leaf-loam .site-header * { transition: none !important; }
+  .hp * { transition: none !important; }
 }
 
 /* =====================================================================================
