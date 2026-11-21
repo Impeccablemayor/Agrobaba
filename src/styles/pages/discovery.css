@@ -483,6 +483,8 @@
 .owner-listing-panel { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--primary-light); }
 .owner-listing-panel p { margin: 0 0 12px; font-size: var(--fs-md); color: var(--text); line-height: 1.5; }
 .owner-listing-panel p i { color: var(--primary); }
+.owner-listing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.owner-listing-actions > * { flex: 1 1 140px; justify-content: center; text-align: center; }
 
 /* Seller / provider card */
 .seller-card {
