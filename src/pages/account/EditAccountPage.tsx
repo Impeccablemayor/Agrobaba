@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { roleLabel } from '../../lib/format';
 import { Link, useNavigate } from 'react-router-dom';
 import { StateCitySelect } from '../../components/StateCitySelect';
 import { useAuth } from '../../contexts/AuthContext';
@@ -60,110 +62,65 @@ export default function EditAccountPage() {
   }
 
   return (
-    <div className="section">
-      <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item active">Edit Profile</li>
-          </ol>
-        </nav>
-
-        <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Edit Profile</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>Update your account and contact information.</p>
+    <AccountLayout title="Edit profile" description="Your contact details and where you are." width="narrow">
+      <form onSubmit={handleSubmit} className="acct-form">
+        <h2>Account details</h2>
+        <p>Signed in as {user.email} · {roleLabel(user.role)}</p>
+        <div className="acct-grid-2">
+          <div className="form-group">
+            <label htmlFor="ea-name">Full name</label>
+            <input id="ea-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <span className="role-badge"><i className="fa-solid fa-user-tag"></i> {user.role}</span>
+          <div className="form-group">
+            <label htmlFor="ea-phone">Phone number</label>
+            <input
+              id="ea-phone" type="tel" inputMode="tel" autoComplete="tel" required
+              pattern={PHONE_INPUT_PATTERN}
+              title="A Nigerian phone number, e.g. 08012345678 or +2348012345678"
+              aria-describedby="ea-phone-help"
+              value={contact} onChange={(e) => setContact(e.target.value)}
+            />
+            <p className="form-help" id="ea-phone-help">For example 08012345678 or +2348012345678.</p>
+          </div>
+        </div>
+        <div className="form-group">
+          <label htmlFor="ea-business">Business or farm name <span className="label-optional">(optional)</span></label>
+          <input id="ea-business" type="text" autoComplete="organization" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
         </div>
 
-        <form onSubmit={handleSubmit} className="form-card" style={{ maxWidth: 720 }}>
-          <h3><i className="fa-solid fa-id-card"></i> Account Information</h3>
-
-          <div className="row">
-            <div className="col-md-6">
-              <div className="field">
-                <label>Full Name <span className="req">*</span></label>
-                <input type="text" placeholder="Your full name" required value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="field">
-                <label>Email Address</label>
-                <input type="email" placeholder="you@example.com" value={user.email} disabled />
-                <p className="hint">Email is used to sign in and can't be changed here.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="row">
-            <div className="col-md-6">
-              <div className="field">
-                <label>Phone Number <span className="req">*</span></label>
-                <input
-                  type="tel"
-                  placeholder="e.g. 08012345678 or +2348012345678"
-                  required
-                  pattern={PHONE_INPUT_PATTERN}
-                  title="Please enter a valid Nigerian phone number (e.g. 08012345678 or +2348012345678)"
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="field">
-                <label>Business / Farm Name</label>
-                <input type="text" placeholder="e.g. Dofolly Bee Farms" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
-              </div>
-            </div>
-          </div>
-
-          <hr className="form-divider" />
-          <h3 style={{ marginBottom: 18 }}><i className="fa-solid fa-location-dot"></i> Location</h3>
-
-          <div className="field">
-            <label>Address</label>
-            <input type="text" placeholder="House number, street, landmark..." value={address} onChange={(e) => setAddress(e.target.value)} />
-          </div>
-
-          <div className="row">
-            <StateCitySelect
-              idPrefix="edit-account"
-              fieldClassName="field"
-              wrapperClassName="col-md-6"
-              initial={prefillFromUser(user)}
-              onChange={setLocation}
-            />
-          </div>
-
-          <div className="field">
-            <label>Country</label>
-            <input type="text" placeholder="e.g. Nigeria" value={country} onChange={(e) => setCountry(e.target.value)} />
-          </div>
-
-          <div className="field" style={{ marginBottom: 0 }}>
-            <label>About <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span></label>
-            <textarea placeholder="Tell buyers a bit about what you offer..." value={bio} onChange={(e) => setBio(e.target.value)} />
-          </div>
-
-          <hr className="form-divider" />
-
-          <div className="actions">
-            <button type="submit" disabled={submitting} className="btn-primary btn-inline">
-              {submitting && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
-              {submitting ? 'Saving…' : (<><i className="fa-solid fa-floppy-disk"></i> Save Changes</>)}
-            </button>
-            <Link to="/account" className="btn-outline btn-inline">Cancel</Link>
-          </div>
-        </form>
-
-        <p style={{ marginTop: 16, fontSize: 13, color: 'var(--muted)' }}>
-          <i className="fa-solid fa-key"></i> Want to change your password?{' '}
-          <Link to="/account/change-password" style={{ color: 'var(--primary)' }}>Update it here</Link>.
-        </p>
-      </div>
-    </div>
+        <hr className="acct-divider" />
+        <h2>Location</h2>
+        <p>Shown to buyers as where you are, and used to work out delivery.</p>
+        <div className="form-group">
+          <label htmlFor="ea-address">Address <span className="label-optional">(optional)</span></label>
+          <input id="ea-address" type="text" autoComplete="street-address" placeholder="House number, street, landmark" value={address} onChange={(e) => setAddress(e.target.value)} />
+        </div>
+        <div className="acct-grid-2">
+          <StateCitySelect
+            idPrefix="edit-account"
+            fieldClassName="form-group"
+            initial={prefillFromUser(user)}
+            onChange={setLocation}
+          />
+        </div>
+        <div className="form-group">
+          <label htmlFor="ea-country">Country</label>
+          <input id="ea-country" type="text" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label htmlFor="ea-bio">About you <span className="label-optional">(optional)</span></label>
+          <textarea id="ea-bio" rows={3} placeholder="Tell buyers a little about what you offer" value={bio} onChange={(e) => setBio(e.target.value)} />
+        </div>
+        <div className="acct-form-actions">
+          <button type="submit" disabled={submitting} className="btn-primary">
+            {submitting ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Saving…</> : 'Save changes'}
+          </button>
+          <Link to="/account" className="btn-outline">Cancel</Link>
+        </div>
+      </form>
+      <p className="acct-aside-link">
+        Want to change your password? <Link to="/account/change-password">Change password</Link>
+      </p>
+    </AccountLayout>
   );
 }

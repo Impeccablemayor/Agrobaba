@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { DisputeSummary, DisputeThread } from '../../components/DisputeThread';
 import { shortDateTime } from '../../lib/fulfilmentRules';
@@ -19,35 +22,37 @@ export default function DisputesPage() {
 }
 
 function DisputeList() {
-  const { data = [], isLoading, isError } = useQuery({ queryKey: ['disputes', 'mine'], queryFn: getMyDisputes });
+  const { data = [], isLoading, isError, refetch } = useQuery({ queryKey: ['disputes', 'mine'], queryFn: getMyDisputes });
   return (
-    <div className="section"><div className="container" style={{ maxWidth: 760 }}>
-      <Link to="/account" style={{ fontSize: 13 }}><i className="fa-solid fa-arrow-left"></i> My account</Link>
-      <h1 style={{ fontSize: 22, fontWeight: 900, margin: '8px 0 4px' }}>Disputes</h1>
-      <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
-        Problems reported on orders you bought or sold. To report a new problem, open the order in My Orders.
-      </p>
-      {isLoading ? <PageLoadingSpinner message="Loading disputes…" />
-        : isError ? <div className="empty-cart"><i className="fa-solid fa-triangle-exclamation"></i><p>Unable to load disputes.</p></div>
-        : data.length === 0 ? <div className="empty-cart"><i className="fa-solid fa-scale-balanced"></i><p>No disputes. Good news.</p></div>
-        : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+    <AccountLayout
+      title="Disputes"
+      description="Problems reported on orders you bought or sold. To report a new problem, open the order in My orders."
+      width="narrow"
+    >
+      {isLoading ? <RowsSkeleton rows={3} label="Loading disputes…" />
+        : isError ? <ErrorState title="Disputes couldn’t load" onRetry={() => void refetch()} />
+        : data.length === 0 ? (
+          <EmptyState icon="fa-scale-balanced" title="No disputes" action={<Link to="/account/my-orders" className="btn-outline">Go to my orders</Link>}>
+            Nothing has been reported on your orders. If something goes wrong with an order, report it from My orders.
+          </EmptyState>
+        ) : (
+          <ul className="ds-records">
             {data.map((d) => (
-              <li key={d.id}>
-                <Link to={`/account/disputes/${d.id}`} style={{ display: 'block', border: '1px solid var(--border-light)', borderRadius: 8, padding: '10px 12px', background: 'var(--bg)', color: 'inherit', textDecoration: 'none' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                    <strong style={{ fontSize: 13 }}>#{d.id} · {REASON_LABELS[d.reason]}</strong>
-                    <span className={`chip ${isOpenDispute(d.status) ? 'chip-pending' : 'chip-neutral'}`}>{statusLabel(d.status, roleOf(d))}</span>
+              <li key={d.id} className="ds-record">
+                <div className="ds-record-top">
+                  <div className="ds-record-main">
+                    <p className="ds-record-title"><Link to={`/account/disputes/${d.id}`}>#{d.id} · {REASON_LABELS[d.reason]}</Link></p>
+                    <p className="ds-record-sub">
+                      {roleOf(d) === 'buyer' ? 'You bought' : 'You sold'} · <span className="ds-record-ref">{d.vendorOrderNumber}</span> · {shortDateTime(d.createdAt)}
+                    </p>
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                    {roleOf(d) === 'buyer' ? 'You bought' : 'You sold'} · <span style={{ fontFamily: 'monospace' }}>{d.vendorOrderNumber}</span> · {shortDateTime(d.createdAt)}
-                  </div>
-                </Link>
+                  <span className={`chip ${isOpenDispute(d.status) ? 'chip-pending' : 'chip-neutral'}`}>{statusLabel(d.status, roleOf(d))}</span>
+                </div>
               </li>
             ))}
           </ul>
         )}
-    </div></div>
+    </AccountLayout>
   );
 }
 
@@ -62,18 +67,20 @@ function DisputeDetail({ id }: { id: number }) {
   };
 
   return (
-    <div className="section"><div className="container" style={{ maxWidth: 760 }}>
-      <Link to="/account/disputes" style={{ fontSize: 13 }}><i className="fa-solid fa-arrow-left"></i> All disputes</Link>
-      {isLoading ? <PageLoadingSpinner message="Loading the dispute…" />
-        : isError || !d ? <div className="empty-cart"><i className="fa-solid fa-triangle-exclamation"></i><p>This dispute could not be found.</p></div>
-        : (
-          <div style={{ display: 'grid', gap: 16, marginTop: 12 }}>
+    <AccountLayout title={`Dispute #${id}`} crumbs={[{ label: 'Disputes', href: '/account/disputes' }]} width="narrow">
+      {isLoading ? <RowsSkeleton rows={3} label="Loading the dispute…" />
+        : isError || !d ? (
+          <EmptyState icon="fa-scale-balanced" title="This dispute couldn’t be found" action={<Link to="/account/disputes" className="btn-outline">All disputes</Link>}>
+            It may belong to another account, or it couldn’t load. Check your connection and try again.
+          </EmptyState>
+        ) : (
+          <div className="acct-stack">
             <DisputeSummary d={d} role={roleOf(d)} />
             <DisputeThread d={d} role={roleOf(d)} onUpdated={update} />
             {roleOf(d) === 'buyer' && isOpenDispute(d.status) && (
               <div>
-                <button className="btn-outline btn-sm btn-inline" onClick={() => setConfirmWithdraw(true)}>Withdraw dispute</button>
-                <small style={{ display: 'block', color: 'var(--muted)', fontSize: 11, marginTop: 4 }}>If the seller sorted it out with you, withdraw so the order can carry on.</small>
+                <button type="button" className="btn-outline" onClick={() => setConfirmWithdraw(true)}>Withdraw dispute</button>
+                <p className="form-help">If the seller sorted it out with you, withdraw so the order can carry on.</p>
               </div>
             )}
             <ConfirmDialog
@@ -86,6 +93,6 @@ function DisputeDetail({ id }: { id: number }) {
             />
           </div>
         )}
-    </div></div>
+    </AccountLayout>
   );
 }

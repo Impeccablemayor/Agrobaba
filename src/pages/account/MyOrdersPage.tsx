@@ -7,7 +7,15 @@ import { useMyOrders } from '../../hooks/queries/useOrders';
 import { beginCheckout } from '../../lib/payments';
 import { createReview } from '../../lib/reviews';
 import { formatDate, formatPrice } from '../../lib/format';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { StatGrid } from '../../components/ui/StatGrid';
+import { FilterTabs } from '../../components/ui/FilterTabs';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Dialog } from '../../components/ui/Dialog';
+import { Notice } from '../../components/ui/Notice';
+import { orderStatus, paymentStatus, shipmentStatus } from '../../lib/statusLabels';
 import { CancelOrderButton } from '../../components/CancelOrderButton';
 import { getShipmentsForOrder, confirmDelivery } from '../../lib/logistics';
 import { showToast } from '../../lib/toastBus';
@@ -16,24 +24,6 @@ import { VendorOrdersList } from '../../components/VendorOrdersList';
 import { describeShortfall } from '../../lib/disputeRules';
 
 type Filter = 'all' | 'delivered';
-
-const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Pending',
-  INITIATED: 'Checkout started',
-  SUCCESS: 'Paid',
-  FAILED: 'Failed',
-  ABANDONED: 'Abandoned',
-  REVERSED: 'Reversed',
-  REFUND_PENDING: 'Refund pending',
-  PARTIALLY_REFUNDED: 'Partially refunded',
-  REFUNDED: 'Refunded',
-};
-
-function paymentLabel(order: Order): string {
-  if (order.paymentStatus && PAYMENT_STATUS_LABELS[order.paymentStatus]) return PAYMENT_STATUS_LABELS[order.paymentStatus];
-  if (order.status === 'cancelled') return '—';
-  return 'Not started';
-}
 
 function isUnpaid(order: Order): boolean {
   return order.status !== 'cancelled' && order.paymentStatus !== 'SUCCESS';
@@ -54,8 +44,9 @@ function ReviewForm({ orderId, productId, onSubmitted }: { orderId: string; prod
   }
 
   return (
-    <div style={{ marginTop: 8, padding: 10, background: 'var(--bg-soft, #f5f6f3)', borderRadius: 'var(--radius-sm)' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+    <div className="ds-panel orders-review">
+      <fieldset className="orders-stars">
+        <legend>Your rating</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -63,25 +54,19 @@ function ReviewForm({ orderId, productId, onSubmitted }: { orderId: string; prod
             onClick={() => setRating(n)}
             onMouseEnter={() => setHoverRating(n)}
             onMouseLeave={() => setHoverRating(0)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, fontSize: 16 }}
+            aria-label={`${n} star${n > 1 ? 's' : ''}`}
+            aria-pressed={rating === n}
           >
-            <i className={`fa-star ${n <= (hoverRating || rating) ? 'fa-solid' : 'fa-regular'}`} style={{ color: 'var(--accent)' }}></i>
+            <i className={`fa-star ${n <= (hoverRating || rating) ? 'fa-solid' : 'fa-regular'}`} aria-hidden="true"></i>
           </button>
         ))}
+      </fieldset>
+      <div className="form-group">
+        <label htmlFor={`review-${productId}`}>Comment <span className="label-optional">(optional)</span></label>
+        <textarea id={`review-${productId}`} value={comment} onChange={(e) => setComment(e.target.value)} rows={2} />
       </div>
-      <textarea
-        placeholder="Optional comment…"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        rows={2}
-        style={{ width: '100%', fontSize: 12, marginBottom: 8, resize: 'vertical' }}
-      />
-      <button
-        className="btn-primary btn-sm btn-inline"
-        disabled={rating < 1 || submitting}
-        onClick={handleSubmit}
-      >
-        {submitting ? 'Submitting…' : 'Submit Review'}
+      <button type="button" className="btn-primary btn-sm" disabled={rating < 1 || submitting} onClick={handleSubmit}>
+        {submitting ? 'Sending…' : 'Send review'}
       </button>
     </div>
   );
@@ -151,299 +136,227 @@ export default function MyOrdersPage() {
     .filter((o) => o.paymentStatus != null && PAID_STATUSES.includes(o.paymentStatus))
     .reduce((s, o) => s + o.total, 0);
 
-  const stats = [
-    { icon: 'fa-box', label: 'Total Orders', value: orders.length, color: 'var(--primary)' },
-    { icon: 'fa-truck', label: 'In Transit', value: inTransit, color: 'var(--accent)' },
-    { icon: 'fa-circle-check', label: 'Delivered', value: delivered, color: 'var(--success)' },
-    { icon: 'fa-naira-sign', label: 'Total Paid', value: formatPrice(totalSpent), color: 'var(--primary)' },
-  ];
+  const unpaidCount = orders.filter(isUnpaid).length;
+  const closeOrder = () => { setActiveOrder(null); setReviewingProductId(null); };
 
   let filtered = orders;
   if (filter === 'delivered') filtered = orders.filter((o) => o.status === 'delivered');
 
   return (
-    <div className="section">
-      <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item active">My Orders</li>
-          </ol>
-        </nav>
+    <AccountLayout
+      title="My orders"
+      description="Everything you’ve ordered, its payment and where each seller’s part is."
+      actions={<Link to="/shop" className="btn-outline">Continue shopping</Link>}
+    >
+      {loading ? (
+        <RowsSkeleton rows={4} label="Loading your orders…" />
+      ) : (
+        <>
+          <StatGrid
+            label="Order figures"
+            stats={[
+              { icon: 'fa-box', label: 'All orders', value: orders.length },
+              { icon: 'fa-truck', label: 'On the way', value: inTransit },
+              { icon: 'fa-circle-check', label: 'Delivered', value: delivered, tone: 'good' },
+              { icon: 'fa-naira-sign', label: 'Paid so far', value: formatPrice(totalSpent) },
+            ]}
+          />
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>My Orders</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Track all orders you've placed and their delivery status.</p>
-        </div>
+          {unpaidCount > 0 && (
+            <Notice tone="warning" icon="fa-credit-card" title={`${unpaidCount} order${unpaidCount > 1 ? 's are' : ' is'} not paid yet`}>
+              Sellers only prepare an order once the payment is confirmed. Pay from the order below, or cancel it if you changed your mind.
+            </Notice>
+          )}
 
-        {loading ? (
-          <PageLoadingSpinner message="Loading your orders…" />
-        ) : (
-          <>
-          <div className="stats-grid" style={{ marginBottom: 28 }}>
-          {stats.map((s) => (
-            <div className="stat-card" key={s.label}>
-              <div className="stat-icon"><i className={`fa-solid ${s.icon}`} style={{ color: s.color }}></i></div>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          ))}
-          </div>
-
-          <div className="shop-tabs">
-            {(['all', 'delivered'] as const).map((f) => (
-              <button key={f} className={`shop-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                {f === 'all' ? 'All Orders' : f.charAt(0).toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
+          <FilterTabs
+            label="Show orders"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: 'all', label: 'All', count: orders.length },
+              { value: 'delivered', label: 'Delivered', count: delivered },
+            ]}
+          />
 
           {filtered.length === 0 ? (
-            <div className="empty-cart">
-              <i className="fa-solid fa-box-open"></i>
-              <p>{filter === 'all' ? "You haven't placed any orders yet. Start shopping!" : `No ${filter} orders found.`}</p>
-              {filter === 'all' && (
-                <Link to="/shop" className="btn-primary btn-inline btn-sm">
-                  <i className="fa-solid fa-store"></i> Browse Shop
-                </Link>
-              )}
-            </div>
+            <EmptyState
+              icon="fa-box-open"
+              title={filter === 'all' ? 'No orders yet' : 'No delivered orders yet'}
+              action={filter === 'all'
+                ? <Link to="/shop" className="btn-primary">Browse the shop</Link>
+                : <button type="button" className="btn-outline" onClick={() => setFilter('all')}>Show all orders</button>}
+            >
+              {filter === 'all' ? 'When you buy from the shop, your orders and their delivery show here.' : 'Orders show here once they’re delivered.'}
+            </EmptyState>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="orders-table">
-                <thead>
-                  <tr>
-                    <th>#</th><th>Invoice</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Payment</th><th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((order, i) => {
-                    const itemCount = order.items ? order.items.reduce((s, it) => s + it.quantity, 0) : 0;
-                    const statusClass = order.status === 'delivered' ? 'delivered' : 'pending';
-                    const unpaid = isUnpaid(order);
-                    return (
-                      <tr key={order.id} style={{ cursor: 'pointer' }} onClick={() => handleOpenOrder(order)}>
-                        <td>#{i + 1}</td>
-                        <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{order.invoiceNumber}</td>
-                        <td>{itemCount} item{itemCount !== 1 ? 's' : ''}</td>
-                        <td style={{ fontWeight: 700, color: 'var(--primary)' }}>
-                          {formatPrice(order.total)}
-                          <div style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>
-                            {(order.deliveryFeeTotal ?? 0) > 0 ? `incl. ${formatPrice(order.deliveryFeeTotal ?? 0)} delivery` : 'Delivery paid on arrival'}
-                          </div>
-                        </td>
-                        <td>{formatDate(order.createdAt)}</td>
-                        <td><span className={`status-${statusClass}`} style={{ textTransform: 'capitalize' }}>{order.status}</span></td>
-                        <td style={{ fontSize: 12, color: order.paymentStatus === 'SUCCESS' ? 'var(--success)' : unpaid ? 'var(--accent)' : 'var(--muted)' }}>
-                          {paymentLabel(order)}
-                        </td>
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <div style={{ display: 'flex', gap: 6 }}>
-                            {unpaid && (
-                              <button
-                                onClick={() => handlePay(order.id)}
-                                disabled={payingOrderId === order.id}
-                                className="btn-primary btn-sm btn-inline"
-                                style={{ padding: '5px 10px', fontSize: 11 }}
-                              >
-                                {payingOrderId === order.id
-                                  ? <><i className="fa-solid fa-spinner fa-spin"></i> Paying…</>
-                                  : <><i className="fa-solid fa-credit-card"></i> Pay</>}
-                              </button>
-                            )}
-                            <button onClick={() => handleOpenOrder(order)} className="btn-outline btn-sm btn-inline" style={{ padding: '5px 10px' }}>View</button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          </>
-        )}
-      </div>
-
-      {activeOrder && (
-        <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
-          onClick={(e) => { if (e.target === e.currentTarget) { setActiveOrder(null); setReviewingProductId(null); } }}
-        >
-          <div style={{ background: 'var(--bg)', borderRadius: 'var(--radius)', maxWidth: 560, width: '100%', maxHeight: '80vh', overflowY: 'auto', boxShadow: 'var(--shadow-lg)' }}>
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, background: 'var(--bg)' }}>
-              <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>Order Details</h3>
-              <button onClick={() => { setActiveOrder(null); setReviewingProductId(null); }} style={{ background: 'none', border: 'none', fontSize: 20, color: 'var(--muted)', cursor: 'pointer' }}>
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-            <div style={{ padding: 24 }}>
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>Invoice Number</span>
-                  <span style={{ fontSize: 12, fontFamily: 'monospace', fontWeight: 700 }}>{activeOrder.invoiceNumber}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>Date</span>
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>{formatDate(activeOrder.createdAt)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>Payment</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: activeOrder.paymentStatus === 'SUCCESS' ? 'var(--success)' : 'var(--accent)' }}>
-                    {paymentLabel(activeOrder)}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>Order Status</span>
-                  <span className={`status-${activeOrder.status === 'delivered' ? 'delivered' : 'pending'}`} style={{ textTransform: 'capitalize' }}>{activeOrder.status}</span>
-                </div>
-              </div>
-
-              {isUnpaid(activeOrder) && (
-                <div className="escrow-hint" style={{ marginBottom: 16, background: 'var(--warning-soft)', borderColor: '#e0a800' }}>
-                  <i className="fa-solid fa-credit-card" style={{ color: '#a06000' }}></i>
-                  <span>
-                    This order hasn't been paid yet. Your seller will only fulfill it once payment
-                    is confirmed.
-                  </span>
-                </div>
-              )}
-
-              {/* Package Delivery Tracking & OTP Section */}
-              <div style={{ marginTop: 16, marginBottom: 20, padding: 16, background: 'var(--surface)', border: '1px solid var(--border-light)', borderRadius: 10 }}>
-                <h4 style={{ fontSize: 13, fontWeight: 800, margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <i className="fa-solid fa-truck-fast" style={{ color: 'var(--primary)' }}></i>
-                  Delivery Tracking & Verification
-                </h4>
-
-                {loadingShipments ? (
-                  <div style={{ fontSize: 12, color: 'var(--muted)', padding: '10px 0' }}>Loading delivery updates…</div>
-                ) : orderShipments.length === 0 ? (
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    Delivery arrangement is being coordinated. Tracking details will appear here once prepared.
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {orderShipments.map((shp) => (
-                      <div key={shp.id} style={{ border: '1px solid var(--border-light)', borderRadius: 8, padding: 12, background: 'var(--bg)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <div>
-                            <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 12, color: 'var(--primary)' }}>
-                              {shp.trackingNumber}
-                            </span>
-                            <span style={{ fontSize: 11, color: 'var(--text-secondary)', marginLeft: 8 }}>
-                              • {shp.fulfillmentType === 'AGROBABA_MANAGED' ? 'AgroBaba Coordinated' : 'Seller Dispatched'}
-                            </span>
-                          </div>
-                          <span style={{
-                            fontSize: 10.5,
-                            fontWeight: 700,
-                            padding: '3px 8px',
-                            borderRadius: 6,
-                            background: shp.status === 'DELIVERED' ? '#dcfce7' : '#dbeafe',
-                            color: shp.status === 'DELIVERED' ? '#166534' : '#1e40af'
-                          }}>
-                            {shp.status.replace(/_/g, ' ')}
-                          </span>
-                        </div>
-
-                        {shp.deliveryOtp && shp.status !== 'DELIVERED' && (
-                          <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px', margin: '8px 0' }}>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                              <i className="fa-solid fa-key" style={{ marginRight: 6 }}></i> Delivery Verification OTP
-                            </div>
-                            <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: '0.2em', color: '#14532d', margin: '2px 0' }}>
-                              {shp.deliveryOtp}
-                            </div>
-                            <div style={{ fontSize: 11, color: '#166534' }}>
-                              Provide this code to the delivery driver or seller only after inspecting your goods.
-                            </div>
-                          </div>
-                        )}
-
-                        {shp.status !== 'DELIVERED' && (
-                          <div style={{ marginTop: 8, display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-                            <button
-                              onClick={() => handleConfirmDelivery(shp.id, true)}
-                              disabled={confirmingShipmentId === shp.id}
-                              className="btn-outline btn-sm btn-inline"
-                              style={{ fontSize: 11, padding: '5px 12px' }}
-                            >
-                              I collected it myself
-                            </button>
-                            <button
-                              onClick={() => handleConfirmDelivery(shp.id)}
-                              disabled={confirmingShipmentId === shp.id}
-                              className="btn-primary btn-sm btn-inline"
-                              style={{ background: '#16a34a', borderColor: '#16a34a', fontSize: 11, padding: '5px 12px' }}
-                            >
-                              {confirmingShipmentId === shp.id ? 'Confirming…' : (
-                                <><i className="fa-solid fa-circle-check"></i> Confirm I Received This Package</>
-                              )}
-                            </button>
-                          </div>
-                        )}
-
-                        {/* Recent Events */}
-                        {shp.events && shp.events.length > 0 && (
-                          <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border-light)' }}>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
-                              Recent Progress:
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              {shp.events.slice(-3).reverse().map((e, idx) => (
-                                <div key={idx} style={{ fontSize: 11, color: 'var(--text)' }}>
-                                  <span style={{ color: 'var(--muted)', marginRight: 6 }}>{formatDate(e.createdAt)}:</span>
-                                  <strong>{e.title}</strong> {e.description ? `— ${e.description}` : ''}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+            <ul className="ds-records">
+              {filtered.map((order) => {
+                const itemCount = order.items ? order.items.reduce((s, it) => s + it.quantity, 0) : 0;
+                const unpaid = isUnpaid(order);
+                const st = orderStatus(order.status);
+                const pay = paymentStatus(order);
+                const sellers = new Set(order.items.map((it) => it.sellerName)).size;
+                const firstName = order.items[0]?.name;
+                return (
+                  <li key={order.id} className="ds-record">
+                    <div className="ds-record-top">
+                      <div className="ds-record-main">
+                        <p className="ds-record-title">
+                          {firstName ?? 'Order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}
+                        </p>
+                        <p className="ds-record-sub">
+                          <span className="ds-record-ref">{order.invoiceNumber}</span> · {formatDate(order.createdAt)} · {itemCount} item{itemCount !== 1 ? 's' : ''}
+                          {sellers > 1 ? ` from ${sellers} sellers` : ''}
+                        </p>
                       </div>
-                    ))}
+                      <p className="ds-record-amount">
+                        {formatPrice(order.total)}
+                        <small>{(order.deliveryFeeTotal ?? 0) > 0 ? `incl. ${formatPrice(order.deliveryFeeTotal ?? 0)} delivery` : 'delivery paid on arrival'}</small>
+                      </p>
+                    </div>
+                    <div className="ds-record-chips">
+                      <StatusBadge tone={st.tone} label={st.label} />
+                      <StatusBadge tone={pay.tone} label={pay.label} />
+                    </div>
+                    <div className="ds-record-actions">
+                      {unpaid && (
+                        <button
+                          type="button"
+                          onClick={() => handlePay(order.id)}
+                          disabled={payingOrderId === order.id}
+                          className="btn-primary btn-sm"
+                        >
+                          {payingOrderId === order.id
+                            ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Opening checkout…</>
+                            : <>Pay {formatPrice(order.total)}</>}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => handleOpenOrder(order)} className="btn-outline btn-sm">
+                        View details<span className="visually-hidden"> of order {order.invoiceNumber}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+
+      <Dialog
+        open={Boolean(activeOrder)}
+        onClose={closeOrder}
+        size="lg"
+        title={activeOrder ? <>Order <span className="ds-record-ref">{activeOrder.invoiceNumber}</span></> : ''}
+        description={activeOrder ? `Placed ${formatDate(activeOrder.createdAt)}` : undefined}
+      >
+        {activeOrder && (
+          <>
+            <dl className="ds-kv">
+              <div><dt>Payment</dt><dd><StatusBadge {...paymentStatus(activeOrder)} /></dd></div>
+              <div><dt>Order status</dt><dd><StatusBadge {...orderStatus(activeOrder.status)} /></dd></div>
+              <div><dt>Total</dt><dd>{formatPrice(activeOrder.total)}</dd></div>
+            </dl>
+
+            {isUnpaid(activeOrder) && (
+              <Notice tone="warning" icon="fa-credit-card">
+                This order hasn’t been paid yet. Sellers only prepare it once the payment is confirmed.
+              </Notice>
+            )}
+
+            <h3 className="ds-subhead">Delivery</h3>
+            {loadingShipments ? (
+              <p className="ds-record-sub">Loading delivery updates…</p>
+            ) : orderShipments.length === 0 ? (
+              <p className="ds-record-sub">Delivery is being arranged. Tracking details show here once a package is prepared.</p>
+            ) : (
+              orderShipments.map((shp) => {
+                const ss = shipmentStatus(shp.status);
+                return (
+                  <div key={shp.id} className="ds-panel">
+                    <div className="ds-record-top">
+                      <div className="ds-record-main">
+                        <p className="ds-record-title"><span className="ds-record-ref">{shp.trackingNumber}</span></p>
+                        <p className="ds-record-sub">{shp.fulfillmentType === 'AGROBABA_MANAGED' ? 'Delivered by AgroBaba' : 'Sent by the seller'}</p>
+                      </div>
+                      <StatusBadge tone={ss.tone} label={ss.label} />
+                    </div>
+
+                    {shp.deliveryOtp && shp.status !== 'DELIVERED' && (
+                      <div className="orders-code">
+                        <p className="orders-code-label"><i className="fa-solid fa-key" aria-hidden="true"></i> Your delivery code</p>
+                        <span className="ds-code">{shp.deliveryOtp}</span>
+                        <p className="form-help">Give this code to the person delivering only after you’ve checked your goods.</p>
+                      </div>
+                    )}
+
+                    {shp.status !== 'DELIVERED' && (
+                      <div className="ds-record-actions">
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmDelivery(shp.id)}
+                          disabled={confirmingShipmentId === shp.id}
+                          className="btn-primary btn-sm"
+                        >
+                          {confirmingShipmentId === shp.id ? 'Confirming…' : <><i className="fa-solid fa-circle-check" aria-hidden="true"></i> I received this package</>}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmDelivery(shp.id, true)}
+                          disabled={confirmingShipmentId === shp.id}
+                          className="btn-outline btn-sm"
+                        >
+                          I collected it myself
+                        </button>
+                      </div>
+                    )}
+
+                    {shp.events && shp.events.length > 0 && (
+                      <ol className="ds-timeline" aria-label="Recent progress">
+                        {shp.events.slice(-3).reverse().map((e, idx) => (
+                          <li key={idx}><time dateTime={e.createdAt}>{formatDate(e.createdAt)}</time><strong>{e.title}</strong>{e.description ? ` · ${e.description}` : ''}</li>
+                        ))}
+                      </ol>
+                    )}
                   </div>
-                )}
-              </div>
+                );
+              })
+            )}
 
-              {(activeOrder.vendorOrders?.length ?? 0) > 0 && (
-                <div style={{ marginBottom: 20 }}>
-                  <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>{(activeOrder.vendorOrders?.length ?? 0) > 1 ? 'Sellers in this order' : 'Progress'}</h4>
-                  <p style={{ fontSize: 11.5, color: 'var(--muted)', margin: '0 0 10px' }}>
-                    {(activeOrder.vendorOrders?.length ?? 0) > 1 ? 'You paid once. Each seller prepares and sends their part separately. ' : ''}
-                    After you receive your goods you have time to check them before the seller is paid.
-                  </p>
-                  <VendorOrdersList vendorOrders={activeOrder.vendorOrders ?? []} viewer="buyer"
-                    onChanged={(u) => {
-                      setActiveOrder((o) => o ? { ...o, vendorOrders: (o.vendorOrders ?? []).map((x) => (x.id === u.id ? u : x)) } : o);
-                      void queryClient.invalidateQueries({ queryKey: ['orders'] });
-                    }} />
-                </div>
-              )}
+            {(activeOrder.vendorOrders?.length ?? 0) > 0 && (
+              <>
+                <h3 className="ds-subhead">{(activeOrder.vendorOrders?.length ?? 0) > 1 ? 'Each seller’s part' : 'Progress'}</h3>
+                <p className="ds-record-sub orders-parts-note">
+                  {(activeOrder.vendorOrders?.length ?? 0) > 1 ? 'You paid once. Each seller prepares and sends their part separately. ' : ''}
+                  After you receive your goods you have time to check them before the seller is paid.
+                </p>
+                <VendorOrdersList vendorOrders={activeOrder.vendorOrders ?? []} viewer="buyer"
+                  onChanged={(u) => {
+                    setActiveOrder((o) => o ? { ...o, vendorOrders: (o.vendorOrders ?? []).map((x) => (x.id === u.id ? u : x)) } : o);
+                    void queryClient.invalidateQueries({ queryKey: ['orders'] });
+                  }} />
+              </>
+            )}
 
-              <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>Items</h4>
+            <h3 className="ds-subhead">Items</h3>
+            <ul className="orders-items">
               {activeOrder.items.map((item) => (
-                <div key={item.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontSize: 13, fontWeight: 600 }}>{item.name}</div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{item.quantity} &times; {formatPrice(item.price)} &middot; Sold by {item.sellerName}</div>
+                <li key={item.id}>
+                  <div className="ds-record-top">
+                    <div className="ds-record-main">
+                      <p className="ds-record-title">{item.name}</p>
+                      <p className="ds-record-sub">{item.quantity.toLocaleString()} × {formatPrice(item.price)} · from {item.sellerName}</p>
                       {describeShortfall(item) && (
-                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                          <i className="fa-solid fa-circle-info"></i> {describeShortfall(item)}
-                        </div>
+                        <p className="ds-record-note"><i className="fa-solid fa-circle-info" aria-hidden="true"></i> {describeShortfall(item)}</p>
                       )}
                     </div>
-                    <div style={{ fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(item.price * item.quantity)}</div>
+                    <p className="ds-record-amount">{formatPrice(item.price * item.quantity)}</p>
                   </div>
 
                   {(activeOrder.status === 'delivered'
                     || activeOrder.vendorOrders?.find((v) => v.id === item.vendorOrderId)?.status === 'delivered') && (
                     reviewedProductIds.has(item.productId) ? (
-                      <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--primary)', fontWeight: 600 }}>
-                        <i className="fa-solid fa-circle-check"></i> Reviewed
-                      </div>
+                      <p className="orders-reviewed"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> Thanks for your review</p>
                     ) : reviewingProductId === item.productId ? (
                       <ReviewForm
                         orderId={activeOrder.id}
@@ -454,50 +367,46 @@ export default function MyOrdersPage() {
                         }}
                       />
                     ) : (
-                      <button
-                        className="btn-outline btn-sm btn-inline"
-                        style={{ marginTop: 8, padding: '4px 10px', fontSize: 11.5 }}
-                        onClick={() => setReviewingProductId(item.productId)}
-                      >
-                        <i className="fa-solid fa-star"></i> Leave a Review
+                      <button type="button" className="btn-outline btn-sm orders-review-btn" onClick={() => setReviewingProductId(item.productId)}>
+                        <i className="fa-solid fa-star" aria-hidden="true"></i> Review {item.name}
                       </button>
                     )
                   )}
-                </div>
+                </li>
               ))}
+            </ul>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, paddingTop: 16, borderTop: '2px solid var(--border-mid)' }}>
-                <span style={{ fontSize: 15, fontWeight: 800 }}>Total</span>
-                <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--primary)' }}>{formatPrice(activeOrder.total)}</span>
-              </div>
-
-              {isUnpaid(activeOrder) && (
-                <button
-                  className="btn-primary btn-inline"
-                  disabled={payingOrderId === activeOrder.id}
-                  onClick={() => handlePay(activeOrder.id)}
-                  style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}
-                >
-                  {payingOrderId === activeOrder.id
-                    ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Opening checkout…</>
-                    : <><i className="fa-solid fa-credit-card"></i> Pay Now</>}
-                </button>
-              )}
-              {/* Only an unpaid, still-pending order can be cancelled by the buyer; paid orders are
-                  refunded through AgroBaba support (the backend enforces the same rule). */}
-              {activeOrder.status === 'pending' && activeOrder.paymentStatus !== 'SUCCESS' && (
-                <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center' }}>
-                  <CancelOrderButton
-                    orderId={activeOrder.id}
-                    invoiceNumber={activeOrder.invoiceNumber}
-                    onCancelled={() => setActiveOrder(null)}
-                  />
-                </div>
-              )}
+            <div className="orders-total">
+              <span>Total</span>
+              <strong>{formatPrice(activeOrder.total)}</strong>
             </div>
-          </div>
-        </div>
-      )}
-    </div>
+
+            {isUnpaid(activeOrder) && (
+              <button
+                type="button"
+                className="btn-primary w-100"
+                disabled={payingOrderId === activeOrder.id}
+                onClick={() => handlePay(activeOrder.id)}
+              >
+                {payingOrderId === activeOrder.id
+                  ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Opening checkout…</>
+                  : <>Pay {formatPrice(activeOrder.total)}</>}
+              </button>
+            )}
+            {/* Only an unpaid, still-pending order can be cancelled by the buyer; paid orders are
+                refunded through AgroBaba support (the backend enforces the same rule). */}
+            {activeOrder.status === 'pending' && activeOrder.paymentStatus !== 'SUCCESS' && (
+              <div className="orders-cancel">
+                <CancelOrderButton
+                  orderId={activeOrder.id}
+                  invoiceNumber={activeOrder.invoiceNumber}
+                  onCancelled={() => setActiveOrder(null)}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </Dialog>
+    </AccountLayout>
   );
 }

@@ -88,7 +88,7 @@ export function DisputeThread({ d, role, onUpdated }: { d: Dispute; role: Disput
               background: system ? 'transparent' : mine ? 'var(--primary-subtle)' : 'var(--surface)',
               fontStyle: system ? 'italic' : undefined,
             }}>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 2 }}>
+              <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 2 }}>
                 <strong style={{ color: 'var(--text-secondary)' }}>{AUTHOR[m.authorRole][role]}</strong> · {shortDateTime(m.createdAt)}
               </div>
               <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.message}</div>
@@ -101,7 +101,7 @@ export function DisputeThread({ d, role, onUpdated }: { d: Dispute; role: Disput
         <div style={{ display: 'grid', gap: 6 }}>
           <label htmlFor={`reply-${d.id}`} style={{ fontSize: 12, fontWeight: 700 }}>{prompt}</label>
           <textarea id={`reply-${d.id}`} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
-          {role !== 'admin' && <small style={{ color: 'var(--muted)', fontSize: 11 }}>Phone numbers and emails are removed - keep the conversation here so AgroBaba can help.</small>}
+          {role !== 'admin' && <small style={{ color: 'var(--muted)', fontSize: 13 }}>Phone numbers and emails are removed - keep the conversation here so AgroBaba can help.</small>}
           <EvidencePicker files={files} onChange={setFiles} disabled={busy} />
           <div>
             <button className="btn-primary btn-sm btn-inline" disabled={busy || !text.trim()} onClick={() => void send()}>

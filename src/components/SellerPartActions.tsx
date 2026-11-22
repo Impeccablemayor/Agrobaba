@@ -42,7 +42,7 @@ export function SellerPartActions({ order }: { order: Order }) {
   return (
     <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
       {shorts.map((it) => (
-        <div key={it.id} style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+        <div key={it.id} style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
           {it.name}: {describeShortfall(it)}
         </div>
       ))}
@@ -50,7 +50,7 @@ export function SellerPartActions({ order }: { order: Order }) {
         <Link to="/account/disputes" style={{ fontSize: 12 }}><i className="fa-solid fa-scale-balanced"></i> Respond to the dispute</Link>
       )}
       {canChangeBeforeDispatch(vo) && !open && (
-        <button className="btn-outline btn-sm btn-inline" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => setOpen(true)}>
+        <button className="btn-outline btn-sm btn-inline" onClick={() => setOpen(true)}>
           <i className="fa-solid fa-boxes-stacked"></i> Can’t supply everything?
         </button>
       )}
@@ -74,11 +74,11 @@ export function SellerPartActions({ order }: { order: Order }) {
           </select>
           <input type="text" maxLength={500} placeholder={reason === 'OTHER' ? 'Say briefly why (shown to the buyer)' : 'Note for the buyer (optional)'}
             value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note for the buyer" />
-          <small style={{ color: 'var(--muted)', fontSize: 11 }}>
+          <small style={{ color: 'var(--muted)', fontSize: 13 }}>
             The buyer sees your reason and is refunded for the missing units straight away. Don’t share phone numbers or emails.
             Entering 0 for everything cancels your part with a full refund.
           </small>
-          {(touched || reason !== '') && error && <small style={{ color: 'var(--danger)', fontSize: 11 }}>{error}</small>}
+          {(touched || reason !== '') && error && <small style={{ color: 'var(--danger)', fontSize: 13 }}>{error}</small>}
           <div style={{ display: 'flex', gap: 6 }}>
             <button className="btn-primary btn-sm btn-inline" disabled={busy || !!error} onClick={() => void submit()}>{busy ? '…' : 'Refund missing units'}</button>
             <button className="btn-outline btn-sm btn-inline" disabled={busy} onClick={() => { setOpen(false); setAvailable({}); setReason(''); setNote(''); }}>Cancel</button>

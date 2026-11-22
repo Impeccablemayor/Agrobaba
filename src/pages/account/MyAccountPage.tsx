@@ -9,128 +9,52 @@ import { useProviderBookings } from '../../hooks/queries/useBookings';
 import { useRecommendedProducts, useMatchingDemands } from '../../hooks/queries/useHome';
 import { useMyProfileStatus } from '../../hooks/queries/usePersonalization';
 import { useCart } from '../../contexts/CartContext';
-import { formatDate, formatPrice, timeAgo } from '../../lib/format';
+import { formatDate, formatPrice, roleLabel, timeAgo } from '../../lib/format';
 import type { Role } from '../../types';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
-
-interface MenuLink { href: string; icon: string; label: string; active?: boolean; danger?: boolean; }
-
-const COMMON_LINKS = (unread: number): MenuLink[] => [
-  { href: '/account', icon: 'fa-user', label: 'My Profile', active: true },
-  { href: '/messages', icon: 'fa-comments', label: `Messages ${unread > 0 ? `(${unread})` : ''}` },
-  { href: '/account/edit', icon: 'fa-pen-to-square', label: 'Edit Profile' },
-  { href: '/account/change-password', icon: 'fa-lock', label: 'Change Password' },
-  { href: '/account/delete', icon: 'fa-trash', label: 'Delete Account', danger: true },
-];
-
-const ROLE_LINKS: Record<Role, MenuLink[]> = {
-  farmer: [
-    { href: '/account/post-listing', icon: 'fa-plus-circle', label: 'Post Produce' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Listings' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders' },
-    { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
-    { href: '/account/my-sales', icon: 'fa-coins', label: 'My Sales' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings' },
-    { href: '/account/quotes/received', icon: 'fa-file-invoice-dollar', label: 'Quote Requests' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands' },
-    { href: '/demands/new', icon: 'fa-pen-to-square', label: 'Post a Demand' },
-    { href: '/demands/mine', icon: 'fa-clipboard-check', label: 'My Demands' },
-    { href: '/account/verify', icon: 'fa-user-check', label: 'Verify Account' },
-    { href: '/account/payout-account', icon: 'fa-building-columns', label: 'Payout Account' },
-    { href: '/onboarding', icon: 'fa-sliders', label: 'Personalize My Experience' },
-  ],
-  'agro-dealer': [
-    { href: '/account/post-listing', icon: 'fa-plus-circle', label: 'Post Product' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Listings' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders' },
-    { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
-    { href: '/account/my-sales', icon: 'fa-coins', label: 'My Sales' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings' },
-    { href: '/account/quotes/received', icon: 'fa-file-invoice-dollar', label: 'Quote Requests' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands' },
-    { href: '/demands/new', icon: 'fa-pen-to-square', label: 'Post a Demand' },
-    { href: '/demands/mine', icon: 'fa-clipboard-check', label: 'My Demands' },
-    { href: '/account/verify', icon: 'fa-user-check', label: 'Verify Account' },
-    { href: '/account/payout-account', icon: 'fa-building-columns', label: 'Payout Account' },
-    { href: '/onboarding', icon: 'fa-sliders', label: 'Personalize My Experience' },
-  ],
-  'service-provider': [
-    { href: '/account/post-listing', icon: 'fa-plus-circle', label: 'Post Service' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Services' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders' },
-    { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands' },
-    { href: '/demands/new', icon: 'fa-pen-to-square', label: 'Post a Demand' },
-    { href: '/demands/mine', icon: 'fa-clipboard-check', label: 'My Demands' },
-    { href: '/account/verify', icon: 'fa-user-check', label: 'Verify Account' },
-    { href: '/account/payout-account', icon: 'fa-building-columns', label: 'Payout Account' },
-    { href: '/onboarding', icon: 'fa-sliders', label: 'Personalize My Experience' },
-  ],
-  buyer: [
-    { href: '/demands/new', icon: 'fa-pen-to-square', label: 'Post Demand' },
-    { href: '/demands/mine', icon: 'fa-clipboard-list', label: 'My Demands' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders' },
-    { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings' },
-    { href: '/account/quotes', icon: 'fa-file-invoice-dollar', label: 'My Quote Requests' },
-    { href: '/cart', icon: 'fa-cart-shopping', label: 'My Cart' },
-    { href: '/shop', icon: 'fa-store', label: 'Browse Shop' },
-    { href: '/onboarding', icon: 'fa-sliders', label: 'Personalize My Experience' },
-  ],
-  admin: [
-    { href: '/account/post-listing', icon: 'fa-plus-circle', label: 'Post Listing' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Listings' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders' },
-    { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
-    { href: '/account/my-sales', icon: 'fa-coins', label: 'My Sales' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings' },
-    { href: '/account/quotes/received', icon: 'fa-file-invoice-dollar', label: 'Quote Requests' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands' },
-    { href: '/demands/new', icon: 'fa-pen-to-square', label: 'Post a Demand' },
-    { href: '/demands/mine', icon: 'fa-clipboard-check', label: 'My Demands' },
-    { href: '/admin/orders', icon: 'fa-receipt', label: 'Review Orders' },
-    { href: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash Sales' },
-    { href: '/admin/coupons', icon: 'fa-tag', label: 'Coupons' },
-    { href: '/admin/verifications', icon: 'fa-user-check', label: 'Review Verifications' },
-  ],
-};
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { AccountNav } from '../../components/account/AccountNav';
+import { StatGrid, type Stat } from '../../components/ui/StatGrid';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Notice } from '../../components/ui/Notice';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
+import { orderStatus } from '../../lib/statusLabels';
 
 const QUICK_ACTIONS: Record<Role, { href: string; icon: string; label: string; style: string }[]> = {
   farmer: [
-    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post Produce', style: 'btn-primary' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Listings', style: 'btn-outline' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands', style: 'btn-outline' },
+    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post produce', style: 'btn-primary' },
+    { href: '/account/my-listings', icon: 'fa-list', label: 'My listings', style: 'btn-outline' },
+    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
     { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
-    { href: '/account/my-sales', icon: 'fa-coins', label: 'View Sales', style: 'btn-outline' },
+    { href: '/account/my-sales', icon: 'fa-coins', label: 'My sales', style: 'btn-outline' },
   ],
   'agro-dealer': [
-    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post Product', style: 'btn-primary' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Listings', style: 'btn-outline' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands', style: 'btn-outline' },
+    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a product', style: 'btn-primary' },
+    { href: '/account/my-listings', icon: 'fa-list', label: 'My listings', style: 'btn-outline' },
+    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
     { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
-    { href: '/account/my-sales', icon: 'fa-coins', label: 'View Sales', style: 'btn-outline' },
+    { href: '/account/my-sales', icon: 'fa-coins', label: 'My sales', style: 'btn-outline' },
   ],
   'service-provider': [
-    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post Service', style: 'btn-primary' },
-    { href: '/account/my-listings', icon: 'fa-list', label: 'My Services', style: 'btn-outline' },
-    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse Demands', style: 'btn-outline' },
+    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a service', style: 'btn-primary' },
+    { href: '/account/my-listings', icon: 'fa-list', label: 'My services', style: 'btn-outline' },
+    { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
     { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
-    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'My Bookings', style: 'btn-outline' },
+    { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'Bookings', style: 'btn-outline' },
   ],
   buyer: [
     { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-primary' },
-    { href: '/shop', icon: 'fa-store', label: 'Browse Shop', style: 'btn-outline' },
-    { href: '/account/my-orders', icon: 'fa-box', label: 'My Orders', style: 'btn-outline' },
-    { href: '/cart', icon: 'fa-cart-shopping', label: 'View Cart', style: 'btn-outline' },
+    { href: '/shop', icon: 'fa-store', label: 'Browse the shop', style: 'btn-outline' },
+    { href: '/account/my-orders', icon: 'fa-box', label: 'My orders', style: 'btn-outline' },
+    { href: '/cart', icon: 'fa-cart-shopping', label: 'My cart', style: 'btn-outline' },
   ],
   admin: [
-    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post Listing', style: 'btn-primary' },
+    { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a listing', style: 'btn-primary' },
     { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
-    { href: '/admin/orders', icon: 'fa-receipt', label: 'Review Orders', style: 'btn-outline' },
-    { href: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash Sales', style: 'btn-outline' },
+    { href: '/admin/orders', icon: 'fa-receipt', label: 'Review orders', style: 'btn-outline' },
+    { href: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash sales', style: 'btn-outline' },
     { href: '/admin/coupons', icon: 'fa-tag', label: 'Coupons', style: 'btn-outline' },
-    { href: '/admin/verifications', icon: 'fa-user-check', label: 'Review Verifications', style: 'btn-outline' },
+    { href: '/admin/verifications', icon: 'fa-user-check', label: 'Review verifications', style: 'btn-outline' },
   ],
 };
 
@@ -179,216 +103,154 @@ export default function MyAccountPage() {
   const matchingDemandsCount = matchingDemands.length;
   const profileStatus = personalizationProfile?.status ?? null;
 
-  const menuLinks = [...ROLE_LINKS[user.role], ...COMMON_LINKS(unread)];
-
-  const statsConfig: Record<Role, { icon: string; label: string; value: string | number; color: string }[]> = {
+  const stats: Record<Role, Stat[]> = {
     farmer: [
-      { icon: 'fa-list', label: 'Listings', value: myProducts.length, color: 'var(--primary)' },
-      { icon: 'fa-coins', label: 'Paid Sales', value: paidSales, color: 'var(--accent)' },
-      { icon: 'fa-box', label: 'Orders', value: myOrders.length, color: 'var(--primary)' },
-      { icon: 'fa-clipboard-list', label: 'My Demands', value: myDemands.length, color: 'var(--danger)' },
+      { icon: 'fa-list', label: 'Listings', value: myProducts.length },
+      { icon: 'fa-coins', label: 'Paid sales', value: paidSales },
+      { icon: 'fa-box', label: 'My orders', value: myOrders.length },
+      { icon: 'fa-clipboard-list', label: 'My demands', value: myDemands.length },
     ],
     'agro-dealer': [
-      { icon: 'fa-list', label: 'Products', value: myProducts.length, color: 'var(--primary)' },
-      { icon: 'fa-coins', label: 'Paid Sales', value: paidSales, color: 'var(--accent)' },
-      { icon: 'fa-box', label: 'Orders', value: myOrders.length, color: 'var(--primary)' },
-      { icon: 'fa-clipboard-list', label: 'My Demands', value: myDemands.length, color: 'var(--danger)' },
+      { icon: 'fa-list', label: 'Products', value: myProducts.length },
+      { icon: 'fa-coins', label: 'Paid sales', value: paidSales },
+      { icon: 'fa-box', label: 'My orders', value: myOrders.length },
+      { icon: 'fa-clipboard-list', label: 'My demands', value: myDemands.length },
     ],
     'service-provider': [
-      { icon: 'fa-list', label: 'Services', value: myProducts.length, color: 'var(--primary)' },
-      { icon: 'fa-calendar-check', label: 'Bookings', value: myBookings.length, color: 'var(--accent)' },
-      { icon: 'fa-clipboard-list', label: 'My Demands', value: myDemands.length, color: 'var(--danger)' },
-      { icon: 'fa-circle-check', label: 'Completed Jobs', value: completedBookings, color: 'var(--primary)' },
+      { icon: 'fa-list', label: 'Services', value: myProducts.length },
+      { icon: 'fa-calendar-check', label: 'Booking requests', value: myBookings.length },
+      { icon: 'fa-circle-check', label: 'Completed jobs', value: completedBookings },
+      { icon: 'fa-clipboard-list', label: 'My demands', value: myDemands.length },
     ],
     buyer: [
-      { icon: 'fa-clipboard-list', label: 'My Demands', value: myDemands.length, color: 'var(--primary)' },
-      { icon: 'fa-box', label: 'Orders', value: myOrders.length, color: 'var(--accent)' },
-      { icon: 'fa-cart-shopping', label: 'Cart Items', value: cartCount, color: 'var(--primary)' },
-      { icon: 'fa-comments', label: 'Unread Msgs', value: unread, color: 'var(--danger)' },
+      { icon: 'fa-box', label: 'My orders', value: myOrders.length },
+      { icon: 'fa-cart-shopping', label: 'In my cart', value: cartCount },
+      { icon: 'fa-clipboard-list', label: 'My demands', value: myDemands.length },
+      { icon: 'fa-comments', label: 'Unread messages', value: unread },
     ],
     admin: [
-      { icon: 'fa-list', label: 'My Listings', value: myProducts.length, color: 'var(--primary)' },
-      { icon: 'fa-clipboard-list', label: 'My Demands', value: myDemands.length, color: 'var(--danger)' },
-      { icon: 'fa-box', label: 'My Orders', value: myOrders.length, color: 'var(--accent)' },
-      { icon: 'fa-user-check', label: 'Role', value: 'Administrator', color: 'var(--primary)' },
+      { icon: 'fa-list', label: 'My listings', value: myProducts.length },
+      { icon: 'fa-box', label: 'My orders', value: myOrders.length },
+      { icon: 'fa-clipboard-list', label: 'My demands', value: myDemands.length },
+      { icon: 'fa-user-shield', label: 'Role', value: 'Admin' },
     ],
   };
-  const stats = statsConfig[user.role];
   const actions = QUICK_ACTIONS[user.role];
 
-  if (loading) {
-    return (
-      <div className="account-container">
-        <div className="account-menu">
-          <div className="menu-header"><i className="fa-solid fa-circle-user"></i> My Account</div>
-        </div>
-        <div id="account-summary">
-          <PageLoadingSpinner message="Loading your account overview…" />
-        </div>
-      </div>
-    );
-  }
+  // Latest orders I placed and orders for my listings, newest first (by date, not by "3d ago" text).
+  // An order is not a sale until its payment is verified, and buyer names are for paid orders only,
+  // so sales show as "Order for your listings" without the buyer.
+  const recentActivity = [
+    ...myOrders.slice(0, 5).map((o) => ({
+      key: `o${o.id}`, icon: 'fa-box', text: `You ordered · ${formatPrice(o.total)}`, ref: o.invoiceNumber,
+      at: o.createdAt, status: o.status, href: '/account/my-orders',
+    })),
+    ...mySales.slice(0, 5).map((o) => ({
+      key: `s${o.id}`, icon: 'fa-coins', text: 'Order for your listings', ref: o.vendorOrders?.[0]?.vendorOrderNumber ?? o.invoiceNumber,
+      at: o.createdAt, status: o.status, href: '/account/my-sales',
+    })),
+  ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0, 5);
 
-  const recentActivity: { icon: string; color: string; text: string; sub: string; time: string; status: string }[] = [];
-  myOrders.slice(0, 3).forEach((o) =>
-    recentActivity.push({
-      icon: 'fa-box', color: 'var(--primary)',
-      text: `Order placed — ${formatPrice(o.total)}`,
-      sub: o.invoiceNumber, time: timeAgo(o.createdAt), status: o.status,
-    })
-  );
-  mySales.slice(0, 3).forEach((o) =>
-    recentActivity.push({
-      icon: 'fa-coins', color: 'var(--accent)',
-      text: `Sale received from ${o.buyerName}`,
-      sub: o.invoiceNumber, time: timeAgo(o.createdAt), status: o.status,
-    })
-  );
-  recentActivity.sort((a, b) => b.time.localeCompare(a.time));
+  const firstName = user.name.split(' ')[0];
 
   return (
-    <div className="account-container">
-      <div className="account-menu">
-        <div className="menu-header">
-          <i className="fa-solid fa-circle-user"></i> My Account
-        </div>
+    <AccountLayout title="My account" hideHeader>
+      <header className="acct-welcome">
         <div>
-          {menuLinks.map((link) => (
-            <Link key={link.href + link.label} to={link.href} className={`${link.active ? 'active' : ''} ${link.danger ? 'logout-link' : ''}`}>
-              <i className={`fa-solid ${link.icon}`}></i> {link.label}
+          <h1>Welcome, {firstName}</h1>
+          <p>
+            <span className="chip chip-info">{roleLabel(user.role)}</span>
+            {verified
+              ? <span className="verified-chip"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> Verified</span>
+              : isSupplier && <Link to="/account/verify" className="acct-welcome-link">Verify your account</Link>}
+            {user.joinedAt && <span className="acct-welcome-since">Member since {formatDate(user.joinedAt)}</span>}
+          </p>
+        </div>
+        <div className="acct-welcome-actions">
+          {actions.slice(0, 2).map((a, i) => (
+            <Link key={a.href} to={a.href} className={i === 0 ? 'btn-primary' : 'btn-outline'}>
+              <i className={`fa-solid ${a.icon}`} aria-hidden="true"></i> {a.label}
             </Link>
           ))}
         </div>
-      </div>
+      </header>
 
-      <div id="account-summary">
-        <div className="summary-header">
-          <div>
-            <h2>Welcome, {user.name.split(' ')[0]}!</h2>
-            <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>Member since {formatDate(user.joinedAt)}</p>
-          </div>
-          <span className="role-badge">{user.role}</span>
-        </div>
+      {loading ? (
+        <RowsSkeleton rows={3} label="Loading your account overview…" />
+      ) : (
+        <StatGrid stats={stats[user.role]} label="Your account at a glance" />
+      )}
 
-        <div className="stats-grid">
-          {stats.map((s) => (
-            <div className="stat-card" key={s.label}>
-              <div className="stat-icon"><i className={`fa-solid ${s.icon}`} style={{ color: s.color }}></i></div>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginBottom: 28 }}>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>
-            Quick Actions
-          </h4>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {actions.map((a) => (
-              <Link key={a.href + a.label} to={a.href} className={`${a.style} btn-inline btn-sm`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <i className={`fa-solid ${a.icon}`}></i> {a.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ marginBottom: 28 }}>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>
-            Matches for You
-          </h4>
-          {profileStatus && profileStatus !== 'completed' ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '12px 16px' }}>
-              <i className="fa-solid fa-sliders" style={{ color: 'var(--primary)' }}></i>
-              <span style={{ fontSize: 13, color: 'var(--muted)', flex: 1 }}>Complete your profile to see personalized matches here.</span>
-              <Link to="/onboarding" className="btn-primary btn-inline btn-sm">Complete My Profile</Link>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link to="/shop" className="account-detail-item" style={{ flex: '1 1 220px', textDecoration: 'none' }}>
-                <div className="label"><i className="fa-solid fa-sparkles"></i> Products Matching Your Interests</div>
-                <div className="value">{recommendedCount > 0 ? recommendedCount : 'No matches yet — check back soon'}</div>
-              </Link>
-              {isSupplier && (
-                <Link to="/demands" className="account-detail-item" style={{ flex: '1 1 220px', textDecoration: 'none' }}>
-                  <div className="label"><i className="fa-solid fa-bullseye"></i> Demands Matching What You Sell</div>
-                  <div className="value">{matchingDemandsCount > 0 ? matchingDemandsCount : 'No matches yet — check back soon'}</div>
-                </Link>
-              )}
-            </div>
+      {profileStatus && profileStatus !== 'completed' ? (
+        <Notice tone="info" icon="fa-sliders" title="Get matches for you" action={<Link to="/onboarding" className="btn-primary btn-sm">Complete my profile</Link>}>
+          Tell us what you grow, sell or buy to see listings{isSupplier ? ' and buyer demands' : ''} that match you here.
+        </Notice>
+      ) : (
+        <div className="acct-matches">
+          <Link to="/shop" className="acct-match">
+            <span className="acct-match-label"><i className="fa-solid fa-seedling" aria-hidden="true"></i> Listings matching your interests</span>
+            <strong>{recommendedCount > 0 ? recommendedCount : 'None yet'}</strong>
+          </Link>
+          {isSupplier && (
+            <Link to="/demands" className="acct-match">
+              <span className="acct-match-label"><i className="fa-solid fa-bullseye" aria-hidden="true"></i> Buyer demands matching what you sell</span>
+              <strong>{matchingDemandsCount > 0 ? matchingDemandsCount : 'None yet'}</strong>
+            </Link>
           )}
         </div>
+      )}
 
-        <div style={{ marginBottom: 28 }}>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>
-            Profile Details
-          </h4>
-          <div className="account-detail-grid">
-            <div className="account-detail-item">
-              <div className="label">Full Name</div>
-              <div className="value">{user.name}</div>
-            </div>
-            <div className="account-detail-item">
-              <div className="label">Email Address</div>
-              <div className="value">{user.email}</div>
-            </div>
-            <div className="account-detail-item">
-              <div className="label">Phone Number</div>
-              <div className="value">{user.contact || '—'}</div>
-            </div>
-            <div className="account-detail-item">
-              <div className="label">Location</div>
-              <div className="value">{[user.city, user.country].filter(Boolean).join(', ') || '—'}</div>
-            </div>
-            <div className="account-detail-item">
-              <div className="label">Role</div>
-              <div className="value">{user.role}</div>
-            </div>
-            <div className="account-detail-item">
-              <div className="label">Verification</div>
-              <div className="value">
-                {verified ? (
-                  <span className="verified-chip"><i className="fa-solid fa-circle-check"></i> Verified</span>
-                ) : (
-                  <span style={{ color: 'var(--muted)', fontSize: 13 }}>Not verified yet</span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+      <section className="acct-section" aria-labelledby="acct-recent">
+        <h2 id="acct-recent">Recent activity</h2>
+        {recentActivity.length === 0 ? (
+          <EmptyState
+            compact
+            icon="fa-clock-rotate-left"
+            title="Nothing here yet"
+            action={(
+              <>
+                <Link to="/shop" className="btn-secondary btn-sm">Browse the shop</Link>
+                <Link to="/demands" className="btn-outline btn-sm">View demands</Link>
+              </>
+            )}
+          >
+            Your orders{isSupplier ? ' and the orders buyers place for your listings' : ''} will show here.
+          </EmptyState>
+        ) : (
+          <ul className="ds-records">
+            {recentActivity.map((a) => {
+              const s = orderStatus(a.status);
+              return (
+                <li key={a.key} className="ds-record acct-activity">
+                  <span className="acct-activity-icon" aria-hidden="true"><i className={`fa-solid ${a.icon}`}></i></span>
+                  <div className="ds-record-main">
+                    <p className="ds-record-title"><Link to={a.href}>{a.text}</Link></p>
+                    <p className="ds-record-sub"><span className="ds-record-ref">{a.ref}</span> · {timeAgo(a.at)}</p>
+                  </div>
+                  <StatusBadge tone={s.tone} label={s.label} icon={false} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
-        <div>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>
-            Recent Activity
-          </h4>
-          {recentActivity.length === 0 ? (
-            <div style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 32, textAlign: 'center' }}>
-              <i className="fa-regular fa-clock-rotate-left" style={{ fontSize: 32, color: 'var(--border-mid)', display: 'block', marginBottom: 12 }}></i>
-              <p style={{ color: 'var(--muted)', fontSize: 13, margin: 0 }}>No recent activity yet. Start by browsing the shop or posting a listing!</p>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
-                <Link to="/shop" className="btn-secondary btn-inline btn-sm"><i className="fa-solid fa-store"></i> Browse Shop</Link>
-                <Link to="/demands" className="btn-outline btn-inline btn-sm"><i className="fa-solid fa-clipboard-list"></i> View Demands</Link>
-              </div>
-            </div>
-          ) : (
-            recentActivity.slice(0, 5).map((a, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 14, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', marginBottom: 8 }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <i className={`fa-solid ${a.icon}`} style={{ color: a.color }}></i>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{a.text}</div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'monospace' }}>{a.sub}</div>
-                </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>{a.time}</div>
-                  <span className={`status-${a.status === 'delivered' ? 'delivered' : 'pending'}`} style={{ fontSize: 10 }}>{a.status}</span>
-                </div>
-              </div>
-            ))
-          )}
+      <section className="acct-section" aria-labelledby="acct-profile">
+        <div className="acct-section-head">
+          <h2 id="acct-profile">Profile</h2>
+          <Link to="/account/edit" className="btn-link">Edit profile</Link>
         </div>
-      </div>
-    </div>
+        <dl className="ds-kv acct-profile">
+          <div><dt>Name</dt><dd>{user.name}</dd></div>
+          <div><dt>Email</dt><dd>{user.email}</dd></div>
+          <div><dt>Phone</dt><dd>{user.contact || '—'}</dd></div>
+          <div><dt>Location</dt><dd>{[user.city, user.country].filter(Boolean).join(', ') || '—'}</dd></div>
+        </dl>
+      </section>
+
+      <section className="acct-section acct-overview-menu" aria-label="Account menu">
+        <AccountNav variant="page" />
+      </section>
+    </AccountLayout>
   );
 }

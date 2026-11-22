@@ -86,12 +86,12 @@ function VendorOrderRow({ v, viewer, onChanged }: { v: VendorOrderView; viewer: 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 700 }}>{v.sellerName || `Seller #${v.sellerId}`}</div>
-          <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'monospace' }}>{v.vendorOrderNumber}</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)', fontFamily: 'monospace' }}>{v.vendorOrderNumber}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {d && d.label
             ? <span className={`chip ${TONE_CHIP[d.tone]}`}>{d.label}</span>
-            : <span className={`status-${v.status === 'delivered' ? 'delivered' : 'pending'}`} style={{ textTransform: 'capitalize', fontSize: 11.5 }}>{v.status}</span>}
+            : <span className={`status-${v.status === 'delivered' ? 'delivered' : 'pending'}`} style={{ textTransform: 'capitalize', fontSize: 13 }}>{v.status}</span>}
           <span style={{ fontWeight: 700, color: 'var(--primary)', fontSize: 13 }}>{formatPrice(v.total)}</span>
         </div>
       </div>
@@ -143,7 +143,7 @@ function VendorOrderRow({ v, viewer, onChanged }: { v: VendorOrderView; viewer: 
           <label htmlFor={`vo-${v.id}-${prompt.kind}`} style={{ fontSize: 12, fontWeight: 700 }}>{PROMPTS[prompt.kind].title}</label>
           <textarea id={`vo-${v.id}-${prompt.kind}`} rows={2} maxLength={1000} value={prompt.text}
             onChange={(e) => setPrompt({ ...prompt, text: e.target.value })} />
-          <small style={{ color: 'var(--muted)', fontSize: 11 }}>{PROMPTS[prompt.kind].hint}</small>
+          <small style={{ color: 'var(--muted)', fontSize: 13 }}>{PROMPTS[prompt.kind].hint}</small>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn-primary btn-sm btn-inline" disabled={busy || prompt.text.trim().length < (prompt.kind === 'cancel' ? 3 : 5)}
               onClick={() => void PROMPTS[prompt.kind].go(prompt.text.trim())}>{busy ? '…' : PROMPTS[prompt.kind].button}</button>
@@ -197,7 +197,7 @@ function DisputeForm({ vendorOrderId, onOpened, onCancel }: { vendorOrderId: num
         <label htmlFor={`dd-${vendorOrderId}`}>Tell us what happened</label>
         <textarea id={`dd-${vendorOrderId}`} rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)}
           placeholder="For example: 2 of the 5 bags were wet and the maize had started to rot." />
-        <small style={{ color: 'var(--muted)', fontSize: 11 }}>At least 10 characters. Phone numbers and emails are removed - keep the conversation here.</small>
+        <small style={{ color: 'var(--muted)', fontSize: 13 }}>At least 10 characters. Phone numbers and emails are removed - keep the conversation here.</small>
       </div>
       <div className="form-group" style={{ margin: 0 }}>
         <label htmlFor={`dw-${vendorOrderId}`}>What would you like? (optional)</label>

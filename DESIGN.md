@@ -13,8 +13,12 @@ Business rules and money wording live in `.claude/skills/agrobaba-marketplace-ux
 | `src/styles/design-system.css` | App shell (header, category bar, tab bar, footer), cards, status chips, tabs, banners, states, menus, dialogs, search suggestions, pagination, admin shell, page header |
 | `src/styles/pages/discovery.css` | Shop, product and service pages (`.shop-*`, `.pd-*`, `.svc-*`, `.lg-*`, `.seller-card*`) — Batch 2 |
 | `src/styles/pages/checkout.css` | Cart, checkout and payment confirmation (`.co-*`) — Batch 3 |
+| `src/styles/pages/workspace.css` | Account and seller workspace: menu, frame, figures, notices, dialogs, record lists (`.acct-*`, `.ds-*`) — Batch 4 |
 | `src/styles/pages/home-leaf-loam.css` | Homepage only (`.hp-*`) |
 | `src/components/ui/` | `EmptyState`, `ErrorState`, `Skeleton` (+ `CardGridSkeleton`, `RowsSkeleton`), `StatusBadge`, `Pagination`, `PageHeader` |
+| `src/components/ui/` (Batch 4) | `Dialog` (accessible pop-up), `StatGrid`, `Notice`, `FilterTabs` |
+| `src/components/account/` | `AccountLayout` (frame + breadcrumb + header), `AccountNav` (menu grouped Selling / Buying / Demand Board / Account) |
+| `src/lib/statusLabels.ts` | Display words and colours for order, payment, booking and shipment statuses |
 | `src/components/ListingGallery.tsx`, `ListingSellerCard.tsx` | Listing photos (swipe + thumbnails) and the "Sold by / Provided by" block |
 
 Legacy page CSS still loads before the design-system layer; each redesign batch folds its pages into
@@ -98,3 +102,14 @@ the one approved exception) · themed browser surfaces (selection, caret, scroll
   states the amount. Coupon has a label. Collected fields must be ones the order API actually accepts.
 - **Payment result:** one card per state (confirming, confirmed, still processing with "Check again",
   failed, no reference). Never says "paid" from the redirect alone — only from the server's verify.
+
+## Workspace patterns (Batch 4)
+
+- Every account page uses `AccountLayout`: grouped menu beside the page on desktop (≥1024px); on phones the
+  menu sits at the bottom of the account overview and other pages show a breadcrumb back to My account.
+- Figures: `StatGrid`, sentence-case labels, at most four up front; the rest behind a "show all" disclosure.
+- Records (orders, sales, bookings, listings, disputes): cards with title, reference, amount, status chips
+  and named action buttons; never tables on phones.
+- Pop-ups: `Dialog` only (labelled, Escape, focus kept inside and returned); yes/no questions: `ConfirmDialog`.
+- Messages in a page: `Notice` (info warm white, warning amber, danger red, success green).
+- Status words come from `lib/statusLabels.ts`, money words from the marketplace skill's glossary.
