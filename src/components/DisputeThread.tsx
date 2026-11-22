@@ -101,7 +101,7 @@ export function DisputeThread({ d, role, onUpdated }: { d: Dispute; role: Disput
         <div style={{ display: 'grid', gap: 6 }}>
           <label htmlFor={`reply-${d.id}`} style={{ fontSize: 12, fontWeight: 700 }}>{prompt}</label>
           <textarea id={`reply-${d.id}`} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
-          {role !== 'admin' && <small style={{ color: 'var(--muted)', fontSize: 13 }}>Phone numbers and emails are removed - keep the conversation here so AgroBaba can help.</small>}
+          {role !== 'admin' && <small style={{ color: 'var(--muted)', fontSize: 13 }}>Don’t include phone numbers or emails: messages with contact details can’t be sent. Keeping the conversation here lets AgroBaba help.</small>}
           <EvidencePicker files={files} onChange={setFiles} disabled={busy} />
           <div>
             <button className="btn-primary btn-sm btn-inline" disabled={busy || !text.trim()} onClick={() => void send()}>

@@ -197,7 +197,7 @@ function DisputeForm({ vendorOrderId, onOpened, onCancel }: { vendorOrderId: num
         <label htmlFor={`dd-${vendorOrderId}`}>Tell us what happened</label>
         <textarea id={`dd-${vendorOrderId}`} rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)}
           placeholder="For example: 2 of the 5 bags were wet and the maize had started to rot." />
-        <small style={{ color: 'var(--muted)', fontSize: 13 }}>At least 10 characters. Phone numbers and emails are removed - keep the conversation here.</small>
+        <small style={{ color: 'var(--muted)', fontSize: 13 }}>At least 10 characters. Don’t include phone numbers or emails: messages with contact details can’t be sent.</small>
       </div>
       <div className="form-group" style={{ margin: 0 }}>
         <label htmlFor={`dw-${vendorOrderId}`}>What would you like? (optional)</label>

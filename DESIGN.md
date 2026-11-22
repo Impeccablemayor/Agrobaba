@@ -113,3 +113,13 @@ the one approved exception) · themed browser surfaces (selection, caret, scroll
 - Pop-ups: `Dialog` only (labelled, Escape, focus kept inside and returned); yes/no questions: `ConfirmDialog`.
 - Messages in a page: `Notice` (info warm white, warning amber, danger red, success green).
 - Status words come from `lib/statusLabels.ts`, money words from the marketplace skill's glossary.
+
+## Demand Board and conversations (Batch 5)
+
+- Demand Board follows the Shop pattern (search, labelled sort, category chips, live count) with a short,
+  accurate "how it works" strip. Demand, quote and chat pages reuse the product/service detail layout
+  (`svc-layout`: details left, action card right) and the workspace records/dialogs.
+- Quote and demand status words are per side (what the buyer waits for vs what the seller must do).
+- Chat uses brand tokens (no third-party messenger colours), never shows presence we don't track, and states
+  the real rule: messages containing phone numbers or emails are refused (`ContactInfoFilter`).
+- `.empty-cart` and `.demand-grid` remain on the Demand Board only as hooks for the existing e2e spec.

@@ -7,6 +7,7 @@ import type { Message, ServiceBooking } from '../../types';
 import { useMessagesBadge } from '../../contexts/MessagesContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { BookingSummaryCard } from '../../components/BookingSummaryCard';
+import { Breadcrumb } from '../../components/Breadcrumb';
 
 const QUICK_REPLIES = [
   '👋 Hi, is this still available?',
@@ -155,47 +156,43 @@ export default function ChatPage() {
 
   return (
     <div className="section chat-page-root">
-      <div className="container" style={{ maxWidth: 780, margin: '0 auto' }}>
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item"><Link to="/messages">Messages</Link></li>
-            <li className="breadcrumb-item active">{partnerName}</li>
-          </ol>
-        </nav>
+      <div className="container chat-container">
+        <Breadcrumb items={[
+          { label: 'Home', href: '/' },
+          { label: 'My account', href: '/account' },
+          { label: 'Messages', href: '/messages' },
+          { label: partnerName },
+        ]} />
 
         <div className="chat-window">
           {/* WhatsApp Chat Header */}
           <div className="chat-header">
             <div className="chat-header-left">
               <Link to="/messages" className="chat-back-btn" title="Back to messages" aria-label="Back to messages">
-                <i className="fa-solid fa-arrow-left"></i>
+                <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
               </Link>
-              <div className="chat-avatar-wrap">
+              <div className="chat-avatar-wrap" aria-hidden="true">
                 <span className="chat-avatar">
                   {(partnerName.charAt(0) || '?').toUpperCase()}
                 </span>
-                <span className="chat-online-dot" title="Active on AgroBaba"></span>
               </div>
               <div className="chat-header-info">
-                <span className="chat-header-name">{partnerName}</span>
-                <span className="chat-header-status">
-                  <i className="fa-solid fa-shield-halved" style={{ fontSize: 10, color: '#00a884' }}></i>
-                  Active on AgroBaba
-                </span>
+                <h1 className="chat-header-name">{partnerName}</h1>
+                {!contextBannerVisible && (displayProductName || displayDemandTitle) && (
+                  <span className="chat-header-status">About: {displayDemandTitle || displayProductName}</span>
+                )}
               </div>
             </div>
 
             <div className="chat-header-actions">
               {displayProductId && (
                 <Link
-                  to={`/shop/${displayProductId}`}
+                  to={`/shop/product/${displayProductId}`}
                   className="chat-header-btn"
                   title="View referenced product"
-                  aria-label="View product"
+                  aria-label="View the listing"
                 >
-                  <i className="fa-solid fa-bag-shopping"></i>
+                  <i className="fa-solid fa-bag-shopping" aria-hidden="true"></i>
                 </Link>
               )}
               {displayDemandId && (
@@ -203,19 +200,18 @@ export default function ChatPage() {
                   to={`/demands/${displayDemandId}`}
                   className="chat-header-btn"
                   title="View referenced demand"
-                  aria-label="View demand"
+                  aria-label="View the demand"
                 >
-                  <i className="fa-solid fa-clipboard-list"></i>
+                  <i className="fa-solid fa-clipboard-list" aria-hidden="true"></i>
                 </Link>
               )}
               <button
                 type="button"
                 className="chat-header-btn"
                 onClick={() => refetchConversation()}
-                title="Refresh messages"
                 aria-label="Refresh conversation"
               >
-                <i className={`fa-solid fa-arrow-rotate-right ${loading ? 'fa-spin' : ''}`}></i>
+                <i className={`fa-solid fa-arrow-rotate-right ${loading ? 'fa-spin' : ''}`} aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -233,8 +229,8 @@ export default function ChatPage() {
                   <i className={`fa-solid ${displayDemandTitle ? 'fa-clipboard-list' : 'fa-tag'}`}></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: '#667781' }}>
-                    {displayDemandTitle ? 'Inquiry on Demand' : 'Inquiry on Product'}
+                  <div className="chat-context-kind">
+                    {displayDemandTitle ? 'About a demand' : 'About a listing'}
                   </div>
                   <div className="chat-context-title">
                     {displayDemandTitle || displayProductName}
@@ -243,13 +239,13 @@ export default function ChatPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 {displayProductId && (
-                  <Link to={`/shop/${displayProductId}`} className="chat-context-link">
-                    View <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  <Link to={`/shop/product/${displayProductId}`} className="chat-context-link">
+                    View<span className="visually-hidden"> listing</span>
                   </Link>
                 )}
                 {displayDemandId && (
                   <Link to={`/demands/${displayDemandId}`} className="chat-context-link">
-                    View <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                    View<span className="visually-hidden"> demand</span>
                   </Link>
                 )}
                 <button
@@ -259,38 +255,30 @@ export default function ChatPage() {
                   title="Hide banner"
                   aria-label="Hide context banner"
                 >
-                  <i className="fa-solid fa-xmark"></i>
+                  <i className="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
           )}
 
           {/* Messages Stream */}
-          <div className="chat-messages">
+          <div className="chat-messages" role="log" tabIndex={0} aria-live="polite" aria-label={`Conversation with ${partnerName}`}>
             {/* WhatsApp Security Notice */}
-            <div className="chat-security-notice">
-              <i className="fa-solid fa-lock"></i>
-              <span>Messages are direct &amp; secured through your AgroBaba account.</span>
-            </div>
+            <p className="chat-security-notice">
+              <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span>Keep the conversation on AgroBaba. Messages with phone numbers or emails can’t be sent.</span>
+            </p>
 
             {loading && messages.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '36px 0', color: '#667781' }}>
-                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 24, marginBottom: 8, display: 'block', color: '#00a884' }}></i>
+              <div className="chat-state" role="status">
+                <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                 <span>Loading conversation…</span>
               </div>
             ) : messages.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '36px 16px', color: '#667781' }}>
-                <div style={{
-                  width: 56, height: 56, borderRadius: '50%', background: '#ffffff',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  margin: '0 auto 12px', boxShadow: '0 1px 2px rgba(0,0,0,0.1)'
-                }}>
-                  <i className="fa-regular fa-comments" style={{ fontSize: 26, color: '#00a884' }}></i>
-                </div>
-                <h4 style={{ fontSize: 15, fontWeight: 700, color: '#111b21', marginBottom: 4 }}>No messages yet</h4>
-                <p style={{ fontSize: 13, maxWidth: 300, margin: '0 auto' }}>
-                  Send a message below or tap a quick question to start chatting with {partnerName}.
-                </p>
+              <div className="chat-state">
+                <span className="chat-state-icon" aria-hidden="true"><i className="fa-regular fa-comments"></i></span>
+                <p className="chat-state-title">No messages yet</p>
+                <p>Write a message below, or tap a suggested question, to start talking with {partnerName}.</p>
               </div>
             ) : (
               dayGroups.map((group) => (
@@ -309,10 +297,13 @@ export default function ChatPage() {
                         <div className="chat-bubble-footer">
                           <span>{formatMessageTime(m.createdAt)}</span>
                           {isSent && (
-                            <i
-                              className={`fa-solid fa-check-double chat-check-double ${m.read ? 'read' : 'unread'}`}
-                              title={m.read ? 'Read' : 'Delivered'}
-                            ></i>
+                            <>
+                              <i
+                                className={`fa-solid fa-check-double chat-check-double ${m.read ? 'read' : 'unread'}`}
+                                aria-hidden="true"
+                              ></i>
+                              <span className="visually-hidden">{m.read ? 'Read' : 'Sent'}</span>
+                            </>
                           )}
                         </div>
                       </div>
@@ -325,7 +316,7 @@ export default function ChatPage() {
           </div>
 
           {/* Quick-reply suggestions */}
-          <div className="chat-quick-replies">
+          <div className="chat-quick-replies" role="group" aria-label="Suggested questions">
             {QUICK_REPLIES.map((reply) => (
               <button
                 key={reply}
@@ -340,7 +331,7 @@ export default function ChatPage() {
 
           {/* Optional Quick Emoji Bar */}
           {showEmojis && (
-            <div className="chat-emoji-bar">
+            <div className="chat-emoji-bar" role="group" aria-label="Emoji">
               {EMOJIS.map((emoji) => (
                 <button
                   key={emoji}
@@ -360,10 +351,10 @@ export default function ChatPage() {
               type="button"
               className={`chat-input-action-btn ${showEmojis ? 'active' : ''}`}
               onClick={() => setShowEmojis(!showEmojis)}
-              title="Add emoji"
               aria-label="Add emoji"
+              aria-expanded={showEmojis}
             >
-              <i className="fa-regular fa-face-smile"></i>
+              <i className="fa-regular fa-face-smile" aria-hidden="true"></i>
             </button>
 
             <div className="chat-input-field-wrap">
@@ -371,7 +362,8 @@ export default function ChatPage() {
                 ref={inputRef}
                 type="text"
                 className="chat-input-field"
-                placeholder="Type a message..."
+                aria-label={`Message to ${partnerName}`}
+                placeholder="Write a message…"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -394,7 +386,7 @@ export default function ChatPage() {
               {sending ? (
                 <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
               ) : (
-                <i className="fa-solid fa-paper-plane" style={{ marginLeft: 2 }}></i>
+                <i className="fa-solid fa-paper-plane" aria-hidden="true"></i>
               )}
             </button>
           </div>
