@@ -144,11 +144,8 @@ export default function DemandBoardPage() {
         {isLoading ? (
           <CardGridSkeleton count={6} label="Loading demands…" />
         ) : isError ? (
-          <div className="empty-cart dm-state">
           <ErrorState title="Demands couldn’t load" message="The server may still be waking up. Check your connection and try again." onRetry={() => void refetch()} />
-          </div>
         ) : count === 0 ? (
-          <div className="empty-cart dm-state">
           <EmptyState
             icon="fa-clipboard-list"
             title={filtered ? 'No demands match' : 'No open demands yet'}
@@ -172,7 +169,6 @@ export default function DemandBoardPage() {
           >
             {filtered ? 'Try another word or category.' : 'Be the first: tell sellers what you need and let them come to you.'}
           </EmptyState>
-          </div>
         ) : (
           <div className="demand-grid">
             {sortedDemands.map((d) => <DemandCard key={d.id} demand={d} />)}

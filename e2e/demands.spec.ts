@@ -8,8 +8,8 @@ test.describe('B2B Demands & Quotes User Flows', () => {
     const header = page.locator('h1, h2').first();
     await expect(header).toBeVisible();
 
-    // Verify demands grid or empty state
-    const demandGridOrEmpty = page.locator('.demand-grid, .empty-cart');
+    // Verify demands grid or the design-system empty/error state
+    const demandGridOrEmpty = page.locator('.demand-grid, .ds-empty, .ds-error');
     await expect(demandGridOrEmpty.first()).toBeVisible({ timeout: 10000 });
   });
 

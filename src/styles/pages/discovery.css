@@ -651,12 +651,3 @@
 .qd-product-link:hover { color: var(--primary); text-decoration: underline; }
 .qd-decide > * { flex: 1 1 0; justify-content: center; }
 .demand-tag { text-transform: none !important; letter-spacing: 0 !important; }
-/* TEMPORARY (Batch 5): `.empty-cart` on the Demand Board's empty/error wrapper exists only because
-   e2e/demands.spec.ts looks for `.demand-grid, .empty-cart`. The legacy `.empty-cart` rules (cards.css,
-   design-system.css) are neutralised here so the design-system state renders exactly as elsewhere.
-   Remove the wrapper and this block once the spec looks for `.ds-empty, .ds-error` instead. */
-.empty-cart.dm-state { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: inherit; color: inherit; }
-.empty-cart.dm-state i { font-size: inherit; color: inherit; display: inline-block; margin: 0; }
-.empty-cart.dm-state .ds-empty-text { margin: 0; max-width: 46ch; }
-.empty-cart.dm-state .ds-error-title { margin: 0; max-width: none; font-size: 15px; color: #991B1B; }
-.empty-cart.dm-state .ds-error-text { margin: 2px 0 0; max-width: none; font-size: var(--fs-md); }

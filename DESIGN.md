@@ -122,4 +122,4 @@ the one approved exception) · themed browser surfaces (selection, caret, scroll
 - Quote and demand status words are per side (what the buyer waits for vs what the seller must do).
 - Chat uses brand tokens (no third-party messenger colours), never shows presence we don't track, and states
   the real rule: messages containing phone numbers or emails are refused (`ContactInfoFilter`).
-- `.empty-cart` and `.demand-grid` remain on the Demand Board only as hooks for the existing e2e spec.
+- e2e specs select by design-system classes and roles (`h1`, `.hp-cat`, `.demand-grid`, `.ds-empty`), never by legacy classes kept only for tests.

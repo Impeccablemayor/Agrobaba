@@ -155,8 +155,7 @@ export default function HomePage() {
       <section className="hp-hero" aria-labelledby="hp-hero-title">
         <div className="container hp-hero-grid">
           <div className="hp-hero-copy">
-            {/* `hero-main-title` / `category-feature-card` are kept only as hooks for e2e/marketplace.spec.ts. */}
-            <h1 id="hp-hero-title" className="hp-h1 hero-main-title">
+            <h1 id="hp-hero-title" className="hp-h1">
               Buy and sell farm produce, inputs and services across Nigeria
             </h1>
             <p className="hp-lede">
@@ -251,7 +250,7 @@ export default function HomePage() {
           <ul className="hp-cat-grid">
             {CATEGORY_TILES.map((c) => (
               <li key={c.code}>
-                <Link to={sectionHref(c.code)} className="hp-cat category-feature-card">
+                <Link to={sectionHref(c.code)} className="hp-cat">
                   <span className="hp-cat-icon" aria-hidden="true"><i className={`fa-solid ${c.icon}`}></i></span>
                   <span className="hp-cat-text">
                     <span className="hp-cat-name">{c.name}</span>
