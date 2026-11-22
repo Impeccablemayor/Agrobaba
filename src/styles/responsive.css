@@ -105,69 +105,6 @@
     gap: 16px;
   }
 
-  .auth-page-container {
-    padding: 24px 14px;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-
-  .auth-wrapper {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    width: 100%;
-    margin: auto;
-  }
-
-  .auth-panel {
-    display: none;
-  }
-
-  .auth-mobile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .auth-mobile-logo {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-  }
-
-  .auth-mobile-logo-img {
-    height: 36px;
-    width: auto;
-    max-width: 130px;
-    object-fit: contain;
-    display: block;
-  }
-
-  .auth-mobile-badge {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--primary);
-    background: var(--primary-light);
-    border: 1px solid var(--border-mid);
-    padding: 3px 9px;
-    border-radius: var(--radius-full);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .auth-form {
-    padding: 30px 22px;
-  }
-
-  .auth-single-card {
-    padding: 30px 22px;
-    max-width: 480px;
-    margin: auto;
-  }
-
   .admin-sidebar {
     display: none;
   }
@@ -283,46 +220,6 @@
   }
 
   /* Auth mobile responsiveness */
-  .auth-page-container {
-    padding: 20px 14px;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-
-  .auth-wrapper {
-    border-radius: var(--radius-md);
-    max-width: 100%;
-    margin: auto;
-  }
-
-  .auth-form {
-    padding: 28px 18px;
-  }
-
-  .auth-form h2 {
-    font-size: 22px;
-  }
-
-  .auth-form .form-subtitle {
-    font-size: 13px;
-    margin-bottom: 18px;
-  }
-
-  .auth-single-card {
-    padding: 28px 18px;
-    border-radius: var(--radius-md);
-    max-width: 100%;
-    margin: auto;
-  }
-
-  .role-options-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .role-title {
-    white-space: normal;
-  }
 
   .confirm-dialog {
     padding: 20px 16px;
@@ -344,30 +241,6 @@
 
   .category-cards-grid {
     grid-template-columns: 1fr;
-  }
-
-  .auth-page-container {
-    padding: 14px 8px;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-
-  .auth-form {
-    padding: 20px 14px;
-  }
-
-  .auth-single-card {
-    padding: 20px 14px;
-    margin: auto;
-  }
-
-  .otp-inputs-wrapper {
-    gap: 4px;
-  }
-
-  .otp-box {
-    height: 44px;
-    font-size: 17px;
   }
 
   .app-toast-container {

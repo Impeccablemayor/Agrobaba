@@ -16,7 +16,7 @@ export function Layout() {
 
   if (isAuthPage) {
     return (
-      <div style={{ minHeight: '100dvh', backgroundColor: '#0d2917', width: '100%' }}>
+      <div className="au-shell">
         {phase === 'degraded' && (
           <div className="server-unavailable-banner" role="alert">
             <span>
@@ -28,7 +28,9 @@ export function Layout() {
             </button>
           </div>
         )}
-        <Outlet />
+        <main id="main-content" tabIndex={-1}>
+          <Outlet />
+        </main>
       </div>
     );
   }

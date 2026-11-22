@@ -39,8 +39,8 @@ test.describe('Marketplace & Cart User Flows', () => {
     // ProtectedRoute redirects guest users to /login
     await expect(page).toHaveURL(/.*login/);
 
-    // Login prompt is rendered
-    const loginHeader = page.locator('h2');
+    // Login page's main heading is rendered
+    const loginHeader = page.getByRole('heading', { level: 1 });
     await expect(loginHeader).toBeVisible();
   });
 });

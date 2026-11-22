@@ -21,6 +21,8 @@ interface StateCitySelectProps {
   /** Reports every selection change (after mount), so the parent can build payloads. */
   onChange?: (selection: LocationSelection) => void;
   required?: boolean;
+  /** Show the red asterisk on required labels (default true). Forms that mark optional fields instead pass false. */
+  markRequired?: boolean;
   disabled?: boolean;
   /** Labelled block class: "form-group" (register, post listing) or "field" (checkout, account). */
   fieldClassName?: string;
@@ -49,6 +51,7 @@ export function StateCitySelect({
   initial,
   onChange,
   required,
+  markRequired = true,
   disabled,
   fieldClassName = 'field',
   wrapperClassName,
@@ -94,7 +97,7 @@ export function StateCitySelect({
   const statesFailed = snapshot.statesStatus === 'error';
   const citiesLoading = snapshot.citiesStatus === 'loading';
   const citiesFailed = snapshot.citiesStatus === 'error';
-  const asterisk = required ? <span style={{ color: 'var(--danger)' }}> *</span> : null;
+  const asterisk = required && markRequired ? <span className="label-required" aria-hidden="true"> *</span> : null;
 
   function wrap(children: React.ReactNode) {
     if (wrapperClassName === undefined && wrapperStyle === undefined) return children;

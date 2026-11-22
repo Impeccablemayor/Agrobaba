@@ -14,6 +14,7 @@ Business rules and money wording live in `.claude/skills/agrobaba-marketplace-ux
 | `src/styles/pages/discovery.css` | Shop, product and service pages (`.shop-*`, `.pd-*`, `.svc-*`, `.lg-*`, `.seller-card*`) — Batch 2 |
 | `src/styles/pages/checkout.css` | Cart, checkout and payment confirmation (`.co-*`) — Batch 3 |
 | `src/styles/pages/workspace.css` | Account and seller workspace: menu, frame, figures, notices, dialogs, record lists (`.acct-*`, `.ds-*`) — Batch 4 |
+| `src/styles/pages/auth-screens.css` | Sign in, sign up, recovery, verification, admin sign-in (`.au-*`) — Batch 6 |
 | `src/styles/pages/home-leaf-loam.css` | Homepage only (`.hp-*`) |
 | `src/components/ui/` | `EmptyState`, `ErrorState`, `Skeleton` (+ `CardGridSkeleton`, `RowsSkeleton`), `StatusBadge`, `Pagination`, `PageHeader` |
 | `src/components/ui/` (Batch 4) | `Dialog` (accessible pop-up), `StatGrid`, `Notice`, `FilterTabs` |
@@ -123,3 +124,13 @@ the one approved exception) · themed browser surfaces (selection, caret, scroll
 - Chat uses brand tokens (no third-party messenger colours), never shows presence we don't track, and states
   the real rule: messages containing phone numbers or emails are refused (`ContactInfoFilter`).
 - e2e specs select by design-system classes and roles (`h1`, `.hp-cat`, `.demand-grid`, `.ds-empty`), never by legacy classes kept only for tests.
+
+## Sign-in and onboarding (Batch 6)
+
+- Auth pages render without the site header/footer but inside `<main>`. `AuthSplit` (brand panel + form)
+  for sign in/up, `AuthCard` for single-purpose screens; the form title is the page's only `h1`.
+- `PasswordField`: labelled show/hide button (`aria-pressed`). Role picker: real radio inputs inside
+  `.role-option` cards. One-time code: six labelled boxes in a named group.
+- Brand panel copy is factual (see `AuthLayout.tsx` POINTS): no testimonials, rankings or escrow claims.
+- Onboarding tiles are `<button aria-pressed>`; each step heading is the `h1` and receives focus on step change.
+- Required fields are unmarked and optional ones say "(optional)"; `StateCitySelect markRequired={false}` follows that.

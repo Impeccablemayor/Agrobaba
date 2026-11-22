@@ -19,7 +19,7 @@ export function RoleIntroStep({ role, onNext, onSkip }: RoleIntroStepProps) {
       <div className="onboard-intro-badge">
         <i className="fa-solid fa-wand-magic-sparkles"></i>
       </div>
-      <h2>Let's personalize your Agrobaba experience</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>Let’s personalize your AgroBaba experience</h1>
       <p className="onboard-intro-lead">
         {ROLE_COPY[role] || "Tell us a bit about what you're here for so we can prioritize what's relevant to you."}
       </p>

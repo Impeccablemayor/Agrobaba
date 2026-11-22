@@ -42,21 +42,23 @@ export function SpecializationSelector({
 
   return (
     <div>
-      <h2 className="onboard-heading">Get specific</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>Get specific</h1>
       <p className="onboard-subheading">Select everything that applies — you can pick more than one.</p>
       {options.length > 0 && (
-        <div className="onboard-tilegrid">
+        <div className="onboard-tilegrid" role="group">
           {options.map((opt) => {
             const isSelected = selected.includes(opt.code);
             return (
-              <div
+              <button
+                type="button"
                 key={opt.id}
                 className={`onboard-tile ${isSelected ? 'selected' : ''}`}
+                aria-pressed={isSelected}
                 onClick={() => toggle(opt.code)}
               >
-                <span className="onboard-tile-check"><i className="fa-solid fa-check"></i></span>
+                <span className="onboard-tile-check" aria-hidden="true"><i className="fa-solid fa-check"></i></span>
                 <span className="onboard-tile-label">{opt.name}</span>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -67,8 +69,7 @@ export function SpecializationSelector({
           <span>Nothing pre-listed for that yet — tell us below and we'll use it.</span>
         </div>
       )}
-      <label className="onboard-other-label">Not listed? Add your own</label>
-      <OtherFreeTextInput values={otherValues} onChange={onOtherChange} placeholder="e.g. Grasscutter" />
+      <OtherFreeTextInput label="Not listed? Add your own" values={otherValues} onChange={onOtherChange} placeholder="e.g. Grasscutter" />
     </div>
   );
 }

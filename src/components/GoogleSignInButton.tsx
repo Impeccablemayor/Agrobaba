@@ -466,15 +466,7 @@ export function GoogleSignInButton({
                   htmlFor="google-terms-check"
                   style={{ fontSize: 12.5, color: 'var(--text)', cursor: 'pointer', lineHeight: 1.5 }}
                 >
-                  I agree to AgroBaba's{' '}
-                  <a href="#" style={{ color: 'var(--primary, #059669)', fontWeight: 600 }}>
-                    Terms of Service
-                  </a>{' '}
-                  and{' '}
-                  <a href="#" style={{ color: 'var(--primary, #059669)', fontWeight: 600 }}>
-                    Privacy Policy
-                  </a>
-                  . I understand that all transactions on AgroBaba are escrow-protected.
+                  I agree to AgroBaba’s Terms of Service and Privacy Policy.
                 </label>
               </div>
 

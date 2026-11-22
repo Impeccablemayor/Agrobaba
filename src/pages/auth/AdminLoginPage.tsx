@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { AuthCard } from '../../components/auth/AuthLayout';
+import { PasswordField } from '../../components/auth/PasswordField';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getCurrentUser } from '../../lib/auth';
@@ -32,29 +34,17 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="auth-page-container">
-      <div className="auth-single-card">
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <i className="fa-solid fa-user-shield" style={{ fontSize: 28, color: 'var(--text)', marginBottom: 10, display: 'block' }}></i>
-          <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>Admin Sign In</h2>
-          <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>Restricted access</p>
+    <AuthCard icon="fa-user-shield" title="Admin sign in" description="For AgroBaba staff only.">
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label htmlFor="al-email">Email address</label>
+          <input id="al-email" type="email" inputMode="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email Address</label>
-            <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          <button type="submit" disabled={submitting} className="btn-primary w-100">
-            {submitting && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
-            {submitting ? 'Signing In…' : (<><i className="fa-solid fa-right-to-bracket"></i> Sign In</>)}
-          </button>
-        </form>
-      </div>
-    </div>
+        <PasswordField id="al-password" label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
+        <button type="submit" disabled={submitting} className="btn-primary w-100 au-submit">
+          {submitting ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Signing in…</> : 'Sign in'}
+        </button>
+      </form>
+    </AuthCard>
   );
 }

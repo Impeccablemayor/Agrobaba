@@ -79,7 +79,6 @@ textarea { font-family: inherit; }
 .bottom-nav-item { color: var(--muted); font-size: 12px; min-height: 48px; }
 .bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
 
-
 /* Footer */
 .site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 6px solid var(--accent); }
 .site-footer h4 { color: #fff; font-size: 16px; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
@@ -252,6 +252,14 @@ export default function PersonalizationWizardPage() {
       setJumpedToSummary(true);
     }
   }, [profileStatus, steps, jumpedToSummary]);
+
+  // Move focus to the new question when the step changes (not on first load), so keyboard and
+  // screen-reader users land on it instead of staying on the Continue button.
+  const firstStepRender = useRef(true);
+  useEffect(() => {
+    if (firstStepRender.current) { firstStepRender.current = false; return; }
+    document.querySelector<HTMLElement>('.onboard-card .onboard-heading')?.focus();
+  }, [stepIndex]);
 
   if (!user) return null;
 
@@ -802,9 +810,18 @@ export default function PersonalizationWizardPage() {
         )}
       </div>
 
-      <div className="onboard-progress">
+      <div
+        className="onboard-progress"
+        role="progressbar"
+        aria-label="Personalization progress"
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        aria-valuenow={stepIndex + 1}
+        aria-valuetext={`Step ${stepIndex + 1} of ${steps.length}`}
+      >
         {steps.map((s, i) => (
           <div
+            aria-hidden="true"
             key={s}
             className={`onboard-progress-seg ${i < stepIndex ? 'done' : ''} ${i === stepIndex ? 'current' : ''}`}
           />
@@ -817,11 +834,11 @@ export default function PersonalizationWizardPage() {
         {showBack && (
           <div className="onboard-nav">
             <button type="button" className="btn-outline" onClick={goBack} disabled={stepIndex === 0}>
-              <i className="fa-solid fa-arrow-left"></i> Back
+              <i className="fa-solid fa-arrow-left" aria-hidden="true"></i> Back
             </button>
             {showContinue && (
               <button type="button" className="btn-primary" onClick={handleContinue}>
-                Continue <i className="fa-solid fa-arrow-right"></i>
+                Continue <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
               </button>
             )}
           </div>

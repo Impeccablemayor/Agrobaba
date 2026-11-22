@@ -15,7 +15,7 @@ export function LocationDeliveryStep({
 }: LocationDeliveryStepProps) {
   return (
     <div>
-      <h2 className="onboard-heading">Where should we source from, and how?</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>Where should we source from, and how?</h1>
       <p className="onboard-subheading">Preferred sourcing area</p>
       <SingleTileSelect options={sourcingOptions} selected={sourcingArea} onChange={onSourcingChange} />
 

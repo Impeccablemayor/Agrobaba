@@ -17,21 +17,23 @@ export function TileMultiSelect({ options, selected, onChange, showIcons = true 
   }
 
   return (
-    <div className="onboard-tilegrid">
+    <div className="onboard-tilegrid" role="group">
       {options.map((opt) => {
         const isSelected = selected.includes(opt.code);
         return (
-          <div
+          <button
+            type="button"
             key={opt.code}
             className={`onboard-tile ${isSelected ? 'selected' : ''}`}
+            aria-pressed={isSelected}
             onClick={() => toggle(opt.code)}
           >
-            <span className="onboard-tile-check"><i className="fa-solid fa-check"></i></span>
+            <span className="onboard-tile-check" aria-hidden="true"><i className="fa-solid fa-check"></i></span>
             {showIcons && (
-              <span className="onboard-tile-icon"><i className={`fa-solid ${iconForCode(opt.code)}`}></i></span>
+              <span className="onboard-tile-icon" aria-hidden="true"><i className={`fa-solid ${iconForCode(opt.code)}`}></i></span>
             )}
             <span className="onboard-tile-label">{opt.label}</span>
-          </div>
+          </button>
         );
       })}
     </div>

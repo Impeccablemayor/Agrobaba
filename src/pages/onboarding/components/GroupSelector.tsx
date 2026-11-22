@@ -21,11 +21,10 @@ export function GroupSelector({
 }: GroupSelectorProps) {
   return (
     <div>
-      <h2 className="onboard-heading">{title}</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>{title}</h1>
       <p className="onboard-subheading">{subtitle}</p>
       <TileMultiSelect options={options} selected={selected} onChange={onChange} />
-      <label className="onboard-other-label">Not listed? Add your own</label>
-      <OtherFreeTextInput values={otherValues} onChange={onOtherChange} placeholder={otherPlaceholder} />
+      <OtherFreeTextInput label="Not listed? Add your own" values={otherValues} onChange={onOtherChange} placeholder={otherPlaceholder} />
     </div>
   );
 }
