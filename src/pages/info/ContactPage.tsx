@@ -83,14 +83,14 @@ export default function ContactPage() {
             <i className="fa-solid fa-phone" aria-hidden="true"></i>
             <div>
               <h2>Call or WhatsApp</h2>
-              <p><a href="tel:+2347041512742">+234 704 151 2742</a><br />Monday to Saturday, 8am to 8pm</p>
+              <p><a href="tel:+2349112144007">0911 214 4007</a><br />Monday to Saturday, 8am to 8pm</p>
             </div>
           </li>
           <li>
             <i className="fa-solid fa-envelope" aria-hidden="true"></i>
             <div>
               <h2>Email</h2>
-              <p><a href="mailto:Rsdofollybeefarms@gmail.com">Rsdofollybeefarms@gmail.com</a><br />We reply within 24 hours</p>
+              <p><a href="mailto:info@agro-baba.com">info@agro-baba.com</a><br />We reply within 24 hours</p>
             </div>
           </li>
           <li>
@@ -159,7 +159,7 @@ export default function ContactPage() {
               })}
             </div>
             <div className="ip-whatsapp">
-              <a className="hp-btn hp-btn-secondary" href="https://wa.me/2347041512742" target="_blank" rel="noopener noreferrer">
+              <a className="hp-btn hp-btn-secondary" href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer">
                 <i className="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat with us on WhatsApp
               </a>
             </div>

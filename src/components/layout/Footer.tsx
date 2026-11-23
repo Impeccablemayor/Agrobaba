@@ -37,7 +37,7 @@ export function Footer() {
               <a href="https://instagram.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
                 <i className="fa-brands fa-instagram"></i>
               </a>
-              <a href="https://wa.me/2347041512742" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp">
+              <a href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp">
                 <i className="fa-brands fa-whatsapp"></i>
               </a>
             </div>
@@ -77,15 +77,15 @@ export function Footer() {
               </li>
               <li>
                 <i className="fa-solid fa-envelope"></i>
-                <a href="mailto:Rsdofollybeefarms@gmail.com">Rsdofollybeefarms@gmail.com</a>
+                <a href="mailto:info@agro-baba.com">info@agro-baba.com</a>
               </li>
               <li>
                 <i className="fa-solid fa-phone"></i>
-                <a href="tel:+2347041512742">+234 704 151 2742</a>
+                <a href="tel:+2349112144007">0911 214 4007</a>
               </li>
               <li>
                 <i className="fa-brands fa-whatsapp"></i>
-                <a href="https://wa.me/2347041512742" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                <a href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </li>
             </ul>
           </div>
