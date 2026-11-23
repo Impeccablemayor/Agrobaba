@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useAdminDemands, useAdminDemandDetail } from '../../hooks/queries/useAdmin';
 import { formatDate, formatPrice, timeAgo } from '../../lib/format';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
@@ -127,14 +128,14 @@ export default function AdminDemandsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>
-            Buyer Demands Oversight
+            Buyer demands
           </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             Monitor buyer requests, submitted quotations, offers, and manage demand lifecycle.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             <strong>{totalElements.toLocaleString()}</strong> buyer demands
           </span>
         </div>
@@ -144,7 +145,7 @@ export default function AdminDemandsPage() {
       <div className="admin-panel" style={{ padding: '16px 18px', marginBottom: 0 }}>
         <div className="admin-filters-row" style={{ marginBottom: 0 }}>
           <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <input
+            <input aria-label="Search demands by title, buyer, location, or ID"
               type="text"
               placeholder="Search demands by title, buyer, location, or ID…"
               value={search}
@@ -156,11 +157,11 @@ export default function AdminDemandsPage() {
             />
             <i
               className="fa-solid fa-magnifying-glass"
-              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}
+              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }}
             ></i>
           </div>
 
-          <select
+          <select aria-label="Filter by status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -174,7 +175,7 @@ export default function AdminDemandsPage() {
             <option value="deleted">Archived / Soft-Deleted</option>
           </select>
 
-          <select
+          <select aria-label="Sort"
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
@@ -212,9 +213,9 @@ export default function AdminDemandsPage() {
         <PageLoadingSpinner message="Loading buyer demands…" />
       ) : demands.length === 0 ? (
         <div className="admin-panel" style={{ textAlign: 'center', padding: '48px 20px' }}>
-          <i className="fa-solid fa-bullhorn" style={{ fontSize: 32, color: 'var(--muted)', marginBottom: 12, display: 'block' }}></i>
+          <i className="fa-solid fa-bullhorn" style={{ fontSize: 32, color: 'var(--text-secondary)', marginBottom: 12, display: 'block' }}></i>
           <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>No buyer demands found</h3>
-          <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>
             No buyer demands match the specified filters. Try selecting a different status or resetting your search.
           </p>
           <button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
@@ -223,7 +224,7 @@ export default function AdminDemandsPage() {
         </div>
       ) : (
         <div className="admin-panel" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="admin-table-wrap" style={{ border: 'none' }}>
+          <TableScroll style={{ border: 'none' }}>
             <table className="admin-table">
               <thead>
                 <tr>
@@ -253,7 +254,7 @@ export default function AdminDemandsPage() {
                         <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>
                           {d.title}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
                           <span>#{d.id}</span>
                           {d.category && <span style={{ marginLeft: 6 }}>• {d.category}</span>}
                         </div>
@@ -264,23 +265,23 @@ export default function AdminDemandsPage() {
                         {d.buyer ? (
                           <div>
                             <div style={{ fontWeight: 600, fontSize: 12.5 }}>{d.buyer.name}</div>
-                            <div style={{ fontSize: 11, color: 'var(--muted)' }}>{d.buyer.email}</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{d.buyer.email}</div>
                             {d.buyer.verified && (
-                              <span className="chip chip-success" style={{ fontSize: 9.5, padding: '1px 5px', marginTop: 2 }}>
+                              <span className="chip chip-success" style={{ fontSize: 12, padding: '1px 5px', marginTop: 2 }}>
                                 Verified
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--muted)', fontSize: 12 }}>Anonymous / Deleted</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Anonymous / Deleted</span>
                         )}
                       </td>
 
                       {/* Quantity & Location */}
                       <td>
                         <div style={{ fontSize: 12.5 }}>{d.quantity || 'Flexible'}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
-                          <i className="fa-solid fa-location-dot" style={{ fontSize: 10, marginRight: 3 }}></i>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                          <i className="fa-solid fa-location-dot" style={{ fontSize: 12, marginRight: 3 }}></i>
                           {d.location || 'Any location'}
                         </div>
                       </td>
@@ -330,7 +331,7 @@ export default function AdminDemandsPage() {
                       {/* Created Date */}
                       <td>
                         <div style={{ fontSize: 12 }}>{formatDate(d.createdAt)}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{timeAgo(d.createdAt)}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{timeAgo(d.createdAt)}</div>
                       </td>
 
                       {/* Deadline */}
@@ -338,7 +339,7 @@ export default function AdminDemandsPage() {
                         {d.deadline ? (
                           <div style={{ fontSize: 12 }}>{formatDate(d.deadline)}</div>
                         ) : (
-                          <span style={{ fontSize: 11, color: 'var(--muted)' }}>None set</span>
+                          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>None set</span>
                         )}
                       </td>
 
@@ -386,7 +387,7 @@ export default function AdminDemandsPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
@@ -401,7 +402,7 @@ export default function AdminDemandsPage() {
                 fontSize: 12.5,
               }}
             >
-              <div style={{ color: 'var(--muted)' }}>
+              <div style={{ color: 'var(--text-secondary)' }}>
                 Showing page {page + 1} of {totalPages} ({totalElements.toLocaleString()} demands)
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
@@ -442,7 +443,7 @@ export default function AdminDemandsPage() {
                 <div className="admin-drawer-hdr">
                   <div>
                     <h3 style={{ fontSize: 17, fontWeight: 900, marginBottom: 2 }}>{activeDetail.demand.title}</h3>
-                    <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
                       Demand #{activeDetail.demand.id} • Posted {formatDate(activeDetail.demand.createdAt)}
                     </p>
                   </div>
@@ -475,7 +476,7 @@ export default function AdminDemandsPage() {
                     <div style={{ marginTop: 4 }}>
                       <strong>Reason:</strong> {activeDetail.demand.deleteReason || 'Not specified'}
                     </div>
-                    <div style={{ fontSize: 11, marginTop: 2, opacity: 0.85 }}>
+                    <div style={{ fontSize: 12, marginTop: 2, opacity: 0.85 }}>
                       Deleted by {activeDetail.demand.deletedBy || 'Admin'} on {formatDate(activeDetail.demand.deletedAt)}
                     </div>
                   </div>
@@ -486,38 +487,38 @@ export default function AdminDemandsPage() {
                   <h4>Demand Overview</h4>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: 12.5 }}>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>STATUS</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>STATUS</div>
                       <span className={`chip ${activeDetail.demand.status === 'OPEN' ? 'chip-success' : 'chip-neutral'}`} style={{ marginTop: 2 }}>
                         {activeDetail.demand.status}
                       </span>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>BUDGET</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>BUDGET</div>
                       <div style={{ fontWeight: 800, fontSize: 14 }}>
                         {activeDetail.demand.budget ? formatPrice(activeDetail.demand.budget) : 'Open'}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>QUANTITY NEEDED</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>QUANTITY NEEDED</div>
                       <div style={{ fontWeight: 600 }}>{activeDetail.demand.quantity || 'Flexible'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>PREFERRED LOCATION</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>PREFERRED LOCATION</div>
                       <div style={{ fontWeight: 600 }}>{activeDetail.demand.location || 'Any location'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>CATEGORY</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>CATEGORY</div>
                       <div>{activeDetail.demand.category || 'General'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>DEADLINE</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>DEADLINE</div>
                       <div>{activeDetail.demand.deadline ? formatDate(activeDetail.demand.deadline) : 'None set'}</div>
                     </div>
                   </div>
 
                   {activeDetail.demand.description && (
                     <div style={{ marginTop: 14 }}>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700, marginBottom: 4 }}>DESCRIPTION</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 4 }}>DESCRIPTION</div>
                       <p style={{ fontSize: 12.5, lineHeight: 1.5, background: 'var(--bg-soft)', padding: 10, borderRadius: 'var(--radius-sm)' }}>
                         {activeDetail.demand.description}
                       </p>
@@ -531,23 +532,23 @@ export default function AdminDemandsPage() {
                   {activeDetail.demand.buyer ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5 }}>
                       <div style={{ fontWeight: 700, fontSize: 13 }}>{activeDetail.demand.buyer.name}</div>
-                      <div style={{ color: 'var(--muted)' }}>{activeDetail.demand.buyer.email}</div>
+                      <div style={{ color: 'var(--text-secondary)' }}>{activeDetail.demand.buyer.email}</div>
                       {activeDetail.demand.buyer.contact && <div>Phone: {activeDetail.demand.buyer.contact}</div>}
                       <div style={{ marginTop: 4 }}>
                         {activeDetail.demand.buyer.verified && (
-                          <span className="chip chip-success" style={{ fontSize: 10, marginRight: 6 }}>
+                          <span className="chip chip-success" style={{ fontSize: 12, marginRight: 6 }}>
                             ID Verified
                           </span>
                         )}
                         {activeDetail.demand.buyer.businessVerified && (
-                          <span className="chip chip-info" style={{ fontSize: 10 }}>
+                          <span className="chip chip-info" style={{ fontSize: 12 }}>
                             CAC Verified
                           </span>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <p style={{ color: 'var(--muted)', fontSize: 12 }}>Buyer details unavailable.</p>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Buyer details unavailable.</p>
                   )}
                 </div>
 
@@ -558,7 +559,7 @@ export default function AdminDemandsPage() {
                   </div>
 
                   {activeDetail.responses.length === 0 ? (
-                    <p style={{ color: 'var(--muted)', fontSize: 12.5 }}>No offers or responses have been submitted for this demand yet.</p>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: 12.5 }}>No offers or responses have been submitted for this demand yet.</p>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {activeDetail.responses.map((resp) => (
@@ -575,7 +576,7 @@ export default function AdminDemandsPage() {
                             <div style={{ fontWeight: 700, fontSize: 12.5 }}>
                               {resp.responder ? resp.responder.name : `Responder #${resp.id}`}
                               {resp.responder?.verified && (
-                                <i className="fa-solid fa-circle-check" style={{ color: 'var(--primary)', marginLeft: 5, fontSize: 11 }} title="Verified Seller"></i>
+                                <i className="fa-solid fa-circle-check" style={{ color: 'var(--primary)', marginLeft: 5, fontSize: 12 }} title="Verified Seller"></i>
                               )}
                             </div>
                             <div>
@@ -584,13 +585,13 @@ export default function AdminDemandsPage() {
                                   {formatPrice(resp.price)}
                                 </span>
                               ) : (
-                                <span style={{ color: 'var(--muted)', fontSize: 11 }}>No quote price</span>
+                                <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>No quote price</span>
                               )}
                             </div>
                           </div>
 
                           {resp.product && (
-                            <div style={{ fontSize: 11.5, color: 'var(--primary)', marginTop: 4, fontWeight: 600 }}>
+                            <div style={{ fontSize: 12, color: 'var(--primary)', marginTop: 4, fontWeight: 600 }}>
                               <i className="fa-solid fa-box" style={{ marginRight: 4 }}></i>
                               Linked Product: {resp.product.name}
                             </div>
@@ -600,10 +601,10 @@ export default function AdminDemandsPage() {
                             {resp.message}
                           </div>
 
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, fontSize: 11, color: 'var(--muted)' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
                             <span>{timeAgo(resp.createdAt)}</span>
                             {resp.accepted && (
-                              <span className="chip chip-success" style={{ fontSize: 9.5 }}>
+                              <span className="chip chip-success" style={{ fontSize: 12 }}>
                                 <i className="fa-solid fa-check"></i> Accepted Offer
                               </span>
                             )}
@@ -661,10 +662,10 @@ export default function AdminDemandsPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                   Title <span style={{ color: 'var(--danger)' }}>*</span>
                 </label>
-                <input
+                <input aria-label="Title"
                   type="text"
                   value={editForm.title}
                   onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
@@ -674,10 +675,10 @@ export default function AdminDemandsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                     Budget (₦)
                   </label>
-                  <input
+                  <input aria-label="Budget (₦)"
                     type="number"
                     value={editForm.budget}
                     onChange={(e) => setEditForm((f) => ({ ...f, budget: e.target.value }))}
@@ -686,10 +687,10 @@ export default function AdminDemandsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                     Quantity Needed
                   </label>
-                  <input
+                  <input aria-label="Quantity needed"
                     type="text"
                     value={editForm.quantity}
                     onChange={(e) => setEditForm((f) => ({ ...f, quantity: e.target.value }))}
@@ -701,10 +702,10 @@ export default function AdminDemandsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                     Preferred Location
                   </label>
-                  <input
+                  <input aria-label="Preferred location"
                     type="text"
                     value={editForm.location}
                     onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
@@ -713,10 +714,10 @@ export default function AdminDemandsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                     Status
                   </label>
-                  <select
+                  <select aria-label="Status"
                     value={editForm.status}
                     onChange={(e) => setEditForm((f) => ({ ...f, status: e.target.value }))}
                     style={{ width: '100%', padding: '8px 10px', fontSize: 12.5, borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border-mid)' }}
@@ -729,10 +730,10 @@ export default function AdminDemandsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                   Deadline
                 </label>
-                <input
+                <input aria-label="Deadline"
                   type="date"
                   value={editForm.deadline}
                   onChange={(e) => setEditForm((f) => ({ ...f, deadline: e.target.value }))}
@@ -741,7 +742,7 @@ export default function AdminDemandsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 11.5, fontWeight: 700, display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
                   Description
                 </label>
                 <textarea

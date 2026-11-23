@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAdminOrders } from '../../hooks/queries/useOrders';
@@ -108,7 +109,7 @@ export default function AdminOrdersPage() {
     <div>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Orders</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Every order placed on Agrobaba, across all buyers and sellers.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every order placed on Agrobaba, across all buyers and sellers.</p>
       </div>
 
       {isLoading ? (
@@ -139,7 +140,7 @@ export default function AdminOrdersPage() {
           </div>
 
           <div className="admin-filters-row">
-            <input
+            <input aria-label="Search invoice, buyer or seller"
               type="text"
               placeholder="Search invoice, buyer or seller…"
               value={searchInput}
@@ -148,9 +149,9 @@ export default function AdminOrdersPage() {
               onBlur={() => submitSearch(searchInput)}
               style={{ minWidth: 220 }}
             />
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} title="From date" />
-            <span style={{ color: 'var(--muted)', fontSize: 12 }}>to</span>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} title="To date" />
+            <input aria-label="From date" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} title="From date" />
+            <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>to</span>
+            <input aria-label="To date" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} title="To date" />
             {(search || dateFrom || dateTo) && (
               <button className="btn-outline btn-sm btn-inline" onClick={() => { setSearchInput(''); submitSearch(''); setDateFrom(''); setDateTo(''); }}>
                 <i className="fa-solid fa-xmark"></i> Clear
@@ -164,7 +165,7 @@ export default function AdminOrdersPage() {
               <p>No orders match this view.</p>
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead>
                   <tr><th>Invoice</th><th>Buyer</th><th>Seller(s)</th><th>Total</th><th>Date</th><th>Status</th></tr>
@@ -174,7 +175,7 @@ export default function AdminOrdersPage() {
                     const sellers = [...new Set(order.items.map((it) => it.sellerName))].join(', ');
                     return (
                       <tr key={order.id} onClick={() => setSelected(order)}>
-                        <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{order.invoiceNumber}</td>
+                        <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{order.invoiceNumber}</td>
                         <td style={{ fontWeight: 600 }}>{order.buyerName}</td>
                         <td>{sellers || '—'}</td>
                         <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(order.total)}</td>
@@ -189,7 +190,7 @@ export default function AdminOrdersPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
         </>
       )}
@@ -200,7 +201,7 @@ export default function AdminOrdersPage() {
             <div className="admin-drawer-hdr">
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 800 }}>{selected.invoiceNumber}</h3>
-                <p style={{ fontSize: 12, color: 'var(--muted)' }}>Placed {formatDate(selected.createdAt)}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Placed {formatDate(selected.createdAt)}</p>
               </div>
               <button className="admin-drawer-close" onClick={() => setSelected(null)}><i className="fa-solid fa-xmark"></i></button>
             </div>
@@ -213,8 +214,8 @@ export default function AdminOrdersPage() {
             <div className="admin-drawer-section">
               <h4>Buyer</h4>
               <p style={{ fontSize: 13, fontWeight: 600 }}>{selected.buyerName}</p>
-              <p style={{ fontSize: 12, color: 'var(--muted)' }}>{selected.buyerPhone || 'No phone on file'}</p>
-              <p style={{ fontSize: 12, color: 'var(--muted)' }}>{selected.buyerAddress || 'No address on file'}</p>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{selected.buyerPhone || 'No phone on file'}</p>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{selected.buyerAddress || 'No address on file'}</p>
             </div>
 
             {(selected.vendorOrders?.length ?? 0) > 0 && (
@@ -229,7 +230,7 @@ export default function AdminOrdersPage() {
               <h4>Items</h4>
               {selected.items.map((it) => (
                 <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 6 }}>
-                  <span>{it.quantity}&times; {it.name} <span style={{ color: 'var(--muted)' }}>({it.sellerName})</span></span>
+                  <span>{it.quantity}&times; {it.name} <span style={{ color: 'var(--text-secondary)' }}>({it.sellerName})</span></span>
                   <span style={{ fontWeight: 700 }}>{formatPrice(it.price * it.quantity)}</span>
                 </div>
               ))}

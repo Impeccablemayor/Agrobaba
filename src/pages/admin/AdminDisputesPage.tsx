@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
@@ -41,7 +42,7 @@ export default function AdminDisputesPage() {
     <div>
       <div style={{ marginBottom: 16 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Disputes</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 680 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 680 }}>
           Problems buyers reported after an order was sent. The seller’s payout for that part is held until you decide.
           Sellers have 48 hours to respond; after that the dispute comes to you anyway.
         </p>
@@ -59,20 +60,20 @@ export default function AdminDisputesPage() {
         : isError ? <div className="empty-cart"><i className="fa-solid fa-triangle-exclamation"></i><p>Unable to load disputes.</p></div>
         : data.length === 0 ? <div className="empty-cart"><i className="fa-solid fa-scale-balanced"></i><p>No disputes here.</p></div>
         : (
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>#</th><th>Order</th><th>Seller</th><th>Reason</th><th>Status</th><th>Opened</th><th></th></tr></thead>
               <tbody>
                 {data.map((d) => (
                   <tr key={d.id} style={d.id === selectedId ? { background: 'var(--primary-subtle)' } : undefined}>
                     <td>{d.id}</td>
-                    <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{d.vendorOrderNumber}</td>
-                    <td>{d.sellerName ?? `#${d.sellerId}`}{d.sellerPaidOut && <div style={{ fontSize: 11, color: 'var(--danger)' }}>Already paid out</div>}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{d.vendorOrderNumber}</td>
+                    <td>{d.sellerName ?? `#${d.sellerId}`}{d.sellerPaidOut && <div style={{ fontSize: 12, color: 'var(--danger)' }}>Already paid out</div>}</td>
                     <td>{REASON_LABELS[d.reason]}</td>
                     <td>
                       {statusLabel(d.status, 'admin')}
-                      {d.status === 'AWAITING_SELLER' && d.sellerResponseDueAt && <div style={{ fontSize: 11, color: 'var(--muted)' }}>seller by {shortDateTime(d.sellerResponseDueAt)}</div>}
-                      {d.outcome && <div style={{ fontSize: 11, color: 'var(--muted)' }}>{OUTCOME_LABELS[d.outcome]}</div>}
+                      {d.status === 'AWAITING_SELLER' && d.sellerResponseDueAt && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>seller by {shortDateTime(d.sellerResponseDueAt)}</div>}
+                      {d.outcome && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{OUTCOME_LABELS[d.outcome]}</div>}
                     </td>
                     <td style={{ fontSize: 12 }}>{shortDateTime(d.createdAt)}</td>
                     <td><button className="btn-outline btn-sm btn-inline" onClick={() => { setParams({ id: String(d.id) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>View</button></td>
@@ -80,7 +81,7 @@ export default function AdminDisputesPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
     </div>
   );
@@ -200,23 +201,23 @@ function ShortfallList() {
           <span key={name} className={`chip ${n >= 3 ? 'chip-danger' : 'chip-neutral'}`}>{name}: {n} shortfall{n === 1 ? '' : 's'}</span>
         ))}
       </div>
-      <div className="admin-table-wrap">
+      <TableScroll>
         <table className="admin-table">
           <thead><tr><th>Seller</th><th>Order</th><th>Item</th><th>Missing</th><th>Reason</th><th>Reported</th></tr></thead>
           <tbody>
             {data.map((s) => (
               <tr key={s.orderItemId}>
                 <td>{s.sellerName ?? `#${s.sellerId}`}</td>
-                <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{s.vendorOrderNumber ?? '—'}</td>
+                <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{s.vendorOrderNumber ?? '—'}</td>
                 <td>{s.itemName}</td>
                 <td>{s.shortfallQuantity} of {s.quantity}</td>
-                <td>{s.reason}{s.note && <div style={{ fontSize: 11, color: 'var(--muted)' }}>“{s.note}”</div>}</td>
+                <td>{s.reason}{s.note && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>“{s.note}”</div>}</td>
                 <td style={{ fontSize: 12 }}>{s.reportedAt ? shortDateTime(s.reportedAt) : '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   );
 }

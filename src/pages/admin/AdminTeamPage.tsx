@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -25,7 +26,7 @@ export default function AdminTeamPage() {
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
       <div>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Admin team</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 720 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 720 }}>
           Only finance and super administrators can move money. A new admin gets an email to set their own password - nobody else ever
           knows it. Changes take effect on their next click and are recorded in the audit log.
         </p>
@@ -50,7 +51,7 @@ export default function AdminTeamPage() {
               {ADMIN_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select></div>
         </div>
-        <small style={{ display: 'block', color: 'var(--muted)', fontSize: 11, margin: '6px 0' }}>Use a separate email from any customer or seller account.</small>
+        <small style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, margin: '6px 0' }}>Use a separate email from any customer or seller account.</small>
         <button className="btn-primary btn-sm btn-inline" disabled={busy || !/^\S+@\S+\.\S+$/.test(email.trim())}
           onClick={async () => { setBusy(true); const ok = await createAdmin(email.trim(), name.trim(), role); setBusy(false); if (ok) { setEmail(''); setName(''); refresh(); } }}>
           Add admin and send the password email</button>
@@ -61,7 +62,7 @@ export default function AdminTeamPage() {
         {isLoading ? <PageLoadingSpinner message="Loading admins…" />
           : isError ? <div className="empty-cart"><p>Unable to load admins.</p></div>
           : (
-            <div className="admin-table-wrap" style={{ marginTop: 8 }}>
+            <TableScroll style={{ marginTop: 8 }}>
               <table className="admin-table">
                 <thead><tr><th>Admin</th><th>Role</th><th>Status</th><th></th></tr></thead>
                 <tbody>
@@ -69,7 +70,7 @@ export default function AdminTeamPage() {
                     const self = me?.id === a.id;
                     return (
                       <tr key={a.id}>
-                        <td><div style={{ fontWeight: 700 }}>{a.name}{self ? ' (you)' : ''}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{a.email}</div></td>
+                        <td><div style={{ fontWeight: 700 }}>{a.name}{self ? ' (you)' : ''}</div><div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{a.email}</div></td>
                         <td>
                           <select aria-label={`Role for ${a.email}`} value={a.adminRole ?? ''} disabled={self || busy}
                             onChange={async (e) => { setBusy(true); await changeAdminRole(a.id, e.target.value as AdminRoleName); setBusy(false); refresh(); }}>
@@ -88,7 +89,7 @@ export default function AdminTeamPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
       </section>
 

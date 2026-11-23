@@ -324,8 +324,6 @@ textarea { font-family: inherit; }
 .admin-table th { font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; color: var(--text-secondary); padding: 12px 14px; }
 .admin-table td { border-bottom-color: var(--border-light); }
 .admin-table tbody tr:hover { background: var(--primary-subtle); }
-/* Needs attention: warm tint instead of a one-sided bar */
-.admin-table tbody tr.needs-attention { box-shadow: none; background: var(--warm-white); }
 .admin-drawer { box-shadow: var(--shadow-xl); }
 .admin-drawer-close { width: 40px; height: 40px; font-size: 16px; }
 .admin-drawer-section h4 { font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; color: var(--text-secondary); }

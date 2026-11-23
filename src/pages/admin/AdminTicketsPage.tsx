@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAdminTickets } from '../../hooks/queries/useAdmin';
@@ -44,8 +45,8 @@ export default function AdminTicketsPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Support Tickets</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Messages submitted through the contact form.</p>
+        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Support tickets</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Messages submitted through the contact form.</p>
       </div>
 
       {loading ? (
@@ -53,8 +54,8 @@ export default function AdminTicketsPage() {
       ) : (
         <>
           <div className="admin-filters-row">
-            <input type="text" placeholder="Search name, email or subject…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 240 }} />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as TicketStatus | 'all')}>
+            <input aria-label="Search name, email or subject" type="text" placeholder="Search name, email or subject…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 240 }} />
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as TicketStatus | 'all')}>
               <option value="all">All statuses</option>
               {statusOptions.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
             </select>
@@ -66,7 +67,7 @@ export default function AdminTicketsPage() {
               <p>No tickets match this view.</p>
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead>
                   <tr><th>From</th><th>Subject</th><th>Status</th><th>Submitted</th><th></th></tr>
@@ -76,11 +77,11 @@ export default function AdminTicketsPage() {
                     <tr key={t.id} onClick={() => setDetail(t)}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{t.name}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{t.email}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{t.email}</div>
                       </td>
                       <td>{t.subject}</td>
                       <td><span className={`chip ${STATUS_CHIP[t.status]}`}>{STATUS_LABEL[t.status]}</span></td>
-                      <td style={{ color: 'var(--muted)' }}>{timeAgo(t.createdAt)}</td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{timeAgo(t.createdAt)}</td>
                       <td onClick={(e) => e.stopPropagation()}>
                         <ActionMenu items={statusOptions.filter((s) => s !== t.status).map((s) => ({
                           label: `Mark ${STATUS_LABEL[s].toLowerCase()}`,
@@ -92,7 +93,7 @@ export default function AdminTicketsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
         </>
       )}
@@ -103,7 +104,7 @@ export default function AdminTicketsPage() {
             <div className="admin-drawer-hdr">
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 800 }}>{detail.subject}</h3>
-                <p style={{ fontSize: 12, color: 'var(--muted)' }}>{detail.name} &lt;{detail.email}&gt; &middot; {timeAgo(detail.createdAt)}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{detail.name} &lt;{detail.email}&gt; &middot; {timeAgo(detail.createdAt)}</p>
               </div>
               <button className="admin-drawer-close" onClick={() => setDetail(null)}><i className="fa-solid fa-xmark"></i></button>
             </div>

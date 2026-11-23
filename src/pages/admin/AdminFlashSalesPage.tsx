@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useProducts } from '../../hooks/queries/useProducts';
@@ -99,11 +100,11 @@ export default function AdminFlashSalesPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Flash Sales</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>Time-boxed sale campaigns — the discount reverts automatically when they end.</p>
+          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Flash sales</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Time-boxed sale campaigns — the discount reverts automatically when they end.</p>
         </div>
         <button className="btn-primary btn-inline" onClick={() => setCreateOpen(true)}>
-          <i className="fa-solid fa-plus"></i> New Flash Sale
+          <i className="fa-solid fa-plus"></i> New flash sale
         </button>
       </div>
 
@@ -112,8 +113,8 @@ export default function AdminFlashSalesPage() {
       ) : (
         <>
           <div className="admin-filters-row">
-            <input type="text" placeholder="Search by title…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
-            <select value={phaseFilter} onChange={(e) => setPhaseFilter(e.target.value as Phase | 'all')}>
+            <input aria-label="Search title" type="text" placeholder="Search by title…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
+            <select aria-label="Filter by status" value={phaseFilter} onChange={(e) => setPhaseFilter(e.target.value as Phase | 'all')}>
               <option value="all">All statuses</option>
               <option value="upcoming">Upcoming</option>
               <option value="active">Active</option>
@@ -127,7 +128,7 @@ export default function AdminFlashSalesPage() {
               <p>No flash sales match this view.</p>
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead>
                   <tr><th>Title</th><th>Products</th><th>Starts</th><th>Ends</th><th>Status</th><th>Created</th><th></th></tr>
@@ -142,7 +143,7 @@ export default function AdminFlashSalesPage() {
                         <td>{formatDate(f.startAt)}</td>
                         <td>{formatDate(f.endAt)}</td>
                         <td><span className={`chip ${PHASE_CHIP[phase]}`}>{phase}</span></td>
-                        <td style={{ color: 'var(--muted)' }}>{timeAgo(f.createdAt)}</td>
+                        <td style={{ color: 'var(--text-secondary)' }}>{timeAgo(f.createdAt)}</td>
                         <td onClick={(e) => e.stopPropagation()}>
                           <ActionMenu items={[
                             { label: 'View details', icon: 'fa-eye', onClick: () => setDetail(f) },
@@ -154,7 +155,7 @@ export default function AdminFlashSalesPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
         </>
       )}
@@ -165,7 +166,7 @@ export default function AdminFlashSalesPage() {
             <div className="admin-drawer-hdr">
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 800 }}>{detail.title}</h3>
-                <p style={{ fontSize: 12, color: 'var(--muted)' }}>Created {timeAgo(detail.createdAt)}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Created {timeAgo(detail.createdAt)}</p>
               </div>
               <button className="admin-drawer-close" onClick={() => setDetail(null)}><i className="fa-solid fa-xmark"></i></button>
             </div>
@@ -179,7 +180,7 @@ export default function AdminFlashSalesPage() {
               {detail.items.map((item) => (
                 <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 8 }}>
                   <span>{item.productName}</span>
-                  <span>{formatPrice(item.salePrice)} <del style={{ color: 'var(--muted)' }}>{formatPrice(item.originalPrice)}</del></span>
+                  <span>{formatPrice(item.salePrice)} <del style={{ color: 'var(--text-secondary)' }}>{formatPrice(item.originalPrice)}</del></span>
                 </div>
               ))}
             </div>
@@ -196,25 +197,25 @@ export default function AdminFlashSalesPage() {
         <div className="admin-drawer-overlay" onClick={() => setCreateOpen(false)}>
           <div className="admin-drawer" onClick={(e) => e.stopPropagation()} style={{ width: 'min(480px, 100vw)' }}>
             <div className="admin-drawer-hdr">
-              <h3 style={{ fontSize: 16, fontWeight: 800 }}>New Flash Sale</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 800 }}>New flash sale</h3>
               <button className="admin-drawer-close" onClick={() => setCreateOpen(false)}><i className="fa-solid fa-xmark"></i></button>
             </div>
 
             <div className="form-group">
               <label>Title</label>
-              <input type="text" placeholder="e.g. Weekend Flash Sale" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <input aria-label="Title" type="text" placeholder="e.g. Weekend Flash Sale" value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <div className="row g-3">
               <div className="col-md-6">
                 <div className="form-group">
                   <label>Starts</label>
-                  <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
+                  <input aria-label="Starts on" type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
                 </div>
               </div>
               <div className="col-md-6">
                 <div className="form-group">
                   <label>Ends</label>
-                  <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
+                  <input aria-label="Ends on" type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
                 </div>
               </div>
             </div>
@@ -226,9 +227,9 @@ export default function AdminFlashSalesPage() {
                 return (
                   <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderBottom: '1px solid var(--border)' }}>
                     <input type="checkbox" checked={!!sel} onChange={() => toggleProduct(p.id)} />
-                    <span style={{ flex: 1, fontSize: 12 }}>{p.name} <span style={{ color: 'var(--muted)' }}>({p.negotiated ? 'negotiable' : formatPrice(p.price ?? 0)})</span></span>
+                    <span style={{ flex: 1, fontSize: 12 }}>{p.name} <span style={{ color: 'var(--text-secondary)' }}>({p.negotiated ? 'negotiable' : formatPrice(p.price ?? 0)})</span></span>
                     {sel && (
-                      <input
+                      <input aria-label="Sale price"
                         type="number" min="0" placeholder="Sale price" value={sel.salePrice}
                         onChange={(e) => updateSalePrice(p.id, e.target.value)}
                         style={{ width: 110, border: '1.5px solid var(--border-mid)', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}

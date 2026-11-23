@@ -24,7 +24,7 @@ export default function AdminFinancePage() {
     <div>
       <div style={{ marginBottom: 16 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Finance</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 720 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 720 }}>
           Seller balances, commission and fees are today’s ledger balances. Payments, payouts and refunds follow the dates you pick
           (leave them empty for all time).
         </p>
@@ -98,7 +98,7 @@ export default function AdminFinancePage() {
 
             <section style={panel}>
               <h3 style={h3}>Reports (CSV)</h3>
-              <p style={{ fontSize: 12, color: 'var(--muted)', margin: '4px 0 8px' }}>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '4px 0 8px' }}>
                 Uses the dates above. Opens in Excel or Google Sheets. Each download is recorded in the audit log.
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -131,7 +131,7 @@ function Tile({ label, value, amount, hint, danger }: { label: string; value?: n
       <div className="admin-stat-value" style={danger ? { color: 'var(--danger)' } : undefined}>{formatPrice(amount ? amount.amount : value ?? 0)}</div>
       <div className="admin-stat-label">{label}</div>
       {(amount || hint) && (
-        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
           {amount ? `${amount.count} item${amount.count === 1 ? '' : 's'}` : ''}{amount && hint ? ' · ' : ''}{hint}
         </div>
       )}

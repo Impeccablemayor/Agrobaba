@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminBookings, useAdminQuotes } from '../../hooks/queries/useAdmin';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
@@ -61,8 +62,8 @@ export default function AdminTransactionsPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Bookings &amp; Quotes</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Read-only oversight of service bookings and negotiated product requests.</p>
+        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Bookings and quotes</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Read-only oversight of service bookings and negotiated product requests.</p>
       </div>
 
       <div className="status-tabs">
@@ -97,7 +98,7 @@ export default function AdminTransactionsPage() {
       )}
 
       {query.data && query.data.content.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 16, fontSize: 12, color: 'var(--muted)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 16, fontSize: 12, color: 'var(--text-secondary)' }}>
           <button className="btn-outline btn-sm btn-inline" disabled={query.data.first || query.isFetching} onClick={() => updateParam('page', String(page - 1))}>Previous</button>
           <span>Page {query.data.number + 1} of {Math.max(query.data.totalPages, 1)} · {query.data.totalElements} records</span>
           <button className="btn-outline btn-sm btn-inline" disabled={query.data.last || query.isFetching} onClick={() => updateParam('page', String(page + 1))}>Next</button>
@@ -113,7 +114,7 @@ export default function AdminTransactionsPage() {
 function BookingTable({ bookings, onSelect }: { bookings: AdminBooking[]; onSelect: (booking: AdminBooking) => void }) {
   if (bookings.length === 0) return <div className="empty-cart"><i className="fa-solid fa-calendar-check"></i><p>No service bookings match this view.</p></div>;
   return (
-    <div className="admin-table-wrap">
+    <TableScroll>
       <table className="admin-table">
         <thead><tr><th>Service</th><th>Customer</th><th>Provider</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
         <tbody>
@@ -129,14 +130,14 @@ function BookingTable({ bookings, onSelect }: { bookings: AdminBooking[]; onSele
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
 function QuoteTable({ quotes, onSelect }: { quotes: AdminQuote[]; onSelect: (quote: AdminQuote) => void }) {
   if (quotes.length === 0) return <div className="empty-cart"><i className="fa-solid fa-file-invoice-dollar"></i><p>No product quotes match this view.</p></div>;
   return (
-    <div className="admin-table-wrap">
+    <TableScroll>
       <table className="admin-table">
         <thead><tr><th>Product</th><th>Buyer</th><th>Seller</th><th>Quantity</th><th>Location</th><th>Status</th><th>Created</th></tr></thead>
         <tbody>
@@ -153,7 +154,7 @@ function QuoteTable({ quotes, onSelect }: { quotes: AdminQuote[]; onSelect: (quo
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

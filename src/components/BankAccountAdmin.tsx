@@ -68,7 +68,7 @@ export function BankReviewPanel() {
 
   return (
     <>
-      <p style={{ color: 'var(--muted)', fontSize: 13, margin: '0 0 12px' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 13, margin: '0 0 12px' }}>
         Payout accounts the bank could not confirm automatically (name doesn&apos;t match, number used by another seller, bank lookup
         down) and bank numbers typed in before bank checks existed. Nobody is paid into these until they are confirmed.
       </p>
@@ -87,7 +87,7 @@ export function BankReviewPanel() {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <div>
                   <Link to={`/admin/users/${i.sellerId}`} style={{ fontWeight: 800 }}>{i.sellerName ?? `Seller #${i.sellerId}`}</Link>
-                  {i.businessName && <span style={{ color: 'var(--muted)', fontSize: 12 }}> · {i.businessName}</span>}
+                  {i.businessName && <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}> · {i.businessName}</span>}
                   {!i.identityVerified && <span className="chip chip-pending" style={{ marginLeft: 6 }}>ID not verified</span>}
                 </div>
                 <span className={`chip ${BANK_STATUS_CHIP[i.account.status]}`}>{BANK_STATUS_LABELS[i.account.status]}</span>
@@ -128,7 +128,7 @@ export function BankReviewPanel() {
 export function SellerPayoutAccountPanel({ sellerId, reveal }: { sellerId: number; reveal: (accountId: number, reason: string) => Promise<RevealResult | false> }) {
   const { data, isLoading, isError } = useSellerBankAccounts(sellerId);
   if (isLoading) return <PageLoadingSpinner message="Loading payout account…" />;
-  if (isError || !data) return <p style={{ fontSize: 13, color: 'var(--muted)' }}>Unable to load the payout account.</p>;
+  if (isError || !data) return <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Unable to load the payout account.</p>;
   const r = data.readiness;
   return (
     <div>
@@ -136,7 +136,7 @@ export function SellerPayoutAccountPanel({ sellerId, reveal }: { sellerId: numbe
         {r.ready ? <span className="chip chip-success">Can be paid</span> : <span className="chip chip-pending">Can&apos;t be paid yet</span>}
       </p>
       {!r.ready && <ul style={{ fontSize: 13, margin: '0 0 10px', paddingLeft: 18 }}>{r.blockers.map((b) => <li key={b}>{b}</li>)}</ul>}
-      {data.history.length === 0 ? <p style={{ fontSize: 13, color: 'var(--muted)' }}>No payout account added.</p> : (
+      {data.history.length === 0 ? <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No payout account added.</p> : (
         <div style={{ display: 'grid', gap: 8 }}>
           {data.history.map((a) => (
             <div key={a.id} style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 10 }}>
@@ -144,7 +144,7 @@ export function SellerPayoutAccountPanel({ sellerId, reveal }: { sellerId: numbe
                 <span>{a.bankName} · <span style={{ fontFamily: 'monospace' }}>{a.maskedNumber}</span></span>
                 <span className={`chip ${BANK_STATUS_CHIP[a.status]}`}>{BANK_STATUS_LABELS[a.status]}</span>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
                 {a.accountName ? `Name at bank: ${a.accountName} · ` : ''}added {formatDate(a.createdAt)}
                 {a.verificationMethod ? ` · confirmed by ${a.verificationMethod === 'FLUTTERWAVE' ? 'the bank' : 'an admin'}` : ''}
                 {a.coolingOffUntil ? ` · payouts from ${dateTime(a.coolingOffUntil)}` : ''}

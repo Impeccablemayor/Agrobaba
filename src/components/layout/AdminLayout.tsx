@@ -21,9 +21,9 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin', icon: 'fa-gauge', label: 'Overview', isActive: (p) => p === '/admin' },
       { to: '/admin/users', icon: 'fa-users', label: 'Users', isActive: (p) => p.startsWith('/admin/users') },
-      { to: '/admin/team', icon: 'fa-people-group', label: 'Admin Team', isActive: (p) => p === '/admin/team' },
-      { to: '/admin/activity', icon: 'fa-clock-rotate-left', label: 'Admin Activity', isActive: (p) => p === '/admin/activity' },
-      { to: '/admin/emails', icon: 'fa-envelope', label: 'Email Logs', isActive: (p) => p.startsWith('/admin/emails') },
+      { to: '/admin/team', icon: 'fa-people-group', label: 'Admin team', isActive: (p) => p === '/admin/team' },
+      { to: '/admin/activity', icon: 'fa-clock-rotate-left', label: 'Admin activity', isActive: (p) => p === '/admin/activity' },
+      { to: '/admin/emails', icon: 'fa-envelope', label: 'Email logs', isActive: (p) => p.startsWith('/admin/emails') },
     ],
   },
   {
@@ -31,17 +31,17 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/products', icon: 'fa-boxes-stacked', label: 'Products', isActive: (p) => p.startsWith('/admin/products') },
       { to: '/admin/categories', icon: 'fa-folder-tree', label: 'Categories', isActive: (p) => p === '/admin/categories' },
-      { to: '/admin/demands', icon: 'fa-bullhorn', label: 'Buyer Demands', isActive: (p) => p.startsWith('/admin/demands') },
+      { to: '/admin/demands', icon: 'fa-bullhorn', label: 'Buyer demands', isActive: (p) => p.startsWith('/admin/demands') },
       { to: '/admin/personalization', icon: 'fa-brain', label: 'Personalization', isActive: (p) => p === '/admin/personalization' },
-      { to: '/admin/tickets', icon: 'fa-headset', label: 'Support Tickets', isActive: (p) => p === '/admin/tickets' },
+      { to: '/admin/tickets', icon: 'fa-headset', label: 'Support tickets', isActive: (p) => p === '/admin/tickets' },
     ],
   },
   {
     title: 'Orders & delivery',
     items: [
       { to: '/admin/orders', icon: 'fa-receipt', label: 'Orders', isActive: (p) => p === '/admin/orders' },
-      { to: '/admin/logistics', icon: 'fa-truck-ramp-box', label: 'Logistics & Transporters', isActive: (p) => p.startsWith('/admin/logistics') },
-      { to: '/admin/inspection', icon: 'fa-magnifying-glass-chart', label: 'Inspection Periods', isActive: (p) => p === '/admin/inspection' },
+      { to: '/admin/logistics', icon: 'fa-truck-ramp-box', label: 'Logistics and transport', isActive: (p) => p.startsWith('/admin/logistics') },
+      { to: '/admin/inspection', icon: 'fa-magnifying-glass-chart', label: 'Inspection periods', isActive: (p) => p === '/admin/inspection' },
       { to: '/admin/disputes', icon: 'fa-scale-balanced', label: 'Disputes', isActive: (p) => p === '/admin/disputes' },
       { to: '/admin/verifications', icon: 'fa-id-card', label: 'Verifications', isActive: (p) => p === '/admin/verifications' },
     ],
@@ -51,7 +51,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/finance', icon: 'fa-chart-pie', label: 'Finance', isActive: (p) => p === '/admin/finance' },
       { to: '/admin/payments', icon: 'fa-credit-card', label: 'Payments', isActive: (p) => p === '/admin/payments' },
-      { to: '/admin/transactions', icon: 'fa-handshake', label: 'Bookings & Quotes', isActive: (p) => p === '/admin/transactions' },
+      { to: '/admin/transactions', icon: 'fa-handshake', label: 'Bookings and quotes', isActive: (p) => p === '/admin/transactions' },
       { to: '/admin/payouts', icon: 'fa-money-bill-transfer', label: 'Payouts', isActive: (p) => p === '/admin/payouts' },
       { to: '/admin/ledger', icon: 'fa-book', label: 'Ledger', isActive: (p) => p === '/admin/ledger' },
       { to: '/admin/reconciliation', icon: 'fa-scale-unbalanced', label: 'Reconciliation', isActive: (p) => p === '/admin/reconciliation' },
@@ -61,7 +61,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Promotions',
     items: [
-      { to: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash Sales', isActive: (p) => p === '/admin/flash-sales' },
+      { to: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash sales', isActive: (p) => p === '/admin/flash-sales' },
       { to: '/admin/coupons', icon: 'fa-tag', label: 'Coupons', isActive: (p) => p === '/admin/coupons' },
       { to: '/admin/influencers', icon: 'fa-bullhorn', label: 'Influencers', isActive: (p) => p === '/admin/influencers' },
     ],

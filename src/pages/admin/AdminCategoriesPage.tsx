@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
+import { ModalFrame } from '../../components/ui/ModalFrame';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { adminGetCategories, adminUpdateCategory, adminDeleteCategory } from '../../lib/categories';
 import type { Category } from '../../types';
 import { showToast } from '../../lib/toastBus';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
+import { ErrorState } from '../../components/ui/ErrorState';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'user' | 'system'>('all');
   const [sectionFilter, setSectionFilter] = useState<string>('all');
@@ -20,10 +24,12 @@ export default function AdminCategoriesPage() {
 
   async function loadData() {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const data = await adminGetCategories();
       setCategories(data);
     } catch (err) {
+      setLoadFailed(true);
       const message = err instanceof Error ? err.message : 'Failed to load categories';
       showToast(message, 'error');
     } finally {
@@ -117,9 +123,9 @@ export default function AdminCategoriesPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>
-            Taxonomy & Categories
+            Categories
           </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13, margin: 0 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, margin: 0 }}>
             Review, edit, and manage system and user-added categories and subcategories.
           </p>
         </div>
@@ -129,6 +135,7 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* STATS */}
+      {!(loadFailed && categories.length === 0) && (
       <div className="admin-stats-row" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', marginBottom: 20 }}>
         <div className="admin-stat-card">
           <div className="admin-stat-value">{categories.length}</div>
@@ -145,6 +152,7 @@ export default function AdminCategoriesPage() {
           <div className="admin-stat-label">Active Categories</div>
         </div>
       </div>
+      )}
 
       {/* FILTERS & SEARCH */}
       <div className="admin-panel" style={{ marginBottom: 20 }}>
@@ -171,7 +179,7 @@ export default function AdminCategoriesPage() {
               ))}
             </div>
 
-            <select
+            <select aria-label="Filter by section"
               value={sectionFilter}
               onChange={(e) => setSectionFilter(e.target.value)}
               style={{ width: 'auto', minWidth: 160, padding: '7px 12px', fontSize: 12.5 }}
@@ -184,7 +192,7 @@ export default function AdminCategoriesPage() {
           </div>
 
           <div style={{ minWidth: 240, position: 'relative' }}>
-            <input
+            <input aria-label="Search category, code, user"
               type="text"
               placeholder="Search category, code, user…"
               value={search}
@@ -196,8 +204,11 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* TABLE */}
+      {loadFailed && categories.length === 0 ? (
+        <ErrorState title="Categories couldn’t load" message="The server didn’t return the category list. Nothing has been changed." onRetry={() => void loadData()} />
+      ) : (
       <div className="admin-panel" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ overflowX: 'auto' }}>
+        <TableScroll className="" style={{ overflowX: 'auto' }}>
           <table className="table" style={{ margin: 0, fontSize: 13 }}>
             <thead>
               <tr style={{ background: 'var(--bg-soft)', borderBottom: '1px solid var(--border)' }}>
@@ -212,7 +223,7 @@ export default function AdminCategoriesPage() {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: 32, textAlign: 'center', color: 'var(--muted)' }}>
+                  <td colSpan={6} style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>
                     No categories match the selected filters.
                   </td>
                 </tr>
@@ -221,12 +232,12 @@ export default function AdminCategoriesPage() {
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ padding: '12px 16px' }}>
                       <div style={{ fontWeight: 700, color: 'var(--text)' }}>{c.name}</div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'monospace' }}>{c.code}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{c.code}</div>
                     </td>
                     <td style={{ padding: '12px 16px' }}>
                       <span
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           padding: '2px 8px',
                           borderRadius: 999,
                           fontWeight: 700,
@@ -237,19 +248,19 @@ export default function AdminCategoriesPage() {
                         {c.level === 1 ? 'Section (L1)' : c.level === 2 ? 'Category (L2)' : 'Subcategory (L3)'}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 16px', color: 'var(--muted)' }}>
+                    <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
                       {c.section}
                     </td>
                     <td style={{ padding: '12px 16px' }}>
                       {c.createdBy ? (
                         <div>
-                          <span style={{ fontSize: 11, background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: 999, fontWeight: 700 }}>
+                          <span style={{ fontSize: 12, background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: 999, fontWeight: 700 }}>
                             <i className="fa-solid fa-user" style={{ marginRight: 4 }}></i> User Created
                           </span>
-                          <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{c.createdBy}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{c.createdBy}</div>
                         </div>
                       ) : (
-                        <span style={{ fontSize: 11, color: 'var(--muted)' }}>System</span>
+                        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>System</span>
                       )}
                     </td>
                     <td style={{ padding: '12px 16px' }}>
@@ -305,44 +316,22 @@ export default function AdminCategoriesPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </div>
+      )}
 
       {/* EDIT MODAL */}
       {editingCategory && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-          }}
-          onClick={() => setEditingCategory(null)}
-        >
+        <ModalFrame onClose={() => setEditingCategory(null)} width={480}>
           <div
-            style={{
-              background: 'var(--bg)',
-              borderRadius: 'var(--radius)',
-              width: '100%',
-              maxWidth: 480,
-              padding: 24,
-              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)',
-            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>Edit Category</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>Edit category</h3>
               <button
                 type="button"
                 onClick={() => setEditingCategory(null)}
-                style={{ background: 'none', border: 'none', fontSize: 16, cursor: 'pointer', color: 'var(--muted)' }}
+                style={{ background: 'none', border: 'none', fontSize: 16, cursor: 'pointer', color: 'var(--text-secondary)' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -350,12 +339,12 @@ export default function AdminCategoriesPage() {
 
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label>Category Code</label>
-              <input type="text" disabled value={editingCategory.code} style={{ opacity: 0.7 }} />
+              <input aria-label="Category code" type="text" disabled value={editingCategory.code} style={{ opacity: 0.7 }} />
             </div>
 
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label>Display Name <span style={{ color: 'var(--danger)' }}>*</span></label>
-              <input
+              <input aria-label="Display name"
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
@@ -366,7 +355,7 @@ export default function AdminCategoriesPage() {
 
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label>Review Status</label>
-              <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}>
+              <select aria-label="Review status" value={editStatus} onChange={(e) => setEditStatus(e.target.value)}>
                 <option value="APPROVED">Approved</option>
                 <option value="PENDING_REVIEW">Pending Review</option>
                 <option value="REJECTED">Rejected</option>
@@ -403,7 +392,7 @@ export default function AdminCategoriesPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

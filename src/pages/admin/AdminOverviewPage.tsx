@@ -26,11 +26,11 @@ function MetricCard({
         <div className="admin-stat-card-icon" style={{ background: iconBg, color: iconColor }}>
           <i className={`fa-solid ${icon}`}></i>
         </div>
-        {linkTo && <i className="fa-solid fa-arrow-right" style={{ color: 'var(--muted)', fontSize: 11 }}></i>}
+        {linkTo && <i className="fa-solid fa-arrow-right" style={{ color: 'var(--text-secondary)', fontSize: 12 }}></i>}
       </div>
       <div className="admin-stat-value" style={{ marginTop: 6 }}>{value}</div>
       <div className="admin-stat-label">{label}</div>
-      {subtext && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{subtext}</div>}
+      {subtext && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{subtext}</div>}
     </div>
   );
 
@@ -53,8 +53,8 @@ export default function AdminOverviewPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Header */}
       <div>
-        <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Platform Overview</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Platform overview</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
           Real-time platform activity, financial settled totals, orders pipeline, and administrative alerts.
         </p>
       </div>
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
               >
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{item.title}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{item.description}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{item.description}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span
@@ -103,7 +103,7 @@ export default function AdminOverviewPage() {
                   >
                     {item.count}
                   </span>
-                  <i className="fa-solid fa-chevron-right" style={{ fontSize: 11, color: 'var(--muted)' }}></i>
+                  <i className="fa-solid fa-chevron-right" style={{ fontSize: 12, color: 'var(--text-secondary)' }}></i>
                 </div>
               </Link>
             ))}
@@ -156,57 +156,57 @@ export default function AdminOverviewPage() {
         <div className="admin-panel-hdr">
           <div>
             <h3>Financial & Payment Oversight</h3>
-            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
               Calculated from verified payment transactions in Nigerian Naira (₦). Unsettled, pending, and failed attempts are excluded from revenue.
             </p>
           </div>
-          <Link to="/admin/payments" className="see-all" style={{ fontSize: 12 }}>
-            All Payments <i className="fa-solid fa-chevron-right"></i>
+          <Link to="/admin/payments" className="see-all">
+            All payments <i className="fa-solid fa-chevron-right"></i>
           </Link>
         </div>
 
         {paymentMetrics ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Total Settled Volume</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total Settled Volume</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.totalSuccessfulVolume)}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--primary)', marginTop: 2 }}>{paymentMetrics.successfulPayments} successful payments</div>
+              <div style={{ fontSize: 12, color: 'var(--primary)', marginTop: 2 }}>{paymentMetrics.successfulPayments} successful payments</div>
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Volume Last 30 Days</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Volume Last 30 Days</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.volumeLast30Days)}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>Rolling 30-day window</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>Rolling 30-day window</div>
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Pending Payments</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Pending Payments</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: '#d97706', marginTop: 4 }}>
                 {paymentMetrics.pendingPayments}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>Awaiting gateway confirmation</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>Awaiting gateway confirmation</div>
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Failed / Flagged</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Failed / Flagged</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: paymentMetrics.failedPayments > 0 ? 'var(--danger)' : 'var(--text)', marginTop: 4 }}>
                 {paymentMetrics.failedPayments}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
                 {paymentMetrics.needsReviewCount} flagged for review
               </div>
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Total Refunded</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total Refunded</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: '#6b7280', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.totalRefundedVolume)}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>Approved dispute refunds</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>Approved dispute refunds</div>
             </div>
           </div>
         ) : (
@@ -220,11 +220,11 @@ export default function AdminOverviewPage() {
         <div className="admin-panel" style={{ margin: 0 }}>
           <div className="admin-panel-hdr">
             <div>
-              <h3>User Distribution & Verification</h3>
-              <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>Active accounts across marketplace roles</p>
+              <h3>Users by role and verification</h3>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>Active accounts across marketplace roles</p>
             </div>
-            <Link to="/admin/users" className="see-all" style={{ fontSize: 12 }}>
-              Manage Users <i className="fa-solid fa-chevron-right"></i>
+            <Link to="/admin/users" className="see-all">
+              Manage users <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </div>
 
@@ -276,10 +276,10 @@ export default function AdminOverviewPage() {
           <div className="admin-panel-hdr">
             <div>
               <h3>Orders & Marketplace Pipeline</h3>
-              <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>Order fulfillment states and open demands</p>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>Order fulfillment states and open demands</p>
             </div>
-            <Link to="/admin/orders" className="see-all" style={{ fontSize: 12 }}>
-              Manage Orders <i className="fa-solid fa-chevron-right"></i>
+            <Link to="/admin/orders" className="see-all">
+              Manage orders <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </div>
 
@@ -297,17 +297,17 @@ export default function AdminOverviewPage() {
                     }}
                   >
                     <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--text)' }}>{count}</div>
-                    <div style={{ fontSize: 11, color: 'var(--muted)', textTransform: 'capitalize', marginTop: 2 }}>{status}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', textTransform: 'capitalize', marginTop: 2 }}>{status}</div>
                   </div>
                 ))}
               </div>
 
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                   Awaiting Fulfillment: <strong style={{ color: orderMetrics.ordersAwaitingFulfillment > 0 ? 'var(--accent, #d97706)' : 'var(--text)' }}>{orderMetrics.ordersAwaitingFulfillment}</strong>
                 </span>
                 {listingMetrics && (
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                     Active Listings: <strong style={{ color: 'var(--primary)' }}>{listingMetrics.activeProducts}</strong> / {listingMetrics.totalProducts}
                   </span>
                 )}
@@ -321,9 +321,9 @@ export default function AdminOverviewPage() {
       {data.flashSalesSoon.length > 0 && (
         <div className="admin-panel">
           <div className="admin-panel-hdr">
-            <h3>Flash Sales Starting or Ending Soon</h3>
-            <Link to="/admin/flash-sales" className="see-all" style={{ fontSize: 12 }}>
-              Manage Flash Sales <i className="fa-solid fa-chevron-right"></i>
+            <h3>Flash sales starting or ending soon</h3>
+            <Link to="/admin/flash-sales" className="see-all">
+              Manage flash sales <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -353,13 +353,13 @@ export default function AdminOverviewPage() {
       <div className="admin-panel">
         <div className="admin-panel-hdr">
           <div>
-            <h3>Recent Platform Activity & Audit Log</h3>
-            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+            <h3>Recent platform activity and audit log</h3>
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
               Immutable audit trail of administrator actions, order transitions, and security events.
             </p>
           </div>
-          <Link to="/admin/activity" className="see-all" style={{ fontSize: 12 }}>
-            View Full Log <i className="fa-solid fa-chevron-right"></i>
+          <Link to="/admin/activity" className="see-all">
+            View full log <i className="fa-solid fa-chevron-right"></i>
           </Link>
         </div>
 
@@ -399,15 +399,15 @@ export default function AdminOverviewPage() {
                   </div>
                   <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                     <span style={{ fontWeight: 700 }}>{a.event.replace(/_/g, ' ')}</span>
-                    <span style={{ color: 'var(--muted)', marginLeft: 6 }}>by {a.actor}</span>
+                    <span style={{ color: 'var(--text-secondary)', marginLeft: 6 }}>by {a.actor}</span>
                     {a.detail && (
-                      <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{a.detail}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{a.detail}</div>
                     )}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <span style={{ color: 'var(--muted)', whiteSpace: 'nowrap', fontSize: 12 }}>{timeAgo(a.createdAt)}</span>
-                  <div style={{ fontSize: 10, color: 'var(--muted)' }}>{formatDate(a.createdAt)}</div>
+                  <span style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap', fontSize: 12 }}>{timeAgo(a.createdAt)}</span>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{formatDate(a.createdAt)}</div>
                 </div>
               </div>
             ))}

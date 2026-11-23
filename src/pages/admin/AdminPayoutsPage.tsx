@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Link } from 'react-router-dom';
 import { usePayoutHistory, usePayoutQueue, usePendingSettlements, useRecordSettlement, useReleasePayout, useVoidPayout } from '../../hooks/queries/usePayouts';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -38,8 +39,8 @@ export default function AdminPayoutsPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Seller Payouts</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Seller payouts</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
           Funds are released only after the payment is verified, the money has settled into AgroBaba&apos;s
           Flutterwave balance, the buyer has received the goods and the inspection period is over, with no hold or
           dispute. Automatic payouts send the transfer through Flutterwave; a manual payout is sent in the Flutterwave
@@ -67,14 +68,14 @@ export default function AdminPayoutsPage() {
           : ready.length === 0 ? (
             <div className="empty-cart"><i className="fa-solid fa-circle-check"></i><p>Nothing to release. Sellers&apos; funds appear here once the payment is verified and settled, and the buyer confirms delivery.</p></div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead><tr><th>Seller</th><th>Order</th><th>Paid</th><th>Gross</th><th>Fee</th><th>To send</th><th>Bank</th><th></th></tr></thead>
                 <tbody>
                   {ready.map((c) => (
                     <tr key={`${c.sellerId}-${c.earning.orderId}`}>
-                      <td><div style={{ fontWeight: 700 }}>{c.sellerName || `Seller #${c.sellerId}`}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{c.businessName || ''}</div></td>
-                      <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{c.earning.invoiceNumber}</td>
+                      <td><div style={{ fontWeight: 700 }}>{c.sellerName || `Seller #${c.sellerId}`}</div><div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{c.businessName || ''}</div></td>
+                      <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{c.earning.invoiceNumber}</td>
                       <td>{c.earning.paidAt ? formatDate(c.earning.paidAt) : '—'}</td>
                       <td>{formatPrice(c.earning.grossAmount - c.earning.refundedAmount)}</td>
                       <td>{formatPrice(c.earning.platformFee)}</td>
@@ -88,27 +89,27 @@ export default function AdminPayoutsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )
       ) : history.isLoading ? <PageLoadingSpinner message="Loading history…" />
         : (history.data?.content.length ?? 0) === 0 ? <div className="empty-cart"><i className="fa-solid fa-clock-rotate-left"></i><p>No payouts recorded yet.</p></div>
         : (
           <>
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead><tr><th>Released</th><th>Seller</th><th>Order</th><th>Sent</th><th>Fee</th><th>Reference</th><th>By</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                   {history.data!.content.map((p) => (
                     <tr key={p.id}>
                       <td>{p.releasedAt ? formatDate(p.releasedAt) : formatDate(p.createdAt)}
-                        <div style={{ fontSize: 10, color: 'var(--muted)' }}>{p.method === 'AUTOMATED' ? 'automatic' : 'manual'}</div></td>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{p.method === 'AUTOMATED' ? 'automatic' : 'manual'}</div></td>
                       <td>{p.sellerName || `Seller #${p.sellerId}`}</td>
-                      <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{p.invoiceNumber}</td>
+                      <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{p.invoiceNumber}</td>
                       <td style={{ fontWeight: 700 }}>{formatPrice(p.amountSent ?? p.netAmount)}
-                        {p.transferFee > 0 && <div style={{ fontSize: 10, color: 'var(--muted)' }}>transfer fee {formatPrice(p.transferFee)} ({p.transferFeeBearer === 'SELLER' ? 'seller' : 'AgroBaba'})</div>}</td>
-                      <td>{formatPrice(p.feeAmount)} <span style={{ fontSize: 10, color: 'var(--muted)' }}>({p.feeRate}%)</span></td>
-                      <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{p.transferReference}</td>
-                      <td style={{ fontSize: 11 }}>{p.releasedBy}</td>
+                        {p.transferFee > 0 && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>transfer fee {formatPrice(p.transferFee)} ({p.transferFeeBearer === 'SELLER' ? 'seller' : 'AgroBaba'})</div>}</td>
+                      <td>{formatPrice(p.feeAmount)} <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>({p.feeRate}%)</span></td>
+                      <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{p.transferReference}</td>
+                      <td style={{ fontSize: 12 }}>{p.releasedBy}</td>
                       <td><span className={`chip ${({ neutral: 'chip-neutral', pending: 'chip-pending', success: 'chip-success', danger: 'chip-danger' } as const)[PAYOUT_STATUS_TONE[p.status]]}`}
                         title={p.voidReason || p.failureReason || p.cancelReason || ''}>{PAYOUT_STATUS_LABELS[p.status]}</span></td>
                       <td>{p.status === 'RELEASED' && (
@@ -118,8 +119,8 @@ export default function AdminPayoutsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 12, color: 'var(--muted)' }}>
+            </TableScroll>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
               <button className="btn-outline btn-sm btn-inline" disabled={history.data!.first} onClick={() => setPage((p) => p - 1)}>Previous</button>
               <span>Page {history.data!.number + 1} of {Math.max(history.data!.totalPages, 1)}</span>
               <button className="btn-outline btn-sm btn-inline" disabled={history.data!.last} onClick={() => setPage((p) => p + 1)}>Next</button>
@@ -207,7 +208,7 @@ function ReleaseDrawer({ candidate: c, onClose }: { candidate: PayoutCandidate; 
           {e.deliveryFee > 0 && <p style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delivery fee (seller delivered, no fee)</span><span>+{formatPrice(e.deliveryFee)}</span></p>}
           {sellerPaysTransfer && <p style={{ display: 'flex', justifyContent: 'space-between' }}><span>Flutterwave transfer fee (seller pays)</span><span>−{formatPrice(transferFee)}</span></p>}
           <p style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: 16, color: 'var(--primary)' }}><span>Send exactly</span><span>{formatPrice(toSend)}</span></p>
-          {!sellerPaysTransfer && transferFee > 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>Flutterwave's {formatPrice(transferFee)} transfer fee is paid by AgroBaba.</p>}
+          {!sellerPaysTransfer && transferFee > 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Flutterwave's {formatPrice(transferFee)} transfer fee is paid by AgroBaba.</p>}
         </div>
 
         <div className="admin-drawer-section">
@@ -271,22 +272,22 @@ function SettlementPanel() {
 
   return (
     <>
-      <p style={{ color: 'var(--muted)', fontSize: 13, margin: '0 0 12px' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 13, margin: '0 0 12px' }}>
         Open the Flutterwave dashboard&apos;s settlement report, tick the payments included in one settlement,
         and record its reference. Sellers&apos; money for these orders stays held until this is done.
       </p>
-      <div className="admin-table-wrap">
+      <TableScroll>
         <table className="admin-table">
           <thead><tr><th></th><th>Order</th><th>Reference</th><th>Paid</th><th>Amount</th><th>Flutterwave fee</th><th>Expected settlement</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.paymentId}>
                 <td><input type="checkbox" aria-label={`Select ${r.invoiceNumber ?? r.paymentId}`} checked={selected.includes(r.paymentId)} onChange={() => toggle(r.paymentId)} /></td>
-                <td style={{ fontFamily: 'monospace', fontSize: 11 }}>
+                <td style={{ fontFamily: 'monospace', fontSize: 12 }}>
                   {r.invoiceNumber ?? `Order #${r.orderId}`}
                   {r.requiresReview && <span className="chip chip-danger" style={{ marginLeft: 6 }}>Review</span>}
                 </td>
-                <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{r.reference}{r.providerTransactionId ? ` · ${r.providerTransactionId}` : ''}</td>
+                <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{r.reference}{r.providerTransactionId ? ` · ${r.providerTransactionId}` : ''}</td>
                 <td>{r.paidAt ? formatDate(r.paidAt) : '—'}</td>
                 <td style={{ fontWeight: 700 }}>{formatPrice(r.amountNaira)}</td>
                 <td>{r.gatewayFee != null ? formatPrice(r.gatewayFee) : '—'}</td>
@@ -295,7 +296,7 @@ function SettlementPanel() {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
 
       <div className="admin-drawer-section" style={{ marginTop: 16, maxWidth: 520 }}>
         <h4>Record settlement</h4>

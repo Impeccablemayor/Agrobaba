@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { shortDateTime } from '../../lib/fulfilmentRules';
@@ -25,7 +26,7 @@ export default function AdminReconciliationPage() {
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       <div>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Reconciliation &amp; health</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 720 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 720 }}>
           Every morning at 06:00 AgroBaba compares its payments, settlements, balance and seller transfers with Flutterwave’s records, and
           checks its own ledger. Differences are listed below until someone looks into them. Nothing is changed automatically.
         </p>
@@ -66,13 +67,13 @@ export default function AdminReconciliationPage() {
                     ? 'Partly done' : last.status === 'FAILED' ? 'Failed' : 'Running'}</strong> · {last.paymentsChecked} payments, {last.payoutsChecked} transfers,
                   {' '}{last.ordersChecked} orders checked ({last.windowFrom} to {last.windowTo}) · {last.newExceptions} new
                 </p>
-              ) : <p style={{ fontSize: 13, color: 'var(--muted)' }}>Never run yet.</p>}
+              ) : <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Never run yet.</p>}
               {last?.notes && <ul style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '6px 0 0 16px' }}>{last.notes.split('\n').map((n) => <li key={n}>{n}</li>)}</ul>}
             </section>
 
             <section>
               <h3 style={h3}>To review ({data.open.length}) · {data.openCritical} critical, {data.openWarning} warning</h3>
-              {data.open.length === 0 ? <p style={{ fontSize: 12, color: 'var(--muted)' }}>Nothing to review.</p> : (
+              {data.open.length === 0 ? <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Nothing to review.</p> : (
                 <div style={{ display: 'grid', gap: 10, marginTop: 8 }}>
                   {data.open.map((e) => (
                     <div key={e.id} style={panel}>
@@ -102,20 +103,20 @@ export default function AdminReconciliationPage() {
             {data.closed.length > 0 && (
               <section>
                 <h3 style={h3}>Recently closed</h3>
-                <div className="admin-table-wrap" style={{ marginTop: 8 }}>
+                <TableScroll style={{ marginTop: 8 }}>
                   <table className="admin-table">
                     <thead><tr><th>Item</th><th>Closed by</th><th>Note</th></tr></thead>
                     <tbody>
                       {data.closed.map((e) => (
                         <tr key={e.id}>
-                          <td style={{ fontSize: 12 }}>{EXCEPTION_LABELS[e.type] ?? e.type}<div style={{ color: 'var(--muted)', fontFamily: 'monospace' }}>{e.reference}</div></td>
-                          <td style={{ fontSize: 12 }}>{e.resolvedBy}<div style={{ color: 'var(--muted)' }}>{e.resolvedAt ? shortDateTime(e.resolvedAt) : ''}</div></td>
+                          <td style={{ fontSize: 12 }}>{EXCEPTION_LABELS[e.type] ?? e.type}<div style={{ color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{e.reference}</div></td>
+                          <td style={{ fontSize: 12 }}>{e.resolvedBy}<div style={{ color: 'var(--text-secondary)' }}>{e.resolvedAt ? shortDateTime(e.resolvedAt) : ''}</div></td>
                           <td style={{ fontSize: 12 }}>{e.status === 'IGNORED' ? 'Not a problem: ' : ''}{e.resolutionNote}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroll>
               </section>
             )}
           </>

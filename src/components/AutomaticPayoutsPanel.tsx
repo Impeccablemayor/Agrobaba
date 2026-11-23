@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from './ui/TableScroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageLoadingSpinner } from './LoadingSpinner';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -77,7 +78,7 @@ export function AutomaticPayoutsPanel() {
         <button className="btn-outline btn-sm btn-inline" disabled={busy || data.inFlight.length === 0} onClick={() => void run(checkPayoutStatuses)}>
           <i className="fa-solid fa-rotate"></i> Check status with Flutterwave ({data.inFlight.length})</button>
       </div>
-      <p style={{ fontSize: 12, color: 'var(--muted)', margin: '-8px 0 0' }}>
+      <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '-8px 0 0' }}>
         Payouts are prepared every day at 10:00 (Lagos). Each is re-checked just before it is sent; anything no longer eligible (refund,
         dispute, bank change) is cancelled automatically. A payout is marked paid only when Flutterwave confirms it.
       </p>
@@ -130,7 +131,7 @@ export function AutomaticPayoutsPanel() {
         <section style={panel}>
           <h3 style={h3}>Recent failed or cancelled</h3>
           <PayoutTable rows={data.recentProblems} showReason />
-          <p style={{ fontSize: 12, color: 'var(--muted)' }}>No money left AgroBaba for these. The seller’s share stays available and is prepared again on the next run
+          <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No money left AgroBaba for these. The seller’s share stays available and is prepared again on the next run
             (after 3 failed transfers it stops - check the seller’s bank details or pay manually).</p>
         </section>
       )}
@@ -157,18 +158,18 @@ export function AutomaticPayoutsPanel() {
 
 function PayoutTable({ rows, actions, showReason }: { rows: Payout[]; actions?: (p: Payout) => React.ReactNode; showReason?: boolean }) {
   return (
-    <div className="admin-table-wrap" style={{ marginTop: 8 }}>
+    <TableScroll style={{ marginTop: 8 }}>
       <table className="admin-table">
         <thead><tr><th>Seller</th><th>Order</th><th>To send</th><th>Status</th><th>{showReason ? 'Why' : 'Details'}</th>{actions && <th></th>}</tr></thead>
         <tbody>
           {rows.map((p) => (
             <tr key={p.id}>
               <td>{p.sellerName || `Seller #${p.sellerId}`}</td>
-              <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{p.invoiceNumber}</td>
+              <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{p.invoiceNumber}</td>
               <td style={{ fontWeight: 700 }}>{formatPrice(p.amountSent)}
-                {p.approvalReason === 'LARGE_AMOUNT' && <div style={{ fontSize: 10, color: 'var(--danger)' }}>large payout</div>}</td>
+                {p.approvalReason === 'LARGE_AMOUNT' && <div style={{ fontSize: 12, color: 'var(--danger)' }}>large payout</div>}</td>
               <td><span className={`chip ${TONE[PAYOUT_STATUS_TONE[p.status]]}`}>{PAYOUT_STATUS_LABELS[p.status]}</span></td>
-              <td style={{ fontSize: 11, color: 'var(--text-secondary)', maxWidth: 280 }}>
+              <td style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 280 }}>
                 {showReason ? (p.failureReason || p.cancelReason || '—') : (
                   <>
                     <span style={{ fontFamily: 'monospace' }}>{p.transferReference}</span>
@@ -182,7 +183,7 @@ function PayoutTable({ rows, actions, showReason }: { rows: Payout[]; actions?: 
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
@@ -212,7 +213,7 @@ function SettingsCard({ mode, threshold, minimum, onSaved }: { mode: string; thr
         <div className="form-group" style={{ margin: 0 }}>
           <label htmlFor="po-min">Smallest automatic payout (₦)</label>
           <input id="po-min" type="number" inputMode="decimal" min="0" value={min} onChange={(e) => setMin(e.target.value)} />
-          <small style={{ color: 'var(--muted)', fontSize: 11 }}>Smaller ones are left for a manual payout. 0 = no minimum.</small>
+          <small style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Smaller ones are left for a manual payout. 0 = no minimum.</small>
         </div>
       </div>
       <button className="btn-primary btn-sm btn-inline" style={{ marginTop: 10 }} disabled={busy || !valid || !changed}
@@ -238,7 +239,7 @@ function BatchHistory({ batches }: { batches: PayoutBatch[] }) {
                 <span>{b.payoutCount} payout{b.payoutCount === 1 ? '' : 's'} · {formatPrice(b.totalAmount)}{b.approvedBy ? ` · approved by ${b.approvedBy}` : ''}</span>
               </div>
               {skipped.length > 0 && (
-                <button className="btn-link" style={{ fontSize: 11, padding: 0, background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer' }}
+                <button className="btn-link" style={{ fontSize: 12, padding: 0, background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer' }}
                   onClick={() => setOpen(open === b.id ? null : b.id)}>{skipped.length} left out - {open === b.id ? 'hide' : 'why?'}</button>
               )}
               {open === b.id && <ul style={{ margin: '4px 0 0 16px', color: 'var(--text-secondary)' }}>{skipped.map((s) => <li key={s}>{s}</li>)}</ul>}
@@ -252,4 +253,4 @@ function BatchHistory({ batches }: { batches: PayoutBatch[] }) {
 
 const panel = { border: '1px solid var(--border-light)', borderRadius: 10, padding: '12px 14px', background: 'var(--bg)' } as const;
 const h3 = { fontSize: 14, fontWeight: 800, margin: 0 } as const;
-const empty = { fontSize: 12, color: 'var(--muted)', margin: '6px 0 0' } as const;
+const empty = { fontSize: 12, color: 'var(--text-secondary)', margin: '6px 0 0' } as const;

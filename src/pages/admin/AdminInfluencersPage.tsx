@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Link } from 'react-router-dom';
 import {
   useInfluencer, useInfluencers, useInfluencerSettings, usePayInfluencer, useSaveInfluencer, useSaveInfluencerSettings, useVoidInfluencerPayout,
@@ -25,7 +26,7 @@ export default function AdminInfluencersPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Influencers</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             Their commission is paid by AgroBaba, never by sellers. Give them a code on the <Link to="/admin/coupons">Coupons</Link> page.
           </p>
         </div>
@@ -37,20 +38,20 @@ export default function AdminInfluencersPage() {
         : isError ? <div className="empty-cart"><i className="fa-solid fa-triangle-exclamation"></i><p>Unable to load influencers.</p></div>
         : influencers.length === 0 ? <div className="empty-cart"><i className="fa-solid fa-bullhorn"></i><p>No influencers yet.</p></div>
         : (
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Influencer</th><th>Codes</th><th>Orders</th><th>Earned</th><th>Ready to pay</th><th>Next payout</th><th>Paid</th><th></th></tr></thead>
               <tbody>
                 {influencers.map((i) => (
                   <tr key={i.id} onClick={() => setOpenId(i.id)} style={{ cursor: 'pointer' }}>
                     <td><div style={{ fontWeight: 700 }}>{i.name}</div>{!i.active && <span className="chip chip-neutral">Inactive</span>}</td>
-                    <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{i.codes.join(', ') || '—'}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{i.codes.join(', ') || '—'}</td>
                     <td>{i.orders}</td>
                     <td>{formatPrice(i.earned + i.awaitingPayment)}</td>
                     <td style={{ fontWeight: 800, color: 'var(--primary)' }}>{formatPrice(i.payable)}</td>
                     <td>
                       {formatPrice(Math.max(i.nextPayout, 0))}
-                      <div style={{ fontSize: 11, color: i.nextPayout >= i.minPayout ? 'var(--primary)' : 'var(--muted)' }}>
+                      <div style={{ fontSize: 12, color: i.nextPayout >= i.minPayout ? 'var(--primary)' : 'var(--muted)' }}>
                         {i.nextPayout >= i.minPayout ? 'Ready to send' : `minimum ${formatPrice(i.minPayout)}`}
                       </div>
                     </td>
@@ -60,7 +61,7 @@ export default function AdminInfluencersPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
 
       {editing && <InfluencerForm influencer={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
@@ -103,8 +104,8 @@ function InfluencerForm({ influencer, onClose }: { influencer: Influencer | null
         <div className="form-group">
           <label htmlFor="i-min">Minimum payout for this influencer (₦)</label>
           <input id="i-min" type="text" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder="Leave blank to use the default" />
-          {minCheck.error ? <small style={{ color: 'var(--danger)', fontSize: 11 }}>{minCheck.error}</small>
-            : <small style={{ color: 'var(--muted)', fontSize: 11 }}>Commission is paid once what's due reaches this amount.</small>}
+          {minCheck.error ? <small style={{ color: 'var(--danger)', fontSize: 12 }}>{minCheck.error}</small>
+            : <small style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Commission is paid once what's due reaches this amount.</small>}
         </div>
         <div className="form-group"><label htmlFor="i-notes">Notes</label><textarea id="i-notes" rows={2} value={f.notes} onChange={set('notes')} /></div>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, margin: '4px 0 14px' }}>
@@ -151,11 +152,11 @@ function InfluencerDrawer({ id, onClose }: { id: number; onClose: () => void }) 
               {i.overpaid > 0 && (
                 <p style={{ display: 'flex', justifyContent: 'space-between' }}><span>Overpaid earlier (taken off)</span><strong style={{ color: 'var(--danger)' }}>−{formatPrice(i.overpaid)}</strong></p>
               )}
-              <p style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)' }}>
+              <p style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)' }}>
                 <span>Minimum payout{i.ownMinPayout == null ? ' (default)' : ' (this influencer)'}</span><span>{formatPrice(i.minPayout)}</span>
               </p>
               {state && <p style={{ fontSize: 12, color: state.reasonNeeded || !state.canPay ? 'var(--text-secondary)' : 'var(--primary)' }}>{state.message}</p>}
-              <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                 {i.bankAccountNumber ? `${i.bankName ?? ''} · ${i.bankAccountName ?? ''} · ${i.bankAccountNumber}` : 'No bank details on file - edit the influencer first.'}
               </p>
               {i.bankAccountNumber && state?.canPay && (
@@ -170,7 +171,7 @@ function InfluencerDrawer({ id, onClose }: { id: number; onClose: () => void }) 
                       <label htmlFor="ip-below">Reason to pay below the minimum</label>
                       <input id="ip-below" type="text" maxLength={500} value={belowReason} onChange={(e) => setBelowReason(e.target.value)}
                         placeholder="e.g. influencer is leaving the programme" />
-                      <small style={{ color: 'var(--muted)', fontSize: 11 }}>Recorded in the audit log. Leave the payout for later to wait for the minimum.</small>
+                      <small style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Recorded in the audit log. Leave the payout for later to wait for the minimum.</small>
                     </div>
                   )}
                   <div className="form-group">
@@ -188,14 +189,14 @@ function InfluencerDrawer({ id, onClose }: { id: number; onClose: () => void }) 
             </div>
             <div className="admin-drawer-section">
               <h4>Orders with their code ({data.commissions.length})</h4>
-              {data.commissions.length === 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>None yet.</p>}
+              {data.commissions.length === 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>None yet.</p>}
               {data.commissions.map((c) => (
                 <div key={c.redemptionId} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--border-light)' }}>
-                  <span><span style={{ fontFamily: 'monospace' }}>{c.invoiceNumber}</span><br /><span style={{ color: 'var(--muted)' }}>{COMMISSION_LABELS[c.status]} · {formatDate(c.createdAt)}</span></span>
+                  <span><span style={{ fontFamily: 'monospace' }}>{c.invoiceNumber}</span><br /><span style={{ color: 'var(--text-secondary)' }}>{COMMISSION_LABELS[c.status]} · {formatDate(c.createdAt)}</span></span>
                   <span style={{ fontWeight: 700, whiteSpace: 'nowrap', textAlign: 'right' }}>
                     {formatPrice(c.commission)}
                     {c.payoutId == null && c.originalCommission != null && c.originalCommission > c.commission && (
-                      <><br /><span style={{ fontWeight: 400, color: 'var(--muted)' }}>was {formatPrice(c.originalCommission)} before refunds</span></>
+                      <><br /><span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>was {formatPrice(c.originalCommission)} before refunds</span></>
                     )}
                     {(c.overpaid ?? 0) > 0 && (
                       <><br /><span style={{ fontWeight: 400, color: 'var(--danger)' }}>overpaid {formatPrice(c.overpaid ?? 0)} after a refund</span></>
@@ -206,13 +207,13 @@ function InfluencerDrawer({ id, onClose }: { id: number; onClose: () => void }) 
             </div>
             <div className="admin-drawer-section">
               <h4>Payouts</h4>
-              {data.payouts.length === 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>No payouts recorded.</p>}
+              {data.payouts.length === 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No payouts recorded.</p>}
               {data.payouts.map((p) => (
                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12, padding: '6px 0' }}>
                   <span>
                     {formatDate(p.releasedAt)} · <span style={{ fontFamily: 'monospace' }}>{p.transferReference}</span>{p.status === 'VOIDED' && <span className="chip chip-danger" style={{ marginLeft: 6 }}>Voided</span>}
-                    {p.recoveredAmount > 0 && <><br /><span style={{ color: 'var(--muted)' }}>{formatPrice(p.grossAmount)} commission − {formatPrice(p.recoveredAmount)} overpaid earlier</span></>}
-                    {p.belowMinimumReason && <><br /><span style={{ color: 'var(--muted)' }}>Below minimum: {p.belowMinimumReason}</span></>}
+                    {p.recoveredAmount > 0 && <><br /><span style={{ color: 'var(--text-secondary)' }}>{formatPrice(p.grossAmount)} commission − {formatPrice(p.recoveredAmount)} overpaid earlier</span></>}
+                    {p.belowMinimumReason && <><br /><span style={{ color: 'var(--text-secondary)' }}>Below minimum: {p.belowMinimumReason}</span></>}
                   </span>
                   <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <strong>{formatPrice(p.amount)}</strong>
@@ -251,7 +252,7 @@ function MinimumPayoutSetting() {
   return (
     <div style={{ border: '1px solid var(--border-light)', borderRadius: 10, padding: '12px 14px', marginBottom: 16, background: 'var(--bg)', maxWidth: 560 }}>
       <label htmlFor="inf-min" style={{ fontSize: 13, fontWeight: 700 }}>Minimum payout (default for every influencer)</label>
-      <p style={{ fontSize: 12, color: 'var(--muted)', margin: '2px 0 8px' }}>
+      <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '2px 0 8px' }}>
         Commission builds up and is paid once what's due reaches this amount. Refunds before then reduce it; anything overpaid
         earlier is taken off the next payout. You can set a different minimum on an influencer.
       </p>
@@ -261,7 +262,7 @@ function MinimumPayoutSetting() {
         <button className="btn-primary btn-sm btn-inline" disabled={!changed || !!check.error || check.value == null || save.isPending}
           onClick={() => { if (check.value != null) void save.mutateAsync(check.value).then((ok) => { if (ok) setValue(null); }); }}>Save</button>
       </div>
-      {check.error && <small style={{ color: 'var(--danger)', fontSize: 11 }}>{check.error}</small>}
+      {check.error && <small style={{ color: 'var(--danger)', fontSize: 12 }}>{check.error}</small>}
     </div>
   );
 }

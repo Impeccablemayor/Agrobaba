@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Link, useParams } from 'react-router-dom';
 import {
   useAdminUserDetail,
@@ -20,7 +21,7 @@ function DocPreview({ label, value, onZoom }: { label: string; value?: string | 
   if (!value) return null;
   return (
     <div className="doc-preview" style={{ marginTop: 6 }}>
-      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>{label}</div>
       {value.startsWith('data:image') || value.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i) ? (
         <img
           src={value}
@@ -41,7 +42,7 @@ function DocPreview({ label, value, onZoom }: { label: string; value?: string | 
 function InfoItem({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
         {label}
       </div>
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
@@ -78,7 +79,7 @@ export default function AdminUserDetailPage() {
       <div className="admin-panel" style={{ textAlign: 'center', padding: '48px 20px' }}>
         <i className="fa-solid fa-user-xmark" style={{ fontSize: 32, color: 'var(--danger)', marginBottom: 12 }}></i>
         <h3>User not found</h3>
-        <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>The requested user account could not be found or you do not have permission.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>The requested user account could not be found or you do not have permission.</p>
         <Link to="/admin/users" className="btn btn-outline btn-sm">
           <i className="fa-solid fa-arrow-left"></i> Back to Users
         </Link>
@@ -119,9 +120,9 @@ export default function AdminUserDetailPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Navigation Breadcrumb */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--muted)' }}>
-        <Link to="/admin/users" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
-          <i className="fa-solid fa-arrow-left"></i> All Users
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+        <Link to="/admin/users" className="see-all">
+          <i className="fa-solid fa-arrow-left"></i> All users
         </Link>
         <span>/</span>
         <span>User #{u.id}</span>
@@ -159,7 +160,7 @@ export default function AdminUserDetailPage() {
                   style={{
                     padding: '2px 8px',
                     borderRadius: 6,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: 700,
                     background: 'var(--bg-soft)',
                     color: 'var(--text)',
@@ -168,7 +169,7 @@ export default function AdminUserDetailPage() {
                   {roleLabel(u.role)}
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 12.5, color: 'var(--muted)', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 12.5, color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                 <span>{u.publicHandle ? `@${u.publicHandle}` : `ID: #${u.id}`}</span>
                 <span>•</span>
                 <span>{u.email}</span>
@@ -261,25 +262,25 @@ export default function AdminUserDetailPage() {
             title="Inspect all product listings by this seller"
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>PRODUCT LISTINGS</div>
-              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: 10, color: 'var(--primary)' }}></i>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>PRODUCT LISTINGS</div>
+              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: 12, color: 'var(--primary)' }}></i>
             </div>
             <div style={{ fontSize: 18, fontWeight: 900, marginTop: 2, color: 'var(--primary)' }}>{u.listingsCount}</div>
           </Link>
           <div style={{ padding: '10px 12px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>BUYER DEMANDS</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>BUYER DEMANDS</div>
             <div style={{ fontSize: 18, fontWeight: 900, marginTop: 2 }}>{u.demandsCount}</div>
           </div>
           <div style={{ padding: '10px 12px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>ORDERS PLACED</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>ORDERS PLACED</div>
             <div style={{ fontSize: 18, fontWeight: 900, marginTop: 2 }}>{u.ordersCount}</div>
           </div>
           <div style={{ padding: '10px 12px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>PAYMENTS RECORDED</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>PAYMENTS RECORDED</div>
             <div style={{ fontSize: 18, fontWeight: 900, marginTop: 2 }}>{u.transactionsCount}</div>
           </div>
           <div style={{ padding: '10px 12px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>LAST ACTIVE</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>LAST ACTIVE</div>
             <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>
               {u.lastActiveAt ? timeAgo(u.lastActiveAt) : 'Never'}
             </div>
@@ -336,9 +337,9 @@ export default function AdminUserDetailPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span>{u.email}</span>
                   {u.emailVerified ? (
-                    <span className="chip chip-success" style={{ fontSize: 9.5, padding: '1px 5px' }}>Verified</span>
+                    <span className="chip chip-success" style={{ fontSize: 12, padding: '1px 5px' }}>Verified</span>
                   ) : (
-                    <span className="chip chip-neutral" style={{ fontSize: 9.5, padding: '1px 5px' }}>Unconfirmed</span>
+                    <span className="chip chip-neutral" style={{ fontSize: 12, padding: '1px 5px' }}>Unconfirmed</span>
                   )}
                 </div>
               </InfoItem>
@@ -360,13 +361,13 @@ export default function AdminUserDetailPage() {
           <div className="admin-panel" style={{ margin: 0 }}>
             <div className="admin-panel-hdr">
               <div>
-                <h3>User Verification Profile</h3>
-                <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+                <h3>Verification profile</h3>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
                   Government identity and CAC corporate registration reviews
                 </p>
               </div>
-              <Link to="/admin/verifications" className="see-all" style={{ fontSize: 12 }}>
-                Verification Queue <i className="fa-solid fa-chevron-right"></i>
+              <Link to="/admin/verifications" className="see-all">
+                Verification queue <i className="fa-solid fa-chevron-right"></i>
               </Link>
             </div>
 
@@ -445,12 +446,12 @@ export default function AdminUserDetailPage() {
             <PageLoadingSpinner message="Loading user orders…" />
           ) : (ordersData?.content || []).length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-              <i className="fa-solid fa-receipt" style={{ fontSize: 28, color: 'var(--muted)', marginBottom: 10, display: 'block' }}></i>
+              <i className="fa-solid fa-receipt" style={{ fontSize: 28, color: 'var(--text-secondary)', marginBottom: 10, display: 'block' }}></i>
               <p style={{ fontWeight: 600 }}>No orders recorded for this user.</p>
             </div>
           ) : (
             <>
-              <div className="admin-table-wrap" style={{ border: 'none' }}>
+              <TableScroll style={{ border: 'none' }}>
                 <table className="admin-table">
                   <thead>
                     <tr>
@@ -479,17 +480,17 @@ export default function AdminUserDetailPage() {
                         </td>
                         <td>
                           <div style={{ fontSize: 12 }}>{ord.buyerName || '—'}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>{ord.buyerAddress || 'No address'}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{ord.buyerAddress || 'No address'}</div>
                         </td>
                         <td>
                           <div style={{ fontSize: 12 }}>{formatDate(ord.createdAt)}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>{timeAgo(ord.createdAt)}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{timeAgo(ord.createdAt)}</div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
 
               {/* Order Pagination */}
               {(ordersData?.totalPages || 0) > 1 && (
@@ -502,7 +503,7 @@ export default function AdminUserDetailPage() {
                   >
                     Previous
                   </button>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Page {ordersPage + 1} of {ordersData?.totalPages}
                   </span>
                   <button
@@ -527,12 +528,12 @@ export default function AdminUserDetailPage() {
             <PageLoadingSpinner message="Loading user transactions…" />
           ) : (transactionsData?.content || []).length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-              <i className="fa-solid fa-credit-card" style={{ fontSize: 28, color: 'var(--muted)', marginBottom: 10, display: 'block' }}></i>
+              <i className="fa-solid fa-credit-card" style={{ fontSize: 28, color: 'var(--text-secondary)', marginBottom: 10, display: 'block' }}></i>
               <p style={{ fontWeight: 600 }}>No transaction or payment records found for this user.</p>
             </div>
           ) : (
             <>
-              <div className="admin-table-wrap" style={{ border: 'none' }}>
+              <TableScroll style={{ border: 'none' }}>
                 <table className="admin-table">
                   <thead>
                     <tr>
@@ -552,7 +553,7 @@ export default function AdminUserDetailPage() {
                         <td>
                           <div style={{ fontWeight: 700 }}>{tx.reference || `TX-#${tx.id}`}</div>
                           {tx.requiresReview && (
-                            <span className="chip chip-pending" style={{ fontSize: 9.5 }}>Needs Review</span>
+                            <span className="chip chip-pending" style={{ fontSize: 12 }}>Needs Review</span>
                           )}
                         </td>
                         <td>
@@ -568,29 +569,29 @@ export default function AdminUserDetailPage() {
                         </td>
                         <td>
                           <div>{tx.provider || 'Flutterwave'}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>{tx.channel || 'Card/Transfer'}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{tx.channel || 'Card/Transfer'}</div>
                         </td>
                         <td>
                           <span style={{ fontSize: 12 }}>{tx.attemptsCount} attempts</span>
                         </td>
                         <td>
                           {tx.refunds && tx.refunds.length > 0 ? (
-                            <span className="chip chip-neutral" style={{ fontSize: 10 }}>
+                            <span className="chip chip-neutral" style={{ fontSize: 12 }}>
                               {tx.refunds.length} Refund(s)
                             </span>
                           ) : (
-                            <span style={{ fontSize: 11, color: 'var(--muted)' }}>None</span>
+                            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>None</span>
                           )}
                         </td>
                         <td>
                           <div style={{ fontSize: 12 }}>{formatDate(tx.paidAt || tx.createdAt)}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>{timeAgo(tx.createdAt)}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{timeAgo(tx.createdAt)}</div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
 
               {/* Transaction Pagination */}
               {(transactionsData?.totalPages || 0) > 1 && (
@@ -603,7 +604,7 @@ export default function AdminUserDetailPage() {
                   >
                     Previous
                   </button>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Page {transactionsPage + 1} of {transactionsData?.totalPages}
                   </span>
                   <button
@@ -626,8 +627,8 @@ export default function AdminUserDetailPage() {
         <div className="admin-panel">
           <div className="admin-panel-hdr">
             <div>
-              <h3>Account Activity Audit Trail</h3>
-              <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+              <h3>Account activity</h3>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
                 Historical events, status changes, administrative actions, and security operations involving this user.
               </p>
             </div>
@@ -654,14 +655,14 @@ export default function AdminUserDetailPage() {
                   >
                     <div>
                       <span style={{ fontWeight: 700 }}>{act.event.replace(/_/g, ' ')}</span>
-                      <span style={{ color: 'var(--muted)', marginLeft: 8 }}>by {act.actor}</span>
+                      <span style={{ color: 'var(--text-secondary)', marginLeft: 8 }}>by {act.actor}</span>
                       {act.detail && (
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>{act.detail}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{act.detail}</div>
                       )}
                     </div>
                     <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <div style={{ color: 'var(--muted)', fontSize: 12 }}>{timeAgo(act.createdAt)}</div>
-                      <div style={{ fontSize: 10, color: 'var(--muted)' }}>{formatDate(act.createdAt)}</div>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{timeAgo(act.createdAt)}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{formatDate(act.createdAt)}</div>
                     </div>
                   </div>
                 ))}
@@ -677,7 +678,7 @@ export default function AdminUserDetailPage() {
                   >
                     Previous
                   </button>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Page {activityPage + 1} of {activityData?.totalPages}
                   </span>
                   <button
@@ -709,7 +710,7 @@ export default function AdminUserDetailPage() {
             <div className="confirm-icon" style={{ background: '#fee2e2', color: 'var(--danger)' }}>
               <i className="fa-solid fa-user-slash"></i>
             </div>
-            <h3>Suspend User Account</h3>
+            <h3>Suspend user account</h3>
             <p>
               Suspending <strong>{u.name}</strong> will immediately revoke their access token, evict cached credentials, and prevent any marketplace actions until reinstated.
             </p>
