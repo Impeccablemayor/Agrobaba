@@ -183,17 +183,6 @@ textarea { font-family: inherit; }
 .status-tab .count { font-size: var(--fs-xs); background: var(--bg-soft); color: var(--text-secondary); padding: 1px 7px; border-radius: var(--radius-full); }
 .status-tab.active .count { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
-.banner { border-radius: var(--radius); }
-.banner h3 { font-size: var(--fs-lg); }
-.banner p { font-size: 15px; }
-.banner-green { background: var(--primary-dark); color: #fff; }
-.banner-green h3, .banner-green p { color: #fff; }
-.banner-amber { background: var(--accent); color: var(--text); }
-.banner-amber h3, .banner-amber p, .banner-amber i { color: var(--text); }
-.banner-btn { min-height: 44px; font-size: var(--fs-md); border-radius: var(--radius-sm); }
-.banner-green .banner-btn { background: #fff; color: var(--primary); }
-.banner-amber .banner-btn { background: var(--text); color: #fff; }
-
 /* ---------------- 5. States ---------------- */
 /* EmptyState component */
 .ds-empty {

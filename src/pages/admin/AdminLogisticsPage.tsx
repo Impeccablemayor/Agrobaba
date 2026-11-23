@@ -28,17 +28,17 @@ import type {
 type Tab = 'shipments' | 'transporters' | 'overview';
 
 const STATUS_LABELS: Record<ShipmentStatus, { label: string; bg: string; color: string; icon: string }> = {
-  ARRANGEMENT_PENDING: { label: 'Arrangement Pending', bg: '#fef3c7', color: '#92400e', icon: 'fa-clock' },
-  AWAITING_SELLER_PREPARATION: { label: 'Awaiting Seller Prep', bg: '#e0f2fe', color: '#0369a1', icon: 'fa-box' },
+  ARRANGEMENT_PENDING: { label: 'Arrangement pending', bg: '#fef3c7', color: '#92400e', icon: 'fa-clock' },
+  AWAITING_SELLER_PREPARATION: { label: 'Awaiting seller prep', bg: '#e0f2fe', color: '#0369a1', icon: 'fa-box' },
   READY_FOR_PICKUP: { label: 'Ready for Pickup', bg: '#fef9c3', color: '#854d0e', icon: 'fa-dolly' },
-  AWAITING_TRANSPORTER_ASSIGNMENT: { label: 'Awaiting Transporter', bg: '#fee2e2', color: '#991b1b', icon: 'fa-user-clock' },
-  TRANSPORTER_ASSIGNED: { label: 'Transporter Assigned', bg: '#e0e7ff', color: '#3730a3', icon: 'fa-truck-arrow-right' },
-  PICKUP_CONFIRMED: { label: 'Pickup Confirmed', bg: '#ede9fe', color: '#5b21b6', icon: 'fa-clipboard-check' },
-  IN_TRANSIT: { label: 'In Transit', bg: '#dbeafe', color: '#1e40af', icon: 'fa-truck-fast' },
+  AWAITING_TRANSPORTER_ASSIGNMENT: { label: 'Awaiting transporter', bg: '#fee2e2', color: '#991b1b', icon: 'fa-user-clock' },
+  TRANSPORTER_ASSIGNED: { label: 'Transporter assigned', bg: '#e0e7ff', color: '#3730a3', icon: 'fa-truck-arrow-right' },
+  PICKUP_CONFIRMED: { label: 'Pickup confirmed', bg: '#ede9fe', color: '#5b21b6', icon: 'fa-clipboard-check' },
+  IN_TRANSIT: { label: 'In transit', bg: '#dbeafe', color: '#1e40af', icon: 'fa-truck-fast' },
   OUT_FOR_DELIVERY: { label: 'Out for Delivery', bg: '#cffafe', color: '#155e75', icon: 'fa-person-walking-luggage' },
   DELIVERED: { label: 'Delivered', bg: '#dcfce7', color: '#166534', icon: 'fa-circle-check' },
-  DELIVERY_FAILED: { label: 'Delivery Failed', bg: '#fee2e2', color: '#b91c1c', icon: 'fa-circle-xmark' },
-  DELIVERY_EXCEPTION: { label: 'Delivery Exception', bg: '#ffedd5', color: '#9a3412', icon: 'fa-triangle-exclamation' },
+  DELIVERY_FAILED: { label: 'Delivery failed', bg: '#fee2e2', color: '#b91c1c', icon: 'fa-circle-xmark' },
+  DELIVERY_EXCEPTION: { label: 'Delivery exception', bg: '#ffedd5', color: '#9a3412', icon: 'fa-triangle-exclamation' },
   RETURN_IN_PROGRESS: { label: 'Return in Progress', bg: '#f1f5f9', color: '#475569', icon: 'fa-rotate-left' },
   RETURNED: { label: 'Returned', bg: '#f1f5f9', color: '#334155', icon: 'fa-arrow-rotate-left' },
   CANCELLED: { label: 'Cancelled', bg: '#f3f4f6', color: '#6b7280', icon: 'fa-ban' },
@@ -345,7 +345,7 @@ export default function AdminLogisticsPage() {
       {overview && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
           <div style={{ background: 'var(--surface)', padding: '14px 18px', borderRadius: 12, border: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>Total Shipments</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>Total shipments</div>
             <div style={{ fontSize: 22, fontWeight: 800 }}>{overview.totalShipments}</div>
           </div>
           <div style={{ background: overview.unassignedReadyForPickupCount > 0 ? '#fef2f2' : 'var(--surface)', padding: '14px 18px', borderRadius: 12, border: `1px solid ${overview.unassignedReadyForPickupCount > 0 ? '#fca5a5' : 'var(--border-light)'}` }}>
@@ -357,12 +357,12 @@ export default function AdminLogisticsPage() {
             </div>
           </div>
           <div style={{ background: 'var(--surface)', padding: '14px 18px', borderRadius: 12, border: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>In Transit</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>In transit</div>
             <div style={{ fontSize: 22, fontWeight: 800, color: '#1d4ed8' }}>{overview.inTransitCount}</div>
           </div>
           <div style={{ background: overview.overdueDeliveriesCount > 0 ? '#fffbeb' : 'var(--surface)', padding: '14px 18px', borderRadius: 12, border: `1px solid ${overview.overdueDeliveriesCount > 0 ? '#fde68a' : 'var(--border-light)'}` }}>
             <div style={{ fontSize: 12, color: overview.overdueDeliveriesCount > 0 ? '#92400e' : 'var(--text-secondary)', marginBottom: 4 }}>
-              Overdue Shipments
+              Overdue shipments
             </div>
             <div style={{ fontSize: 22, fontWeight: 800, color: overview.overdueDeliveriesCount > 0 ? '#b45309' : 'inherit' }}>
               {overview.overdueDeliveriesCount}
@@ -374,7 +374,7 @@ export default function AdminLogisticsPage() {
           </div>
           <div style={{ background: overview.requiresAdminActionCount > 0 ? '#fff7ed' : 'var(--surface)', padding: '14px 18px', borderRadius: 12, border: `1px solid ${overview.requiresAdminActionCount > 0 ? '#fdba74' : 'var(--border-light)'}` }}>
             <div style={{ fontSize: 12, color: overview.requiresAdminActionCount > 0 ? '#c2410c' : 'var(--text-secondary)', marginBottom: 4 }}>
-              Action Needed
+              Action needed
             </div>
             <div style={{ fontSize: 22, fontWeight: 800, color: overview.requiresAdminActionCount > 0 ? '#ea580c' : 'inherit' }}>
               {overview.requiresAdminActionCount}
@@ -441,15 +441,15 @@ export default function AdminLogisticsPage() {
               onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
               style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
             >
-              <option value="">All Statuses</option>
-              <option value="AWAITING_SELLER_PREPARATION">Awaiting Seller Prep</option>
-              <option value="READY_FOR_PICKUP">Ready for Pickup</option>
-              <option value="TRANSPORTER_ASSIGNED">Transporter Assigned</option>
-              <option value="PICKUP_CONFIRMED">Pickup Confirmed</option>
-              <option value="IN_TRANSIT">In Transit</option>
+              <option value="">All statuses</option>
+              <option value="AWAITING_SELLER_PREPARATION">Awaiting seller prep</option>
+              <option value="READY_FOR_PICKUP">Ready for pickup</option>
+              <option value="TRANSPORTER_ASSIGNED">Transporter assigned</option>
+              <option value="PICKUP_CONFIRMED">Pickup confirmed</option>
+              <option value="IN_TRANSIT">In transit</option>
               <option value="DELIVERED">Delivered</option>
-              <option value="DELIVERY_FAILED">Delivery Failed</option>
-              <option value="DELIVERY_EXCEPTION">Delivery Exception</option>
+              <option value="DELIVERY_FAILED">Delivery failed</option>
+              <option value="DELIVERY_EXCEPTION">Delivery exception</option>
             </select>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>
               <input
@@ -457,7 +457,7 @@ export default function AdminLogisticsPage() {
                 checked={requiresActionFilter === true}
                 onChange={(e) => { setRequiresActionFilter(e.target.checked ? true : undefined); setPage(0); }}
               />
-              Requires Admin Action Only
+              Requires admin action only
             </label>
           </div>
 
@@ -476,8 +476,8 @@ export default function AdminLogisticsPage() {
                   <tr style={{ background: 'var(--bg-subtle, rgba(0,0,0,0.02))', borderBottom: '1px solid var(--border-light)' }}>
                     <th style={{ padding: '12px 16px' }}>Tracking #</th>
                     <th style={{ padding: '12px 16px' }}>Method</th>
-                    <th style={{ padding: '12px 16px' }}>Vendor & Origin</th>
-                    <th style={{ padding: '12px 16px' }}>Recipient & Destination</th>
+                    <th style={{ padding: '12px 16px' }}>Vendor & origin</th>
+                    <th style={{ padding: '12px 16px' }}>Recipient & destination</th>
                     <th style={{ padding: '12px 16px' }}>Status</th>
                     <th style={{ padding: '12px 16px' }}>Transporter</th>
                     <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
@@ -569,7 +569,7 @@ export default function AdminLogisticsPage() {
                               <button
                                 onClick={() => handlePickupConfirm(s)}
                                 className="btn-outline btn-sm"
-                                title="Confirm Pickup from Seller"
+                                title="Confirm pickup from seller"
                                 style={{ padding: '4px 8px', fontSize: 12, color: '#16a34a', borderColor: '#86efac' }}
                               >
                                 <i className="fa-solid fa-dolly"></i> Pickup
@@ -579,7 +579,7 @@ export default function AdminLogisticsPage() {
                             <button
                               onClick={() => { setSelectedShipment(s); setQuoteModalOpen(true); }}
                               className="btn-outline btn-sm"
-                              title="Record Offline Delivery Quote"
+                              title="Record offline delivery quote"
                               style={{ padding: '4px 8px', fontSize: 12 }}
                             >
                               <i className="fa-solid fa-calculator"></i> Quote
@@ -588,7 +588,7 @@ export default function AdminLogisticsPage() {
                             <button
                               onClick={() => { setSelectedShipment(s); setStatusModalOpen(true); }}
                               className="btn-outline btn-sm"
-                              title="Update Status / Exception"
+                              title="Update status / exception"
                               style={{ padding: '4px 8px', fontSize: 12 }}
                             >
                               <i className="fa-solid fa-pen-to-square"></i> Status
@@ -598,7 +598,7 @@ export default function AdminLogisticsPage() {
                               <button
                                 onClick={() => { setSelectedShipment(s); setOverrideModalOpen(true); }}
                                 className="btn-outline btn-sm"
-                                title="Admin Override Delivery Confirmation"
+                                title="Admin override delivery confirmation"
                                 style={{ padding: '4px 8px', fontSize: 12, color: '#b91c1c', borderColor: '#fca5a5' }}
                               >
                                 <i className="fa-solid fa-signature"></i> Override
@@ -608,7 +608,7 @@ export default function AdminLogisticsPage() {
                             <button
                               onClick={() => setTimelineShipment(s)}
                               className="btn-outline btn-sm"
-                              title="View History Timeline"
+                              title="View history timeline"
                               style={{ padding: '4px 8px', fontSize: 12 }}
                             >
                               <i className="fa-solid fa-clock-rotate-left"></i>
@@ -651,10 +651,10 @@ export default function AdminLogisticsPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-subtle, rgba(0,0,0,0.02))', borderBottom: '1px solid var(--border-light)' }}>
-                  <th style={{ padding: '12px 16px' }}>Transporter Name</th>
-                  <th style={{ padding: '12px 16px' }}>Contact Phone</th>
-                  <th style={{ padding: '12px 16px' }}>Service Areas</th>
-                  <th style={{ padding: '12px 16px' }}>Vehicle & Cargo</th>
+                  <th style={{ padding: '12px 16px' }}>Transporter name</th>
+                  <th style={{ padding: '12px 16px' }}>Contact phone</th>
+                  <th style={{ padding: '12px 16px' }}>Service areas</th>
+                  <th style={{ padding: '12px 16px' }}>Vehicle & cargo</th>
                   <th style={{ padding: '12px 16px' }}>Status</th>
                   <th style={{ padding: '12px 16px' }}>Shipments</th>
                   <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
@@ -735,7 +735,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Select Transporter *</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Select transporter *</label>
                 <select aria-label="Select transporter"
                   value={assignTransporterId}
                   onChange={(e) => setAssignTransporterId(e.target.value ? Number(e.target.value) : '')}
@@ -751,7 +751,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Agreed Transport Cost (NGN)</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Agreed transport cost (NGN)</label>
                 <input aria-label="Agreed transport cost (₦)"
                   type="number"
                   placeholder="e.g. 25000"
@@ -763,7 +763,7 @@ export default function AdminLogisticsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Expected Pickup Date</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Expected pickup date</label>
                   <input aria-label="Expected pickup date"
                     type="datetime-local"
                     value={estimatedPickupDate}
@@ -772,7 +772,7 @@ export default function AdminLogisticsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Estimated Delivery Date</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Estimated delivery date</label>
                   <input aria-label="Estimated delivery date"
                     type="datetime-local"
                     value={estimatedDeliveryDate}
@@ -784,7 +784,7 @@ export default function AdminLogisticsPage() {
 
               {selectedShipment.transporterName && (
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Reassignment Reason *</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Reassignment reason *</label>
                   <textarea
                     placeholder="Reason for changing previous transporter..."
                     value={reassignmentReason}
@@ -798,7 +798,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
               <button onClick={() => setAssignModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleAssignSubmit} className="btn-primary btn-sm">Confirm Assignment</button>
+              <button onClick={handleAssignSubmit} className="btn-primary btn-sm">Confirm assignment</button>
             </div>
           </div>
         </ModalFrame>
@@ -814,7 +814,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quoted Amount (NGN) *</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quoted amount (NGN) *</label>
                 <input aria-label="Quoted amount (₦)"
                   type="number"
                   placeholder="e.g. 18000"
@@ -825,7 +825,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quote Source / Transporter Contact *</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quote source / transporter contact *</label>
                 <input aria-label="Quote source or transporter contact"
                   type="text"
                   placeholder="e.g. Kano Haulage Depot via Phone / Driver Musa"
@@ -836,7 +836,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quote Expiry Date</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Quote expiry date</label>
                 <input aria-label="Quote expiry date"
                   type="datetime-local"
                   value={quoteExpiresAt}
@@ -846,7 +846,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational Notes</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational notes</label>
                 <textarea
                   placeholder="Details of agreement, vehicle capacity, route details..."
                   value={quoteNotes}
@@ -859,7 +859,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
               <button onClick={() => setQuoteModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleQuoteSubmit} className="btn-primary btn-sm">Save Quote</button>
+              <button onClick={handleQuoteSubmit} className="btn-primary btn-sm">Save quote</button>
             </div>
           </div>
         </ModalFrame>
@@ -875,17 +875,17 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>New Status *</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>New status *</label>
                 <select aria-label="New status"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as ShipmentStatus)}
                   style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
                 >
-                  <option value="IN_TRANSIT">In Transit</option>
-                  <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-                  <option value="DELIVERY_EXCEPTION">Delivery Exception / Delay</option>
-                  <option value="DELIVERY_FAILED">Delivery Failed</option>
-                  <option value="RETURN_IN_PROGRESS">Return in Progress</option>
+                  <option value="IN_TRANSIT">In transit</option>
+                  <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+                  <option value="DELIVERY_EXCEPTION">Delivery exception / delay</option>
+                  <option value="DELIVERY_FAILED">Delivery failed</option>
+                  <option value="RETURN_IN_PROGRESS">Return in progress</option>
                   <option value="RETURNED">Returned</option>
                 </select>
               </div>
@@ -902,7 +902,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational Note / Exception Detail</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational note / exception detail</label>
                 <textarea
                   placeholder="Notes on current condition, delay reasons, or driver report..."
                   value={statusNote}
@@ -915,7 +915,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
               <button onClick={() => setStatusModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleStatusSubmit} className="btn-primary btn-sm">Update Progress</button>
+              <button onClick={handleStatusSubmit} className="btn-primary btn-sm">Update progress</button>
             </div>
           </div>
         </ModalFrame>
@@ -928,7 +928,7 @@ export default function AdminLogisticsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#b91c1c', marginBottom: 12 }}>
               <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: 22 }}></i>
               <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
-                Administrative Delivery Override
+                Administrative delivery override
               </h3>
             </div>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 14 }}>
@@ -936,7 +936,7 @@ export default function AdminLogisticsPage() {
             </p>
 
             <div>
-              <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Justification Reason *</label>
+              <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Justification reason *</label>
               <textarea
                 placeholder="Document resolution details (e.g. buyer confirmed delivery via direct phone call; dispute investigated and resolved)..."
                 value={overrideReason}
@@ -949,7 +949,7 @@ export default function AdminLogisticsPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
               <button onClick={() => setOverrideModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
               <button onClick={handleOverrideSubmit} className="btn-primary btn-sm" style={{ background: '#b91c1c' }}>
-                Confirm Override
+                Confirm override
               </button>
             </div>
           </div>
@@ -966,7 +966,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Transporter / Business Name *</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Transporter / business name *</label>
                 <input aria-label="Transporter or business name"
                   type="text"
                   placeholder="e.g. Alhaji Ibrahim Haulage Ltd"
@@ -978,7 +978,7 @@ export default function AdminLogisticsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Phone Number *</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Phone number *</label>
                   <input aria-label="Phone number"
                     type="tel"
                     placeholder="e.g. 08012345678"
@@ -988,7 +988,7 @@ export default function AdminLogisticsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Alt Contact Phone</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Alt contact phone</label>
                   <input aria-label="Other phone number"
                     type="tel"
                     placeholder="e.g. 08187654321"
@@ -1000,7 +1000,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operating Service Areas</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operating service areas</label>
                 <input aria-label="Operating service areas"
                   type="text"
                   placeholder="e.g. Kano, Kaduna, Abuja, Niger, Lagos"
@@ -1012,7 +1012,7 @@ export default function AdminLogisticsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Vehicle Type / Fleet</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Vehicle type / fleet</label>
                   <input aria-label="Vehicle type or fleet"
                     type="text"
                     placeholder="e.g. 15-Ton Truck / Flatbed"
@@ -1022,7 +1022,7 @@ export default function AdminLogisticsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Supported Cargo Types</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Supported cargo types</label>
                   <input aria-label="Supported cargo types"
                     type="text"
                     placeholder="e.g. Grains, Perishables, Tubers"
@@ -1034,7 +1034,7 @@ export default function AdminLogisticsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational Notes</label>
+                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational notes</label>
                 <textarea
                   placeholder="Any operational conditions, driver contact names, or dispatch guidelines..."
                   value={transporterForm.operationalNotes}
@@ -1047,7 +1047,7 @@ export default function AdminLogisticsPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
               <button onClick={() => setTransporterModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleTransporterSubmit} className="btn-primary btn-sm">Save Transporter</button>
+              <button onClick={handleTransporterSubmit} className="btn-primary btn-sm">Save transporter</button>
             </div>
           </div>
         </ModalFrame>
@@ -1103,7 +1103,7 @@ export default function AdminLogisticsPage() {
 
             {timelineShipment.quotes && timelineShipment.quotes.length > 0 && (
               <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
-                <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>Recorded Offline Quotes</h4>
+                <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>Recorded offline quotes</h4>
                 {timelineShipment.quotes.map((q) => (
                   <div key={q.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-subtle, rgba(0,0,0,0.02))', borderRadius: 8, marginBottom: 6, fontSize: 12 }}>
                     <div>

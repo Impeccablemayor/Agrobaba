@@ -155,7 +155,7 @@ export default function AdminOverviewPage() {
       <div className="admin-panel">
         <div className="admin-panel-hdr">
           <div>
-            <h3>Financial & Payment Oversight</h3>
+            <h3>Financial & payment oversight</h3>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>
               Calculated from verified payment transactions in Nigerian Naira (₦). Unsettled, pending, and failed attempts are excluded from revenue.
             </p>
@@ -168,7 +168,7 @@ export default function AdminOverviewPage() {
         {paymentMetrics ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total Settled Volume</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total settled volume</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.totalSuccessfulVolume)}
               </div>
@@ -176,7 +176,7 @@ export default function AdminOverviewPage() {
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Volume Last 30 Days</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Volume last 30 days</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.volumeLast30Days)}
               </div>
@@ -184,7 +184,7 @@ export default function AdminOverviewPage() {
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Pending Payments</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Pending payments</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: '#d97706', marginTop: 4 }}>
                 {paymentMetrics.pendingPayments}
               </div>
@@ -192,7 +192,7 @@ export default function AdminOverviewPage() {
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Failed / Flagged</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Failed / flagged</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: paymentMetrics.failedPayments > 0 ? 'var(--danger)' : 'var(--text)', marginTop: 4 }}>
                 {paymentMetrics.failedPayments}
               </div>
@@ -202,7 +202,7 @@ export default function AdminOverviewPage() {
             </div>
 
             <div style={{ padding: '14px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total Refunded</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Total refunded</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: '#6b7280', marginTop: 4 }}>
                 {formatPrice(paymentMetrics.totalRefundedVolume)}
               </div>
@@ -275,7 +275,7 @@ export default function AdminOverviewPage() {
         <div className="admin-panel" style={{ margin: 0 }}>
           <div className="admin-panel-hdr">
             <div>
-              <h3>Orders & Marketplace Pipeline</h3>
+              <h3>Orders & marketplace pipeline</h3>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: 0 }}>Order fulfillment states and open demands</p>
             </div>
             <Link to="/admin/orders" className="see-all">

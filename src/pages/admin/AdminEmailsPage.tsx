@@ -49,7 +49,7 @@ export default function AdminEmailsPage() {
                 <th>Status</th>
                 <th>Attempts</th>
                 <th>Created</th>
-                <th>Last Updated</th>
+                <th>Last updated</th>
               </tr>
             </thead>
             <tbody>

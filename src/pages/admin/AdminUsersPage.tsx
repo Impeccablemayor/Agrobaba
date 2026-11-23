@@ -141,11 +141,11 @@ export default function AdminUsersPage() {
               setPage(0);
             }}
           >
-            <option value="">All Account Roles</option>
+            <option value="">All roles</option>
             <option value="farmer">Farmer</option>
             <option value="buyer">Buyer</option>
-            <option value="agro-dealer">Agro-Dealer</option>
-            <option value="service-provider">Service Provider</option>
+            <option value="agro-dealer">Agro-dealer</option>
+            <option value="service-provider">Service provider</option>
             <option value="admin">Administrator</option>
           </select>
 
@@ -156,7 +156,7 @@ export default function AdminUsersPage() {
               setPage(0);
             }}
           >
-            <option value="">All Account Statuses</option>
+            <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
           </select>
@@ -168,11 +168,11 @@ export default function AdminUsersPage() {
               setPage(0);
             }}
           >
-            <option value="">All Verification States</option>
-            <option value="identity_verified">ID Verified Only</option>
-            <option value="business_verified">CAC Verified Only</option>
-            <option value="email_verified">Email Verified Only</option>
-            <option value="unverified">Unverified Only</option>
+            <option value="">Any verification</option>
+            <option value="identity_verified">ID verified only</option>
+            <option value="business_verified">CAC verified only</option>
+            <option value="email_verified">Email verified only</option>
+            <option value="unverified">Unverified only</option>
           </select>
 
           <select aria-label="Sort"
@@ -182,8 +182,8 @@ export default function AdminUsersPage() {
               setPage(0);
             }}
           >
-            <option value="newest">Newest Registered First</option>
-            <option value="oldest">Oldest Registered First</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
             <option value="name">Name (A-Z)</option>
           </select>
         </div>
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
             Try searching for a different name, email, or clearing your role/status filters.
           </p>
           <button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
-            Clear Filters
+            Clear filters
           </button>
         </div>
       ) : (
@@ -251,14 +251,14 @@ export default function AdminUsersPage() {
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>User / Handle</th>
-                  <th>Contact & Location</th>
+                  <th>User / handle</th>
+                  <th>Contact & location</th>
                   <th>Role</th>
                   <th>Status</th>
                   <th>Verification</th>
-                  <th>Activity Counts</th>
+                  <th>Activity counts</th>
                   <th>Registered</th>
-                  <th>Last Active</th>
+                  <th>Last active</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
@@ -394,21 +394,21 @@ export default function AdminUsersPage() {
                         <ActionMenu
                           items={[
                             {
-                              label: 'View Detailed Profile',
+                              label: 'View detailed profile',
                               icon: 'fa-user',
                               onClick: () => navigate(`/admin/users/${u.id}`),
                             },
                             ...(isSuspended
                               ? [
                                   {
-                                    label: 'Reinstate Account',
+                                    label: 'Reinstate account',
                                     icon: 'fa-user-check',
                                     onClick: () => setUserToReinstate(u),
                                   },
                                 ]
                               : [
                                   {
-                                    label: 'Suspend Account',
+                                    label: 'Suspend account',
                                     icon: 'fa-ban',
                                     danger: true,
                                     onClick: () => {
@@ -525,7 +525,7 @@ export default function AdminUsersPage() {
       {/* Reinstate Modal */}
       <ConfirmDialog
         open={Boolean(userToReinstate)}
-        title="Reinstate User Account"
+        title="Reinstate user account"
         message={`Are you sure you want to reinstate ${userToReinstate?.name}? This will restore their login access and allow them to resume marketplace activity.`}
         confirmLabel="Reinstate Account"
         cancelLabel="Cancel"

@@ -22,10 +22,10 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'SUCCESS', label: 'Paid' },
   { key: 'PENDING', label: 'Pending' },
-  { key: 'INITIATED', label: 'Checkout Open' },
+  { key: 'INITIATED', label: 'Checkout open' },
   { key: 'FAILED', label: 'Failed' },
   { key: 'ABANDONED', label: 'Abandoned' },
-  { key: 'REVIEW', label: 'Needs Review' },
+  { key: 'REVIEW', label: 'Needs review' },
 ];
 
 const PAGE_SIZE = 20;

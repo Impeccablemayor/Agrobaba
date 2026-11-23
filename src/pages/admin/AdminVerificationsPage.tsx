@@ -155,7 +155,7 @@ export default function AdminVerificationsPage() {
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <input aria-label="Reason for rejection" type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
                         style={{ flex: 1, minWidth: 200, border: '2px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '9px 12px', fontSize: 13 }} />
-                      <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm Reject</button>
+                      <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm reject</button>
                       <button className="btn-outline btn-sm btn-inline" onClick={() => setRejecting(null)}>Cancel</button>
                     </div>
                   ) : (
@@ -187,7 +187,7 @@ export default function AdminVerificationsPage() {
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <input aria-label="Reason for rejection" type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
                           style={{ flex: 1, minWidth: 200, border: '2px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '9px 12px', fontSize: 13 }} />
-                        <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm Reject</button>
+                        <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm reject</button>
                         <button className="btn-outline btn-sm btn-inline" onClick={() => setRejecting(null)}>Cancel</button>
                       </div>
                     ) : (

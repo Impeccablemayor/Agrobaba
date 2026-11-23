@@ -430,3 +430,21 @@
 }
 .admin-main .see-all:hover,
 #admin-main .see-all:hover { text-decoration: underline; }
+
+/* Row title that opens a record's details: looks like text, works as a button (Batch 8) */
+.admin-row-title {
+  display: inline;
+  padding: 2px 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text-heading, var(--text));
+  cursor: pointer;
+}
+.admin-row-title:hover { color: var(--primary-dark, var(--primary)); text-decoration: underline; }
+.admin-row-title:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }

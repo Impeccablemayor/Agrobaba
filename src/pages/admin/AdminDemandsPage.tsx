@@ -168,11 +168,11 @@ export default function AdminDemandsPage() {
               setPage(0);
             }}
           >
-            <option value="">All Active Demands</option>
-            <option value="OPEN">Open Only</option>
-            <option value="CLOSED">Closed Only</option>
-            <option value="MATCHED">Matched Only</option>
-            <option value="deleted">Archived / Soft-Deleted</option>
+            <option value="">All active demands</option>
+            <option value="OPEN">Open only</option>
+            <option value="CLOSED">Closed only</option>
+            <option value="MATCHED">Matched only</option>
+            <option value="deleted">Archived / soft-deleted</option>
           </select>
 
           <select aria-label="Sort"
@@ -182,10 +182,10 @@ export default function AdminDemandsPage() {
               setPage(0);
             }}
           >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="budget_desc">Highest Budget First</option>
-            <option value="budget_asc">Lowest Budget First</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="budget_desc">Highest budget first</option>
+            <option value="budget_asc">Lowest budget first</option>
           </select>
 
           {(search || status || sort !== 'newest') && (
@@ -219,7 +219,7 @@ export default function AdminDemandsPage() {
             No buyer demands match the specified filters. Try selecting a different status or resetting your search.
           </p>
           <button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
-            Clear Filters
+            Clear filters
           </button>
         </div>
       ) : (
@@ -228,9 +228,9 @@ export default function AdminDemandsPage() {
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Demand / Category</th>
+                  <th>Demand / category</th>
                   <th>Buyer</th>
-                  <th>Quantity & Location</th>
+                  <th>Quantity & location</th>
                   <th>Budget</th>
                   <th>Status</th>
                   <th>Offers</th>
@@ -273,7 +273,7 @@ export default function AdminDemandsPage() {
                             )}
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Anonymous / Deleted</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Anonymous / deleted</span>
                         )}
                       </td>
 
@@ -348,28 +348,28 @@ export default function AdminDemandsPage() {
                         <ActionMenu
                           items={[
                             {
-                              label: 'View Details & Offers',
+                              label: 'View details & offers',
                               icon: 'fa-eye',
                               onClick: () => setSelectedDemandId(d.id),
                             },
                             ...(!isDeleted
                               ? [
                                   {
-                                    label: 'Edit Demand',
+                                    label: 'Edit demand',
                                     icon: 'fa-pen-to-square',
                                     onClick: () => handleOpenEdit(d),
                                   },
                                   ...(d.status === 'OPEN'
                                     ? [
                                         {
-                                          label: 'Close Demand',
+                                          label: 'Close demand',
                                           icon: 'fa-lock',
                                           onClick: () => setDemandToClose(d),
                                         },
                                       ]
                                     : []),
                                   {
-                                    label: 'Soft-Delete / Archive',
+                                    label: 'Soft-delete / archive',
                                     icon: 'fa-trash-can',
                                     danger: true,
                                     onClick: () => {
@@ -471,7 +471,7 @@ export default function AdminDemandsPage() {
                   >
                     <div style={{ fontWeight: 700 }}>
                       <i className="fa-solid fa-trash-can" style={{ marginRight: 6 }}></i>
-                      Soft-Deleted / Archived
+                      Soft-deleted / archived
                     </div>
                     <div style={{ marginTop: 4 }}>
                       <strong>Reason:</strong> {activeDetail.demand.deleteReason || 'Not specified'}
@@ -528,7 +528,7 @@ export default function AdminDemandsPage() {
 
                 {/* Buyer Information */}
                 <div className="admin-drawer-section">
-                  <h4>Buyer Details</h4>
+                  <h4>Buyer details</h4>
                   {activeDetail.demand.buyer ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5 }}>
                       <div style={{ fontWeight: 700, fontSize: 13 }}>{activeDetail.demand.buyer.name}</div>
@@ -537,12 +537,12 @@ export default function AdminDemandsPage() {
                       <div style={{ marginTop: 4 }}>
                         {activeDetail.demand.buyer.verified && (
                           <span className="chip chip-success" style={{ fontSize: 12, marginRight: 6 }}>
-                            ID Verified
+                            ID verified
                           </span>
                         )}
                         {activeDetail.demand.buyer.businessVerified && (
                           <span className="chip chip-info" style={{ fontSize: 12 }}>
-                            CAC Verified
+                            CAC verified
                           </span>
                         )}
                       </div>
@@ -576,7 +576,7 @@ export default function AdminDemandsPage() {
                             <div style={{ fontWeight: 700, fontSize: 12.5 }}>
                               {resp.responder ? resp.responder.name : `Responder #${resp.id}`}
                               {resp.responder?.verified && (
-                                <i className="fa-solid fa-circle-check" style={{ color: 'var(--primary)', marginLeft: 5, fontSize: 12 }} title="Verified Seller"></i>
+                                <i className="fa-solid fa-circle-check" style={{ color: 'var(--primary)', marginLeft: 5, fontSize: 12 }} title="Verified seller"></i>
                               )}
                             </div>
                             <div>
@@ -688,7 +688,7 @@ export default function AdminDemandsPage() {
                 </div>
                 <div>
                   <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
-                    Quantity Needed
+                    Quantity needed
                   </label>
                   <input aria-label="Quantity needed"
                     type="text"
@@ -703,7 +703,7 @@ export default function AdminDemandsPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
                   <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>
-                    Preferred Location
+                    Preferred location
                   </label>
                   <input aria-label="Preferred location"
                     type="text"
@@ -779,7 +779,7 @@ export default function AdminDemandsPage() {
       {/* Close Demand Dialog */}
       <ConfirmDialog
         open={Boolean(demandToClose)}
-        title="Close Buyer Demand"
+        title="Close buyer demand"
         message={`Are you sure you want to close "${demandToClose?.title}"? Sellers will no longer be able to submit new offers or quotes.`}
         confirmLabel="Close Demand"
         cancelLabel="Cancel"
@@ -795,7 +795,7 @@ export default function AdminDemandsPage() {
             <div className="confirm-icon" style={{ background: '#fee2e2', color: 'var(--danger)' }}>
               <i className="fa-solid fa-trash-can"></i>
             </div>
-            <h3>Archive / Delete Demand</h3>
+            <h3>Archive / delete demand</h3>
             <p>
               Soft-deleting <strong>"{demandToDelete.title}"</strong> will immediately remove it from public marketplace listings, search results, and buyer active demands. Associated orders, offers, and financial records will be preserved for audits and dispute resolution.
             </p>

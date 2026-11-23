@@ -230,7 +230,7 @@ export default function AdminUserDetailPage() {
           >
             <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: 16 }}></i>
             <div>
-              <strong>Account Suspended:</strong> {u.suspendedReason || 'Administrative suspension enforced.'}
+              <strong>Account suspended:</strong> {u.suspendedReason || 'Administrative suspension enforced.'}
               {u.suspendedAt && (
                 <span style={{ marginLeft: 6, opacity: 0.85 }}>({formatDate(u.suspendedAt)})</span>
               )}
@@ -328,7 +328,7 @@ export default function AdminUserDetailPage() {
           {/* Account Profile Details Panel */}
           <div className="admin-panel" style={{ margin: 0 }}>
             <div className="admin-panel-hdr">
-              <h3>Account & Profile Information</h3>
+              <h3>Account & profile information</h3>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
               <InfoItem label="Full Name" value={u.name} />
@@ -376,7 +376,7 @@ export default function AdminUserDetailPage() {
                 {/* Identity Verification Track */}
                 <div style={{ padding: '16px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                    <h4 style={{ fontSize: 13, fontWeight: 800, margin: 0 }}>Government Identity Review</h4>
+                    <h4 style={{ fontSize: 13, fontWeight: 800, margin: 0 }}>Government identity review</h4>
                     <span className={`chip ${u.identityVerified ? 'chip-success' : v.status === 'PENDING' ? 'chip-pending' : 'chip-neutral'}`}>
                       {u.identityVerified ? 'Approved' : v.status || 'Not Submitted'}
                     </span>
@@ -398,7 +398,7 @@ export default function AdminUserDetailPage() {
                 {/* Business / CAC Track */}
                 <div style={{ padding: '16px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                    <h4 style={{ fontSize: 13, fontWeight: 800, margin: 0 }}>CAC Business Verification</h4>
+                    <h4 style={{ fontSize: 13, fontWeight: 800, margin: 0 }}>CAC business verification</h4>
                     <span className={`chip ${u.businessVerified ? 'chip-success' : v.businessStatus === 'PENDING' ? 'chip-pending' : 'chip-neutral'}`}>
                       {u.businessVerified ? 'Approved' : v.businessStatus || 'Not Submitted'}
                     </span>
@@ -417,7 +417,7 @@ export default function AdminUserDetailPage() {
                 {/* Operational Details (Farm / Service Profile) */}
                 {(v.farmName || v.cropsOrLivestock || v.productCategoriesSold) && (
                   <div style={{ gridColumn: '1 / -1', padding: '16px', background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)' }}>
-                    <h4 style={{ fontSize: 13, fontWeight: 800, marginBottom: 12 }}>Operational Agriculture Profile</h4>
+                    <h4 style={{ fontSize: 13, fontWeight: 800, marginBottom: 12 }}>Operational agriculture profile</h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
                       <InfoItem label="Farm / Operation Name" value={v.farmName} />
                       <InfoItem label="Crops or Livestock" value={v.cropsOrLivestock} />
@@ -456,11 +456,11 @@ export default function AdminUserDetailPage() {
                   <thead>
                     <tr>
                       <th>Invoice</th>
-                      <th>Total Amount</th>
-                      <th>Items Count</th>
-                      <th>Order Status</th>
-                      <th>Delivery Info</th>
-                      <th>Order Date</th>
+                      <th>Total amount</th>
+                      <th>Items count</th>
+                      <th>Order status</th>
+                      <th>Delivery info</th>
+                      <th>Order date</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -537,14 +537,14 @@ export default function AdminUserDetailPage() {
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Payment Reference</th>
-                      <th>Order Invoice</th>
+                      <th>Payment reference</th>
+                      <th>Order invoice</th>
                       <th>Amount (₦)</th>
                       <th>Status</th>
-                      <th>Provider / Channel</th>
+                      <th>Provider / channel</th>
                       <th>Attempts</th>
                       <th>Refunds</th>
-                      <th>Created / Paid</th>
+                      <th>Created / paid</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -553,7 +553,7 @@ export default function AdminUserDetailPage() {
                         <td>
                           <div style={{ fontWeight: 700 }}>{tx.reference || `TX-#${tx.id}`}</div>
                           {tx.requiresReview && (
-                            <span className="chip chip-pending" style={{ fontSize: 12 }}>Needs Review</span>
+                            <span className="chip chip-pending" style={{ fontSize: 12 }}>Needs review</span>
                           )}
                         </td>
                         <td>
@@ -758,7 +758,7 @@ export default function AdminUserDetailPage() {
       {/* Reinstate Modal */}
       <ConfirmDialog
         open={reinstateModalOpen}
-        title="Reinstate User Account"
+        title="Reinstate user account"
         message={`Are you sure you want to reinstate ${u.name}? This will restore their login access and allow them to resume marketplace activity.`}
         confirmLabel="Reinstate Account"
         cancelLabel="Cancel"

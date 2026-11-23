@@ -139,17 +139,17 @@ export default function AdminCategoriesPage() {
       <div className="admin-stats-row" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', marginBottom: 20 }}>
         <div className="admin-stat-card">
           <div className="admin-stat-value">{categories.length}</div>
-          <div className="admin-stat-label">Total Categories in Taxonomy</div>
+          <div className="admin-stat-label">Total categories in taxonomy</div>
         </div>
         <div className="admin-stat-card">
           <div className="admin-stat-value" style={{ color: 'var(--primary)' }}>{userCreatedCount}</div>
-          <div className="admin-stat-label">Added by Users</div>
+          <div className="admin-stat-label">Added by users</div>
         </div>
         <div className="admin-stat-card">
           <div className="admin-stat-value" style={{ color: '#16a34a' }}>
             {categories.filter((c) => c.active !== false).length}
           </div>
-          <div className="admin-stat-label">Active Categories</div>
+          <div className="admin-stat-label">Active categories</div>
         </div>
       </div>
       )}
@@ -184,7 +184,7 @@ export default function AdminCategoriesPage() {
               onChange={(e) => setSectionFilter(e.target.value)}
               style={{ width: 'auto', minWidth: 160, padding: '7px 12px', fontSize: 12.5 }}
             >
-              <option value="all">All Sections</option>
+              <option value="all">All sections</option>
               {sections.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -338,12 +338,12 @@ export default function AdminCategoriesPage() {
             </div>
 
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label>Category Code</label>
+              <label>Category code</label>
               <input aria-label="Category code" type="text" disabled value={editingCategory.code} style={{ opacity: 0.7 }} />
             </div>
 
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label>Display Name <span style={{ color: 'var(--danger)' }}>*</span></label>
+              <label>Display name <span style={{ color: 'var(--danger)' }}>*</span></label>
               <input aria-label="Display name"
                 type="text"
                 value={editName}
@@ -354,10 +354,10 @@ export default function AdminCategoriesPage() {
             </div>
 
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label>Review Status</label>
+              <label>Review status</label>
               <select aria-label="Review status" value={editStatus} onChange={(e) => setEditStatus(e.target.value)}>
                 <option value="APPROVED">Approved</option>
-                <option value="PENDING_REVIEW">Pending Review</option>
+                <option value="PENDING_REVIEW">Pending review</option>
                 <option value="REJECTED">Rejected</option>
               </select>
             </div>
