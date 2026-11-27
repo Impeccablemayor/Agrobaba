@@ -34,21 +34,23 @@
   text-wrap: balance;
 }
 .hp-h2 i { color: var(--primary); font-size: 0.8em; }
-/* Recurring brand mark: a short amber bar under every section heading. */
-.hp-section-head .hp-h2::after {
-  content: ""; display: block; width: 64px; height: 6px; margin-top: 10px; border-radius: 3px; background: var(--accent);
-}
 
-/* Amber strip under the hero (experiment): saturated but short, always dark text (8.26:1). */
-.hp-strip { background: var(--accent); color: var(--text); }
+
+/* Demand Board strip under the hero: a calm warm-white banner (lead-dev/founder review, 27 Nov 2026 -
+   the former solid amber band was the page's brightest, most tiring area). Amber stays on the icon. */
+.hp-strip { background: var(--warm-white); color: var(--text); border-bottom: 1px solid var(--accent-soft); }
 .hp-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-block: 14px; }
-.hp-strip-text { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.5; min-width: 0; }
-.hp-strip-text i { margin-top: 4px; color: var(--text); }
+.hp-strip-text { margin: 0; display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.5; min-width: 0; color: var(--text-secondary); }
+.hp-strip-text strong { color: var(--text); }
+.hp-strip-text i {
+  flex-shrink: 0; width: 32px; height: 32px; margin-top: -4px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-ink);
+}
 .hp-strip-btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: var(--radius-sm);
-  background: var(--bg); color: var(--text); font-size: 15px; font-weight: 800; text-decoration: none; border: 2px solid var(--text);
+  background: var(--bg); color: var(--primary-dark); font-size: 15px; font-weight: 700; text-decoration: none; border: 1.5px solid var(--primary);
 }
-.hp-strip-btn:hover { background: var(--text); color: var(--bg); }
+.hp-strip-btn:hover { background: var(--primary-subtle); color: var(--primary-darker, var(--primary-dark)); }
 .hp-section-intro { margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--text-secondary); max-width: 62ch; }
 
 /* Buttons */
@@ -68,25 +70,11 @@
 .hp-btn-ghost-light:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
 /* ---------------- Hero ---------------- */
-/* Experiment: the whole hero is brand green with white text (founder request). No amber glow on green
-   (amber + green blends to olive); amber stays crisp in the search button, chips and photo frame.
-   Contrast: white 6.54-9.88:1, #E6F1EA 5.65-8.54:1 across the gradient; amber focus ring 3.1:1. */
-.hp-hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); padding: 0; color: #fff; }
+/* Hero (lead-dev review, 27 Nov 2026): white, like a marketplace front page. Green is kept for the
+   main action; amber for the search button. The photo carries the agricultural feel. */
+.hp-hero { background: var(--bg); padding: 0; border-bottom: 1px solid var(--border); }
 .hp-hero > .container { padding-block: 28px 32px; }
-.hp-hero :focus-visible { outline-color: var(--accent); }
-.hp .hp-hero .hp-h1 { color: #fff; }
-.hp-hero .hp-lede,
-.hp-hero .hp-popular-label,
-.hp-hero .hp-pay-note { color: #E6F1EA; }
-.hp-hero .hp-pay-note i { color: var(--accent); }
-.hp-hero .hp-search { border-color: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35); }
-.hp-hero .hp-search:focus-within { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.55); }
-.hp-hero .hp-search-icon { color: var(--primary); }
-.hp-hero .hp-btn-primary { background: #fff; color: var(--primary); }
-.hp-hero .hp-btn-primary:hover { background: var(--primary-light); color: var(--primary-dark); }
-.hp-hero .hp-btn-secondary { background: transparent; color: #fff; border-color: #fff; }
-.hp-hero .hp-btn-secondary:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-.hp-hero .hp-hero-media { background: var(--primary-dark); }
+.hp .hp-hero .hp-h1 { color: var(--text); }
 .hp-hero-grid { display: grid; gap: 28px; align-items: center; }
 .hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
 .hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; }
@@ -121,10 +109,10 @@
 .hp-popular-label { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
 .hp-chip {
   display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
-  border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft);
+  border-radius: 999px; border: 1px solid var(--border-mid); background: var(--bg-soft);
   font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none;
 }
-.hp-chip:hover { border-color: var(--accent-dark); background: var(--accent); color: var(--text); }
+.hp-chip:hover { border-color: var(--primary); background: var(--primary-subtle); color: var(--primary-dark); }
 
 .hp-hero-actions { display: grid; gap: 10px; }
 .hp-pay-note {
@@ -134,8 +122,8 @@
 .hp-pay-note i { color: var(--primary); margin-top: 3px; }
 
 .hp-hero-media {
-  margin: 0 12px 12px 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light);
-  box-shadow: 12px 12px 0 0 var(--accent);   /* amber frame offset behind the photo */
+  margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--earth-light);
+  box-shadow: 0 18px 40px -24px rgba(26, 26, 26, 0.45);
 }
 .hp-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .hp-hero-caption {
@@ -149,12 +137,7 @@
 /* ---------------- Sections ---------------- */
 .hp-section { padding: 40px 0; }
 .hp-section-tight { padding: 16px 0; }
-.hp-section-soft { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-/* Section grounds: one light-green (produce), one warm amber (how buying works), warm white for buyer demands.
-   Cards inside stay white; text on these grounds is #374151 or darker (>= 8.7:1). */
-.hp-section-green { background: var(--primary-light); }
-.hp-section-amber { background: var(--accent-wash); border-top: 1px solid rgba(var(--accent-rgb), 0.35); border-bottom: 1px solid rgba(var(--accent-rgb), 0.35); }
-.hp-section-warm { background: var(--warm-white); }
+
 .hp-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px; margin-bottom: 20px; }
 .hp-see-all {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
@@ -172,17 +155,12 @@
 .hp .hp-cat:hover { border-color: rgba(var(--primary-rgb), 0.45); background: var(--primary-subtle); color: var(--text); transform: none; box-shadow: none; }
 .hp-cat-icon {
   flex-shrink: 0; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--earth-brown); font-size: 18px;   /* experiment: amber tiles (was light green) */
+  background: var(--warm-white); color: var(--primary); font-size: 18px;
 }
 .hp-cat-text { display: grid; gap: 2px; min-width: 0; }
 .hp-cat-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .hp-cat-note { display: none; font-size: 13px; line-height: 1.4; color: var(--muted); }
-.hp .hp-cat-all { background: var(--accent-soft); border-color: rgba(var(--accent-rgb), 0.6); }
-.hp .hp-cat-all:hover { background: var(--accent); border-color: var(--accent-dark); }
-.hp-cat-all .hp-cat-icon { background: var(--accent); color: var(--text); }
-.hp .hp-cat-all:hover .hp-cat-icon { background: var(--bg); }
-.hp-cat-all .hp-cat-note { color: var(--text-secondary); }
-.hp .hp-cat:not(.hp-cat-all):hover .hp-cat-icon { background: var(--accent); color: var(--text); }
+
 
 /* Profile prompt */
 .hp-prompt {
@@ -228,15 +206,7 @@
 .hp .card-unit { font-size: 13px; color: var(--muted); }
 .hp .card-price-del { font-size: 12px; }
 .hp .price-negotiable { font-size: 15px; color: var(--earth-brown); }
-.hp .card-add-btn {
-  min-height: 40px; padding: 8px 14px; font-size: 14px; font-weight: 700; border-radius: var(--radius-sm);
-  background: var(--primary); color: #fff; border: 2px solid var(--primary);
-}
-.hp .card-add-btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
-.hp .card-add-btn.is-service,
-.hp .card-add-btn.is-quote { background: var(--bg); color: var(--primary); border-color: var(--primary); }
-.hp .card-add-btn.is-service:hover,
-.hp .card-add-btn.is-quote:hover { background: var(--primary-light); color: var(--primary-dark); }
+.hp .card-add-btn { min-height: 40px; padding: 8px 14px; font-size: 14px; font-weight: 700; border-radius: var(--radius-sm); border: 2px solid; }
 
 /* Demand cards (shared component, homepage scope) */
 .hp-demand-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -329,7 +299,6 @@
   .hp-demand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hp-hero-media img { aspect-ratio: 4 / 3.4; }
   .hp .hp-h1 { max-width: 20ch; }
-  .hp-hero-media { margin: 0 20px 20px 0; box-shadow: 20px 20px 0 0 var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -337,39 +306,22 @@
 }
 
 /* =====================================================================================
-   EXPERIMENT (founder, 21 Nov 2026): ~60% green page.
-   Section grounds alternate brand green (#1B6B3A) and deep green (#144D2A); content cards stay white.
-   Clickable roles: MAJOR actions = white buttons (green text); MEDIUM/SMALL actions = amber with dark text.
-   "How buying works" keeps its amber ground. Header stays white so the unchanged logo stays legible.
-   Contrast: white 6.54-9.88:1, #E6F1EA 5.65-8.54:1, dark text on amber 8.26:1, amber vs green 3.1:1 (non-text).
+   MARKETPLACE SHELVES (lead-dev review, 27 Nov 2026): less green, store-like.
+   A light neutral canvas with each section on a white panel, as on Jumia and Amazon. Brand green is
+   kept for actions, links and the closing band; amber for the promo strip, search and card buttons.
    ===================================================================================== */
-.hp-g-mid { background: var(--primary); color: #fff; }
-.hp-g-dark { background: var(--primary-dark); color: #fff; }
-.hp-g-mid :focus-visible, .hp-g-dark :focus-visible, .hp-band :focus-visible { outline-color: var(--accent); }
-
-/* Section headings and intros on green */
-.hp-g-mid .hp-h2, .hp-g-dark .hp-h2 { color: #fff; }
-.hp-g-mid .hp-h2 i, .hp-g-dark .hp-h2 i { color: var(--accent); }
-.hp-g-mid .hp-section-intro, .hp-g-dark .hp-section-intro { color: #E6F1EA; }
-
-/* Small clickables: "see all" links become amber pills */
-.hp-g-mid .hp-see-all, .hp-g-dark .hp-see-all {
-  background: var(--accent); color: var(--text); padding: 8px 16px; border-radius: 999px; min-height: 40px;
+.hp { background: #F2F2F0; }
+.hp-shelf { padding: 10px 0; }
+.hp-shelf > .container {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding-top: 20px; padding-bottom: 22px;
 }
-.hp-g-mid .hp-see-all:hover, .hp-g-dark .hp-see-all:hover { background: var(--accent-dark); color: var(--text); text-decoration: none; }
+.hp-hero + .hp-strip + .hp-shelf { padding-top: 16px; }
+.hp-shelf:last-of-type { padding-bottom: 20px; }
+.hp-shelf .hp-section-head { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light); }
+.hp .hp-see-all { font-size: 15px; }
 
-/* Medium clickables: category tiles in amber; "All categories" white to stand apart */
-.hp-g-dark .hp-cat, .hp-g-mid .hp-cat { background: var(--accent-soft); border-color: transparent; color: var(--text); }
-.hp-g-dark .hp-cat:hover, .hp-g-mid .hp-cat:hover { background: var(--accent); border-color: transparent; color: var(--text); }
-.hp-g-dark .hp-cat .hp-cat-icon, .hp-g-mid .hp-cat .hp-cat-icon { background: var(--accent); color: var(--text); }
-.hp-g-dark .hp-cat:hover .hp-cat-icon, .hp-g-mid .hp-cat:hover .hp-cat-icon { background: var(--bg); }
-.hp-g-dark .hp-cat .hp-cat-note, .hp-g-mid .hp-cat .hp-cat-note { color: var(--text-secondary); }
-.hp-g-dark .hp-cat-all, .hp-g-mid .hp-cat-all { background: var(--bg); }
-.hp-g-dark .hp-cat-all:hover, .hp-g-mid .hp-cat-all:hover { background: var(--primary-light); }
-
-/* Product cards stay white; their buttons (Add / Book / Quote / Manage) are amber */
-.hp-g-mid .product-card, .hp-g-dark .product-card { border-color: transparent; box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.45); }
-.hp-g-mid .product-card:hover, .hp-g-dark .product-card:hover { border-color: var(--accent); }
+/* Cards on the white shelf: hairline border, amber action buttons (founder preference) */
 .hp .card-add-btn,
 .hp .card-add-btn.is-service,
 .hp .card-add-btn.is-quote { background: var(--accent); color: var(--text); border-color: var(--accent); }
@@ -377,24 +329,19 @@
 .hp .card-add-btn.is-service:hover,
 .hp .card-add-btn.is-quote:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--text); }
 
-/* Demand cards white on green */
-.hp-g-mid .demand-card, .hp-g-dark .demand-card { border-color: transparent; }
+/* Profile prompt: light warm panel, green action */
+.hp-prompt { background: var(--warm-white); border-color: var(--accent-soft); }
+.hp-prompt-title { color: var(--text); }
 
-/* Profile prompt and empty states: white panels, amber action */
-.hp-g-dark .hp-prompt { background: var(--bg); border-color: transparent; }
-.hp-prompt .hp-btn-primary { background: var(--accent); color: var(--text); }
-.hp-prompt .hp-btn-primary:hover { background: var(--accent-dark); color: var(--text); }
-.hp-g-mid .hp-empty, .hp-g-dark .hp-empty { background: var(--bg); border: 2px dashed var(--accent); }
-.hp-empty .hp-btn-secondary { background: var(--accent); color: var(--text); border-color: var(--accent); }
-.hp-empty .hp-btn-secondary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--text); }
+/* How buying works: light step cards, amber numbers */
+.hp-step { background: var(--warm-white); border-color: var(--border); }
 
-/* Major clickables are white: "Start selling" in the band */
+/* Closing band: the page's one deep-green brand moment; its main button is white */
+.hp-band { margin-top: 10px; }
 .hp-band .hp-btn-accent { background: #fff; color: var(--primary); }
 .hp-band .hp-btn-accent:hover { background: var(--primary-light); color: var(--primary-dark); }
 
-/* Experiment (founder, 21 Nov 2026): "How buying works" step cards in brand green on the amber section.
-   White title 6.54:1, #E6F1EA body 5.65:1; amber number circles keep dark text (8.26:1). */
-.hp-step { background: var(--primary); border-color: transparent; box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.45); }
-.hp-step h3 { color: #fff; }
-.hp-step p { color: #E6F1EA; }
-.hp-step-num { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25); }
+@media (max-width: 767px) {
+  .hp-shelf { padding: 6px 0; }
+  .hp-shelf > .container { border-radius: 0; border-left: 0; border-right: 0; }
+}
