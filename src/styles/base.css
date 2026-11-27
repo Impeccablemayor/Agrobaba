@@ -15,7 +15,7 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: var(--fs-base);
-  background-color: var(--bg-soft);
+  background-color: var(--canvas);
   color: var(--text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -234,7 +234,7 @@ textarea {
 }
 
 .breadcrumb-item.active {
-  color: var(--muted);
+  color: var(--text-secondary);   /* readable on the --canvas page background */
 }
 
 .breadcrumb-item + .breadcrumb-item::before {

@@ -310,7 +310,7 @@
    A light neutral canvas with each section on a white panel, as on Jumia and Amazon. Brand green is
    kept for actions, links and the closing band; amber for the promo strip, search and card buttons.
    ===================================================================================== */
-.hp { background: #F2F2F0; }
+.hp { background: var(--canvas); }
 .hp-shelf { padding: 10px 0; }
 .hp-shelf > .container {
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);

@@ -525,7 +525,10 @@
 .pd-trust i { color: var(--earth-brown); width: 16px; flex-shrink: 0; }
 
 /* Below the fold: description, details, reviews */
-.pd-details { display: grid; gap: 16px; margin-top: 32px; }
+.pd-details {
+  display: grid; gap: 16px; margin-top: 24px; padding: 20px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+}
 @media (min-width: 900px) {
   .pd-details { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 36px; }
   .pd-details .pd-reviews { grid-column: 1 / -1; }

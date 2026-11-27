@@ -48,6 +48,7 @@
   /* ---- Neutrals ---- */
   --bg:                 #FFFFFF;
   --bg-soft:            #FAFAFA;   /* app canvas behind cards */
+  --canvas:             #F3F3F1;   /* page background behind white panels (store-like, low glare); text on it: --text-secondary or darker */
   --surface:            #FFFFFF;
   --bg-card:            #FFFFFF;
   --surface-card:       #FFFFFF;
