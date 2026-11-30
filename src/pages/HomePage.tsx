@@ -225,6 +225,41 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* TRUST STRIP: restored from the pre-redesign home page (founder, 30 Nov 2026); copy kept accurate
+          to what the platform does today (verification is optional, delivery depends on seller and state). */}
+      <section className="hp-trust" aria-label="Why buy on AgroBaba">
+        <ul className="container hp-trust-grid">
+          <li className="hp-trust-item">
+            <span className="hp-trust-icon is-green" aria-hidden="true"><i className="fa-solid fa-user-check"></i></span>
+            <div>
+              <h3>Verified sellers</h3>
+              <p>Look for the verified badge: sellers who have confirmed their identity and business.</p>
+            </div>
+          </li>
+          <li className="hp-trust-item">
+            <span className="hp-trust-icon is-brown" aria-hidden="true"><i className="fa-solid fa-handshake"></i></span>
+            <div>
+              <h3>Direct market trade</h3>
+              <p>Buy straight from farmers, agro-dealers and service providers.</p>
+            </div>
+          </li>
+          <li className="hp-trust-item">
+            <span className="hp-trust-icon is-amber" aria-hidden="true"><i className="fa-solid fa-shield-halved"></i></span>
+            <div>
+              <h3>Payment protection</h3>
+              <p>AgroBaba holds your payment until you confirm your order, then pays the seller.</p>
+            </div>
+          </li>
+          <li className="hp-trust-item">
+            <span className="hp-trust-icon is-green" aria-hidden="true"><i className="fa-solid fa-truck-fast"></i></span>
+            <div>
+              <h3>Delivery across states</h3>
+              <p>Seller delivery or AgroBaba delivery, depending on the seller and your state.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       {/* AMBER STRIP: the one promotional banner; points buyers to the Demand Board */}
       <section className="hp-strip" aria-label="Post a buyer demand">
         <div className="container hp-strip-inner">
@@ -414,39 +449,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* HOW BUYING WORKS (accurate to today's order flow) */}
-      <section className="hp-section hp-shelf" aria-labelledby="hp-how-title">
-        <div className="container">
-          <div className="hp-section-head">
-            <div>
-              <h2 id="hp-how-title" className="hp-h2">How buying works</h2>
-              <p className="hp-section-intro">For products such as produce, livestock, inputs and equipment.</p>
-            </div>
-          </div>
-          <ol className="hp-steps">
-            <li className="hp-step">
-              <span className="hp-step-num" aria-hidden="true">1</span>
-              <h3>Find what you need</h3>
-              <p>Search or browse by category and compare price per unit, minimum order, location and seller. Can&apos;t find it? Post a demand and let sellers respond.</p>
-            </li>
-            <li className="hp-step">
-              <span className="hp-step-num" aria-hidden="true">2</span>
-              <h3>Order and pay online</h3>
-              <p>Check out once, even with items from several sellers. Each seller sends their part separately. Choose seller delivery or AgroBaba delivery where available.</p>
-            </li>
-            <li className="hp-step">
-              <span className="hp-step-num" aria-hidden="true">3</span>
-              <h3>Receive and confirm</h3>
-              <p>Confirm when your order arrives and check it during the inspection period. If something is wrong, report a problem before the seller is paid.</p>
-            </li>
-          </ol>
-          <p className="hp-note">
-            <i className="fa-solid fa-circle-info" aria-hidden="true"></i>
-            Services work differently: you send a booking request, the provider accepts or sends a quotation, and you agree the details with them.
-          </p>
-        </div>
-      </section>
-
       {/* DEMAND BOARD PREVIEW */}
       <section className="hp-section hp-shelf" aria-labelledby="hp-demand-title">
         <div className="container">
@@ -473,6 +475,38 @@ export default function HomePage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* HOW AGROBABA WORKS (accurate to today's order flow) */}
+      <section className="hp-section hp-shelf" aria-labelledby="hp-how-title">
+        <div className="container">
+          <div className="hp-how-head">
+            <p className="hp-how-eyebrow">Buying on AgroBaba</p>
+            <h2 id="hp-how-title" className="hp-h2">How AgroBaba works</h2>
+            <p className="hp-section-intro">Three steps for products such as produce, livestock, inputs and equipment.</p>
+          </div>
+          <ol className="hp-steps">
+            <li className="hp-step" data-step="01">
+              <span className="hp-step-icon is-green" aria-hidden="true"><i className="fa-solid fa-magnifying-glass"></i></span>
+              <h3>Find what you need</h3>
+              <p>Search or browse by category and compare price per unit, minimum order, location and seller. Can&apos;t find it? Post a demand and let sellers respond.</p>
+            </li>
+            <li className="hp-step" data-step="02">
+              <span className="hp-step-icon is-amber" aria-hidden="true"><i className="fa-solid fa-cart-shopping"></i></span>
+              <h3>Order and pay online</h3>
+              <p>Check out once, even with items from several sellers. Each seller sends their part separately. Choose seller delivery or AgroBaba delivery where available.</p>
+            </li>
+            <li className="hp-step" data-step="03">
+              <span className="hp-step-icon is-brown" aria-hidden="true"><i className="fa-solid fa-box-open"></i></span>
+              <h3>Receive and confirm</h3>
+              <p>Confirm when your order arrives and check it during the inspection period. If something is wrong, report a problem before the seller is paid.</p>
+            </li>
+          </ol>
+          <p className="hp-note">
+            <i className="fa-solid fa-circle-info" aria-hidden="true"></i>
+            Services work differently: you send a booking request, the provider accepts or sends a quotation, and you agree the details with them.
+          </p>
         </div>
       </section>
 

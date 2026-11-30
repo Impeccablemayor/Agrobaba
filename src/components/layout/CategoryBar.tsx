@@ -112,12 +112,13 @@ export function CategoryBar() {
           {links.map((link) => {
             const isActive = link.match(location.pathname, location.search);
             return (
-              <li key={link.label} className="cat-pill-item">
+              <li key={link.label} className={`cat-pill-item ${link.href === '/demands' ? 'is-separate' : ''}`}>
                 <Link
                   to={link.href}
                   className={`cat-pill ${isActive ? 'active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
                 >
-                  <i className={`fa-solid ${link.icon}`}></i>
+                  <i className={`fa-solid ${link.icon}`} aria-hidden="true"></i>
                   <span>{link.label}</span>
                 </Link>
               </li>

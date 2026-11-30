@@ -89,23 +89,6 @@
 .ip-features h3 { font-size: 16px; font-weight: 700; margin: 2px 0 4px; color: var(--text-heading, var(--text)); }
 .ip-features p { font-size: 15px; line-height: 1.55; color: var(--text-secondary); margin: 0; }
 
-/* Values: a definition list */
-.ip-values { margin: 0; display: grid; gap: 18px; }
-.ip-values div { display: grid; gap: 4px; }
-.ip-values dt { font-size: 17px; font-weight: 800; color: var(--text-heading, var(--text)); }
-.ip-values dd { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
-
-/* Money note: how payment is held (wording shared with checkout) */
-.ip-note {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start;
-  background: var(--warm-white, var(--bg-soft)); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 18px 20px;
-}
-.ip-note > i { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); font-size: 17px; }
-.ip-note p { margin: 0 0 6px; font-size: 15px; line-height: 1.6; color: var(--text-body, var(--text)); }
-.ip-note p:last-child { margin-bottom: 0; }
-.ip-note strong { color: var(--text-heading, var(--text)); }
-
 /* Closing call to action */
 .ip-cta {
   margin-top: 56px;
@@ -186,3 +169,76 @@
 /* Unordered variant of .ip-steps (no numbers) */
 .ip-kinds li { counter-increment: none; padding-left: 22px; }
 .ip-kinds li::before { content: ''; width: 8px; height: 8px; top: 9px; border: 0; background: var(--accent); }
+
+/* ---------- About (30 Nov 2026): previous page's structure, calmer store-like styling ----------
+   White panels on the grey canvas, mixed green/amber/brown icon tints (not all green). */
+.ip-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent); background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(245, 166, 35, 0.55);
+}
+.ip-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary);
+}
+.ip-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.ip-center-head { text-align: center; display: grid; justify-items: center; margin-bottom: 24px; }
+.ip-center-head .ip-section-title { margin-bottom: 6px; }
+.ip-center-head .ip-section-lede { margin: 0; }
+
+.ip-icon {
+  flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 19px;
+  border: 1px solid transparent;
+}
+.ip-icon.is-green { background: var(--primary-light); color: var(--primary); border-color: rgba(var(--primary-rgb), 0.25); }
+.ip-icon.is-amber { background: var(--warm-white); color: var(--accent-ink); border-color: var(--accent-soft); }
+.ip-icon.is-brown { background: var(--earth-light); color: var(--earth-brown); border-color: rgba(90, 56, 30, 0.22); }
+
+/* Mission card + three pillars */
+.ip-mission { display: grid; gap: 16px; }
+@media (min-width: 900px) { .ip-mission { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; } }
+.ip-mission-card { padding: 26px 22px; }
+@media (min-width: 600px) { .ip-mission-card { padding: 32px 32px 24px; } }
+.ip-mission-card .ip-prose p { color: var(--text-secondary); }
+.ip-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-content: center; }
+.ip-pillar { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; }
+.ip-pillar h3, .ip-card h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; color: var(--text-heading, var(--text)); }
+.ip-pillar p, .ip-card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
+
+/* Card grids (values: 4, advantages: 3) */
+.ip-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 600px) { .ip-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .ip-cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ip-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ip-card { display: grid; align-content: start; gap: 6px; padding: 24px 22px; }
+.ip-card .ip-icon { margin-bottom: 8px; }
+.ip-card.is-centered { justify-items: center; text-align: center; }
+.ip-footnote {
+  display: flex; gap: 10px; align-items: flex-start; justify-content: center; margin: 18px auto 0; max-width: 72ch;
+  font-size: 15px; line-height: 1.55; color: var(--text-secondary);
+}
+.ip-footnote i { color: var(--earth-brown); margin-top: 4px; }
+
+/* Two closing banners: one deep green (sellers), one warm (buyers) */
+.ip-banners { margin-top: 56px; display: grid; gap: 16px; }
+@media (min-width: 860px) { .ip-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ip-banner {
+  position: relative; overflow: hidden; display: grid; align-content: start; justify-items: start; gap: 10px;
+  padding: 28px 24px; border-radius: var(--radius-lg, var(--radius)); border: 1px solid transparent;
+}
+@media (min-width: 600px) { .ip-banner { padding: 34px 32px; } }
+.ip-banner h2 { margin: 0; font-size: clamp(22px, 3vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
+.ip-banner p { margin: 0 0 6px; font-size: 16px; line-height: 1.6; max-width: 46ch; }
+.ip-banner-mark { position: absolute; right: -6px; bottom: -14px; font-size: 110px; opacity: 0.08; pointer-events: none; }
+.ip-banner-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ip-banner.is-green { background: var(--primary-dark); color: #fff; }
+.ip-banner.is-green h2 { color: #fff; }
+.ip-banner.is-green p { color: rgba(255, 255, 255, 0.88); }
+.ip-banner.is-green .hp-btn-primary { background: var(--accent); color: var(--text); }
+.ip-banner.is-green .hp-btn-primary:hover { background: var(--accent-dark); color: var(--text); }
+.ip-banner.is-warm { background: var(--warm-white); border-color: var(--accent-soft); color: var(--text); }
+.ip-banner.is-warm h2 { color: var(--text-heading, var(--text)); }
+.ip-banner.is-warm p { color: var(--text-secondary); }
+.ip-banner.is-warm .ip-banner-mark { color: var(--accent-ink); }
