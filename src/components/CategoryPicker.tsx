@@ -378,8 +378,8 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                   {!categoryId
                     ? '—'
                     : subcategoryOptions.length === 0
-                    ? 'No subcategories (optional or add one below)'
-                    : 'Select a subcategory…'}
+                      ? 'No subcategories (optional or add one below)'
+                      : 'Select a subcategory…'}
                 </option>
                 {subcategoryOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 {categoryId && (
