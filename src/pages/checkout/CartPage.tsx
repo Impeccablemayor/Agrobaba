@@ -52,7 +52,7 @@ export default function CartPage() {
               title="Your cart is empty"
               action={(
                 <>
-                  <Link to="/shop" className="btn-primary">Browse the shop</Link>
+                  <Link to="/shop" className="btn-primary">Browse the marketplace</Link>
                   <Link to="/demands/new" className="btn-outline">Post a buyer demand</Link>
                 </>
               )}

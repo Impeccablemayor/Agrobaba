@@ -25,7 +25,7 @@ export default function MyMessagesPage() {
           title="No messages yet"
           action={(
             <>
-              <Link to="/shop" className="btn-primary">Browse the shop</Link>
+              <Link to="/shop" className="btn-primary">Browse the marketplace</Link>
               <Link to="/demands" className="btn-outline">View the Demand Board</Link>
             </>
           )}

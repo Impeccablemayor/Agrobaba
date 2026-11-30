@@ -53,7 +53,7 @@ export function QuoteList({ viewer, quotes, loading }: { viewer: 'buyer' | 'sell
               icon="fa-file-invoice-dollar"
               title={isBuyer ? 'No quote requests yet' : 'No quote requests yet'}
               action={isBuyer
-                ? <Link to="/shop" className="btn-primary">Browse the shop</Link>
+                ? <Link to="/shop" className="btn-primary">Browse the marketplace</Link>
                 : <Link to="/account/post-listing" className="btn-outline">Post a listing</Link>}
             >
               {isBuyer

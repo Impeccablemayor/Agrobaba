@@ -264,7 +264,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     {savingCategory ? (
                       <><i className="fa-solid fa-spinner fa-spin"></i> Saving…</>
                     ) : (
-                      <><i className="fa-solid fa-plus"></i> Add & Select</>
+                      <><i className="fa-solid fa-plus"></i> Add and select</>
                     )}
                   </button>
                   <button
@@ -355,7 +355,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     {savingSubcategory ? (
                       <><i className="fa-solid fa-spinner fa-spin"></i> Saving…</>
                     ) : (
-                      <><i className="fa-solid fa-plus"></i> Add & Select</>
+                      <><i className="fa-solid fa-plus"></i> Add and select</>
                     )}
                   </button>
                   <button

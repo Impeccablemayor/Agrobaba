@@ -7,7 +7,7 @@ import { useDemands } from '../hooks/queries/useDemands';
 import { useMatchingDemands, useRecommendedProducts } from '../hooks/queries/useHome';
 import { useActiveFlashSale } from '../hooks/queries/useFlashSales';
 import { useMyProfileStatus } from '../hooks/queries/usePersonalization';
-import { getSectionIdByCode } from '../lib/categories';
+import { getSectionIdByCode, getSectionNameByCode } from '../lib/categories';
 import { recordEvent } from '../lib/behaviorEvents';
 import { showToast } from '../lib/toastBus';
 import { ProductCard } from '../components/ProductCard';
@@ -49,10 +49,10 @@ function useCountdown(endAt: string | null) {
 /** Top-level catalogue sections (codes from the category tree; labels match the shop). */
 const CATEGORY_TILES: { code: string; name: string; note: string; icon: string }[] = [
   { code: 'produce', name: 'Farm Produce', note: 'Grains, tubers, fruit, vegetables', icon: 'fa-wheat-awn' },
-  { code: 'value_added', name: 'Value-Added', note: 'Garri, palm oil, flour, processed foods', icon: 'fa-jar' },
-  { code: 'livestock', name: 'Livestock & Fish', note: 'Poultry, goats, cattle, catfish, fingerlings', icon: 'fa-cow' },
+  { code: 'value_added', name: 'Value-Added Products', note: 'Garri, palm oil, flour, processed foods', icon: 'fa-jar' },
+  { code: 'livestock', name: 'Livestock & Aquaculture', note: 'Poultry, goats, cattle, catfish, fingerlings', icon: 'fa-cow' },
   { code: 'inputs', name: 'Agro Inputs', note: 'Seeds, fertiliser, feed, agrochemicals', icon: 'fa-seedling' },
-  { code: 'equipment', name: 'Equipment', note: 'Tractors, processing machines, pumps', icon: 'fa-tractor' },
+  { code: 'equipment', name: 'Farm Equipment & Machinery', note: 'Tractors, processing machines, pumps', icon: 'fa-tractor' },
   { code: 'services', name: 'Services', note: 'Vets, tractor hire, land clearing', icon: 'fa-hand-holding-medical' },
   { code: 'land', name: 'Land & Facilities', note: 'Farmland, storage, cold rooms', icon: 'fa-map-location-dot' },
 ];
@@ -136,7 +136,7 @@ export default function HomePage() {
   };
 
   const postHref = !user ? '/demands' : isSupplier ? '/account/post-listing' : '/demands/new';
-  const postLabel = !user ? 'View Demand Board' : isSupplier ? 'Post a Listing' : 'Post a Demand';
+  const postLabel = !user ? 'View Demand Board' : isSupplier ? 'Post a listing' : 'Post a demand';
   const postIcon = !user ? 'fa-clipboard-list' : 'fa-plus';
 
   function doHeroSearch(value: string = heroQuery) {
@@ -288,7 +288,7 @@ export default function HomePage() {
                 <Link to={sectionHref(c.code)} className="hp-cat">
                   <span className="hp-cat-icon" aria-hidden="true"><i className={`fa-solid ${c.icon}`}></i></span>
                   <span className="hp-cat-text">
-                    <span className="hp-cat-name">{c.name}</span>
+                    <span className="hp-cat-name">{getSectionNameByCode(categories, c.code, c.name)}</span>
                     <span className="hp-cat-note">{c.note}</span>
                   </span>
                 </Link>

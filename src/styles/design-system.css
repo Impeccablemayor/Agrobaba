@@ -355,6 +355,12 @@ textarea { font-family: inherit; }
   }
   .user-avatar-trigger { min-height: 40px; padding: 0 2px; }
 }
+/* Logo sits right after the menu button on phones (30 Nov 2026): space-between used to float it
+   in the leftover gap between the menu button and the icons, off-centre. */
+@media (max-width: 768px) {
+  .header-container { justify-content: flex-start; }
+  .navbar-brand { margin-left: 2px; margin-right: auto; }
+}
 @media (max-width: 400px) {
   .navbar-brand-logo-img { height: 38px; }
 }

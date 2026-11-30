@@ -41,7 +41,7 @@ function accountNavGroups(role: Role, unread: number): NavGroup[] {
       ...(role === 'buyer' ? [
         { href: '/account/quotes', icon: 'fa-file-invoice-dollar', label: 'My quote requests' },
         { href: '/cart', icon: 'fa-cart-shopping', label: 'My cart' },
-        { href: '/shop', icon: 'fa-store', label: 'Browse the shop' },
+        { href: '/shop', icon: 'fa-store', label: 'Browse the marketplace' },
       ] : []),
       { href: '/account/disputes', icon: 'fa-scale-balanced', label: 'Disputes' },
     ],

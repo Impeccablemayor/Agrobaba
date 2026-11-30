@@ -140,7 +140,7 @@ export function BookingSummaryCard({ booking, currentUserId, onUpdated }: Props)
             onChange={(e) => setDeclineReason(e.target.value)}
             style={{ flex: 1, border: '1.5px solid var(--border-mid)', borderRadius: 6, padding: '6px 10px', fontSize: 12 }}
           />
-          <button onClick={handleDecline} disabled={busy} className="btn-danger btn-sm btn-inline">Confirm Decline</button>
+          <button onClick={handleDecline} disabled={busy} className="btn-danger btn-sm btn-inline">Confirm decline</button>
           <button onClick={() => setShowDeclineForm(false)} className="btn-outline btn-sm btn-inline">Cancel</button>
         </div>
       )}
@@ -159,7 +159,7 @@ export function BookingSummaryCard({ booking, currentUserId, onUpdated }: Props)
 
       {(isProvider || isCustomer) && ['requested', 'accepted'].includes(booking.status) && (
         <button onClick={() => setCancelOpen(true)} disabled={busy} className="btn-outline btn-sm btn-inline" style={{ alignSelf: 'flex-start' }}>
-          Cancel Booking
+          Cancel booking
         </button>
       )}
 
@@ -167,7 +167,7 @@ export function BookingSummaryCard({ booking, currentUserId, onUpdated }: Props)
         open={cancelOpen}
         title="Cancel this booking?"
         message={`The booking for "${booking.serviceName}" on ${formatDate(booking.scheduledDate)} will be cancelled for both parties.`}
-        confirmLabel="Cancel Booking"
+        confirmLabel="Cancel booking"
         destructive
         busy={busy}
         onConfirm={handleCancel}

@@ -113,7 +113,7 @@ export default function AdminPaymentsPage() {
     <div>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Payments</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every payment on Agrobaba (via Flutterwave), with verification and refunds.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every payment on AgroBaba (via Flutterwave), with verification and refunds.</p>
       </div>
 
       {analytics && (

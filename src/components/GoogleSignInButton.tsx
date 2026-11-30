@@ -339,7 +339,7 @@ export function GoogleSignInButton({
                 <i className="fa-solid fa-link"></i>
               </div>
               <h3 id={titleId} style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
-                Link Your Account
+                Link your account
               </h3>
             </div>
 
@@ -369,7 +369,7 @@ export function GoogleSignInButton({
             <form onSubmit={handleLinkSubmit}>
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-                  Current Password
+                  Current password
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
@@ -445,7 +445,7 @@ export function GoogleSignInButton({
                 <i className="fa-solid fa-shield-halved"></i>
               </div>
               <h3 id={titleId} style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
-                Accept Terms & Conditions
+                Accept the terms and conditions
               </h3>
             </div>
 
@@ -482,7 +482,7 @@ export function GoogleSignInButton({
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={!modalTermsChecked}>
-                  Agree & Continue
+                  Agree and continue
                 </button>
               </div>
             </form>

@@ -42,7 +42,7 @@ export function CategorySidebar({ categories, sectionId, categoryId, onSelectSec
         onClick={() => { onSelectSection('all'); setExpanded(null); }}
       >
         <i className="fa-solid fa-border-all" aria-hidden="true"></i>
-        <span>All Listings</span>
+        <span>All listings</span>
       </button>
 
       {sections.map((section) => {

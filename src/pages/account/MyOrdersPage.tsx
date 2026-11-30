@@ -183,7 +183,7 @@ export default function MyOrdersPage() {
               icon="fa-box-open"
               title={filter === 'all' ? 'No orders yet' : 'No delivered orders yet'}
               action={filter === 'all'
-                ? <Link to="/shop" className="btn-primary">Browse the shop</Link>
+                ? <Link to="/shop" className="btn-primary">Browse the marketplace</Link>
                 : <button type="button" className="btn-outline" onClick={() => setFilter('all')}>Show all orders</button>}
             >
               {filter === 'all' ? 'When you buy from the shop, your orders and their delivery show here.' : 'Orders show here once they’re delivered.'}

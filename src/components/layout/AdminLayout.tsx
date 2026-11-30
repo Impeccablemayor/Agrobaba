@@ -125,7 +125,7 @@ export function AdminLayout() {
       <a href="#admin-main" className="skip-link">Skip to main content</a>
       {navOpen && <button type="button" className="admin-nav-backdrop" aria-label="Close menu" onClick={() => setNavOpen(false)} />}
       <aside className="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
-        <Link to="/admin" className="admin-sidebar-brand" aria-label="Agrobaba Admin Home">
+        <Link to="/admin" className="admin-sidebar-brand" aria-label="AgroBaba admin home">
           <img src="/agrobaba-logo.png" alt="AgroBaba" className="admin-brand-logo-img" />
           <span className="admin-sidebar-brand-tag">Admin</span>
         </Link>

@@ -109,7 +109,7 @@ export default function AdminOrdersPage() {
     <div>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Orders</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every order placed on Agrobaba, across all buyers and sellers.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every order placed on AgroBaba, across all buyers and sellers.</p>
       </div>
 
       {isLoading ? (

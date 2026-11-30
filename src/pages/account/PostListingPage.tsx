@@ -182,7 +182,7 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
           action={(
             <>
               <Link to="/demands/new" className="btn-primary">Post a demand</Link>
-              <Link to="/shop" className="btn-outline">Browse the shop</Link>
+              <Link to="/shop" className="btn-outline">Browse the marketplace</Link>
             </>
           )}
         >

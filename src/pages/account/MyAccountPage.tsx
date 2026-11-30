@@ -25,32 +25,32 @@ const QUICK_ACTIONS: Record<Role, { href: string; icon: string; label: string; s
     { href: '/account/post-listing', icon: 'fa-plus', label: 'Post produce', style: 'btn-primary' },
     { href: '/account/my-listings', icon: 'fa-list', label: 'My listings', style: 'btn-outline' },
     { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
-    { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
+    { href: '/demands/new', icon: 'fa-pen', label: 'Post a demand', style: 'btn-outline' },
     { href: '/account/my-sales', icon: 'fa-coins', label: 'My sales', style: 'btn-outline' },
   ],
   'agro-dealer': [
     { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a product', style: 'btn-primary' },
     { href: '/account/my-listings', icon: 'fa-list', label: 'My listings', style: 'btn-outline' },
     { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
-    { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
+    { href: '/demands/new', icon: 'fa-pen', label: 'Post a demand', style: 'btn-outline' },
     { href: '/account/my-sales', icon: 'fa-coins', label: 'My sales', style: 'btn-outline' },
   ],
   'service-provider': [
     { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a service', style: 'btn-primary' },
     { href: '/account/my-listings', icon: 'fa-list', label: 'My services', style: 'btn-outline' },
     { href: '/demands', icon: 'fa-clipboard-list', label: 'Browse demands', style: 'btn-outline' },
-    { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
+    { href: '/demands/new', icon: 'fa-pen', label: 'Post a demand', style: 'btn-outline' },
     { href: '/account/my-bookings', icon: 'fa-calendar-check', label: 'Bookings', style: 'btn-outline' },
   ],
   buyer: [
-    { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-primary' },
-    { href: '/shop', icon: 'fa-store', label: 'Browse the shop', style: 'btn-outline' },
+    { href: '/demands/new', icon: 'fa-pen', label: 'Post a demand', style: 'btn-primary' },
+    { href: '/shop', icon: 'fa-store', label: 'Browse the marketplace', style: 'btn-outline' },
     { href: '/account/my-orders', icon: 'fa-box', label: 'My orders', style: 'btn-outline' },
     { href: '/cart', icon: 'fa-cart-shopping', label: 'My cart', style: 'btn-outline' },
   ],
   admin: [
     { href: '/account/post-listing', icon: 'fa-plus', label: 'Post a listing', style: 'btn-primary' },
-    { href: '/demands/new', icon: 'fa-pen', label: 'Post a Demand', style: 'btn-outline' },
+    { href: '/demands/new', icon: 'fa-pen', label: 'Post a demand', style: 'btn-outline' },
     { href: '/admin/orders', icon: 'fa-receipt', label: 'Review orders', style: 'btn-outline' },
     { href: '/admin/flash-sales', icon: 'fa-fire', label: 'Flash sales', style: 'btn-outline' },
     { href: '/admin/coupons', icon: 'fa-tag', label: 'Coupons', style: 'btn-outline' },
@@ -209,7 +209,7 @@ export default function MyAccountPage() {
             title="Nothing here yet"
             action={(
               <>
-                <Link to="/shop" className="btn-secondary btn-sm">Browse the shop</Link>
+                <Link to="/shop" className="btn-secondary btn-sm">Browse the marketplace</Link>
                 <Link to="/demands" className="btn-outline btn-sm">View demands</Link>
               </>
             )}

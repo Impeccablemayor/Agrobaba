@@ -231,6 +231,9 @@ textarea {
 .breadcrumb-item a {
   color: var(--primary);
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;   /* WCAG 2.5.8 target size (the flat category bar sits just above) */
 }
 
 .breadcrumb-item.active {

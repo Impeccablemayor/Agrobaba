@@ -95,6 +95,14 @@ export function getSectionIdByCode(categories: Category[], code: string): string
   return categories.find((c) => c.level === 1 && c.code === code)?.id;
 }
 
+/**
+ * Display name of a top-level section, from the database (the names the shop sidebar shows), so the
+ * header bar, footer and home page never drift from it. `fallback` is used until categories load.
+ */
+export function getSectionNameByCode(categories: Category[], code: string, fallback: string): string {
+  return categories.find((c) => c.level === 1 && c.code === code)?.name || fallback;
+}
+
 /** Which top-level sections a role's "post a listing" form should default to / offer. */
 const ROLE_SECTIONS: Partial<Record<Role, string[]>> = {
   farmer: ['produce', 'value_added', 'livestock'],
