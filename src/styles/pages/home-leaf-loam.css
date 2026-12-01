@@ -294,6 +294,8 @@
   border-top: 6px solid var(--accent);
   color: #fff; padding: 40px 0;
 }
+/* The closing band sits directly on the footer (founder, 1 Dec 2026): drop the page-end gap on the home page only. */
+.main-content-area:has(> .hp) { padding-bottom: 0; }
 .hp-band-grid { display: grid; gap: 28px; }
 .hp-band-title { margin: 0 0 10px; font-size: clamp(24px, 5vw, 32px); font-weight: 800; color: #fff; letter-spacing: -0.015em; }
 .hp-band p { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: #E6F1EA; max-width: 58ch; }
