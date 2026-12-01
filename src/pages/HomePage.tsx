@@ -524,7 +524,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="hp-band-side">
-            <h3>Sourcing Specific Crops, Feeds, or Equipment?</h3>
+            <h2 className="hp-band-title">Sourcing Specific Crops, Feeds, or Equipment?</h2>
             <p>Post your exact requirements on the Demand Board. Verified farmers and suppliers will send you competitive quotes directly with no middleman hassle.</p>
             <Link to="/demands/new" className="hp-btn hp-btn-ghost-light">
               <i className="fa-solid fa-pen-to-square" aria-hidden="true"></i> Post a Buyer Demand

@@ -298,7 +298,6 @@
 .hp-band-title { margin: 0 0 10px; font-size: clamp(24px, 5vw, 32px); font-weight: 800; color: #fff; letter-spacing: -0.015em; }
 .hp-band p { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: #E6F1EA; max-width: 58ch; }
 .hp-band-side { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
-.hp-band-side h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #fff; }
 
 /* ---------------- Breakpoints (mobile first) ---------------- */
 @media (min-width: 520px) {
@@ -319,7 +318,7 @@
   .hp-hero-media img { aspect-ratio: 21 / 9; }
   .hp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hp-step { padding: 30px 22px 26px; }
-  .hp-band-grid { grid-template-columns: 1.4fr 1fr; align-items: start; gap: 40px; }
+  .hp-band-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 40px; }
   .hp-band-side { padding-top: 0; padding-left: 32px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, 0.2); }
   .hp-hero-actions { display: flex; flex-wrap: wrap; }
 }
