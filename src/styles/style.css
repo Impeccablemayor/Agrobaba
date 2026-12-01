@@ -14,7 +14,6 @@
 @import './pages/home.css';
 @import './pages/shop.css';
 @import './pages/demands.css';
-@import './pages/cart-checkout.css';
 @import './pages/account.css';
 @import './pages/admin.css';
 @import './pages/auth.css';
@@ -22,3 +21,11 @@
 @import './pages/onboarding.css';
 @import './pages/info.css';
 @import './responsive.css';
+/* Leaf & Loam design system (redesign Batch 1): shared components site-wide, then homepage-only
+   styles. Imported last so they win over the legacy page CSS above. */
+@import './design-system.css';
+@import './pages/discovery.css';
+@import './pages/checkout.css';
+@import './pages/workspace.css';
+@import './pages/auth-screens.css';
+@import './pages/home-leaf-loam.css';

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useCategories } from '../../hooks/queries/useCategories';
-import { getSectionIdByCode } from '../../lib/categories';
+import { getSectionIdByCode, getSectionNameByCode } from '../../lib/categories';
 
 export function Footer() {
   const { data: categories = [] } = useCategories();
 
+  const name = (code: string, fallback: string) => getSectionNameByCode(categories, code, fallback);
   const sectionHref = (code: string) => {
     const id = getSectionIdByCode(categories, code);
     return id ? `/shop?categoryId=${encodeURIComponent(id)}` : '/shop';
@@ -16,16 +17,16 @@ export function Footer() {
         <div className="footer-grid">
           {/* Brand & Mission */}
           <div className="footer-brand-col">
-            <Link to="/" className="footer-brand-logo" aria-label="Agrobaba Home">
+            <Link to="/" className="footer-brand-logo" aria-label="AgroBaba home">
               <span className="footer-logo-badge">
                 <img src="/agrobaba-logo.png" alt="AgroBaba" className="footer-brand-logo-img" />
               </span>
             </Link>
             <p className="footer-tagline">
-              Connecting verified farmers, buyers, agro-dealers, and service providers across Nigeria. Direct agricultural commerce, transparent pricing, and secure trade.
+              Connecting farmers, agro-dealers, agricultural service providers and buyers across Nigeria. Direct agricultural trade with clear prices and quantities.
             </p>
             <div className="footer-trust-pill">
-              <i className="fa-solid fa-shield-halved"></i> Escrow Protected Transactions
+              <i className="fa-solid fa-lock"></i> Online payments processed by Flutterwave
             </div>
             <div className="footer-social-links">
               <a href="https://facebook.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">
@@ -37,7 +38,7 @@ export function Footer() {
               <a href="https://instagram.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
                 <i className="fa-brands fa-instagram"></i>
               </a>
-              <a href="https://wa.me/2347041512742" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp">
+              <a href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp">
                 <i className="fa-brands fa-whatsapp"></i>
               </a>
             </div>
@@ -45,13 +46,13 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="footer-col">
-            <h4>Marketplace</h4>
+            <h4>Explore</h4>
             <ul>
               <li><Link to="/"><i className="fa-solid fa-angle-right"></i> Home</Link></li>
-              <li><Link to="/shop"><i className="fa-solid fa-angle-right"></i> Browse Market</Link></li>
-              <li><Link to="/demands"><i className="fa-solid fa-angle-right"></i> Buyer Demand Board</Link></li>
-              <li><Link to="/services"><i className="fa-solid fa-angle-right"></i> Agricultural Services</Link></li>
-              <li><Link to="/register"><i className="fa-solid fa-angle-right"></i> Start Selling</Link></li>
+              <li><Link to="/shop"><i className="fa-solid fa-angle-right"></i> Marketplace</Link></li>
+              <li><Link to="/demands"><i className="fa-solid fa-angle-right"></i> Demand Board</Link></li>
+              <li><Link to="/services"><i className="fa-solid fa-angle-right"></i> Agricultural services</Link></li>
+              <li><Link to="/register"><i className="fa-solid fa-angle-right"></i> Start selling</Link></li>
             </ul>
           </div>
 
@@ -59,17 +60,17 @@ export function Footer() {
           <div className="footer-col">
             <h4>Categories</h4>
             <ul>
-              <li><Link to={sectionHref('produce')}><i className="fa-solid fa-angle-right"></i> Fresh Produce</Link></li>
-              <li><Link to={sectionHref('inputs')}><i className="fa-solid fa-angle-right"></i> Agro Inputs & Seeds</Link></li>
-              <li><Link to={sectionHref('livestock')}><i className="fa-solid fa-angle-right"></i> Livestock & Poultry</Link></li>
-              <li><Link to={sectionHref('equipment')}><i className="fa-solid fa-angle-right"></i> Farm Machinery & Tools</Link></li>
-              <li><Link to={sectionHref('services')}><i className="fa-solid fa-angle-right"></i> Agro Services</Link></li>
+              <li><Link to={sectionHref('produce')}><i className="fa-solid fa-angle-right"></i> {name('produce', 'Farm Produce')}</Link></li>
+              <li><Link to={sectionHref('inputs')}><i className="fa-solid fa-angle-right"></i> {name('inputs', 'Agro Inputs')}</Link></li>
+              <li><Link to={sectionHref('livestock')}><i className="fa-solid fa-angle-right"></i> {name('livestock', 'Livestock & Aquaculture')}</Link></li>
+              <li><Link to={sectionHref('equipment')}><i className="fa-solid fa-angle-right"></i> {name('equipment', 'Farm Equipment & Machinery')}</Link></li>
+              <li><Link to={sectionHref('services')}><i className="fa-solid fa-angle-right"></i> {name('services', 'Services')}</Link></li>
             </ul>
           </div>
 
           {/* Contact & Location */}
           <div className="footer-col">
-            <h4>Contact & Office</h4>
+            <h4>Contact</h4>
             <ul className="footer-contact-list">
               <li>
                 <i className="fa-solid fa-location-dot"></i>
@@ -77,15 +78,15 @@ export function Footer() {
               </li>
               <li>
                 <i className="fa-solid fa-envelope"></i>
-                <a href="mailto:Rsdofollybeefarms@gmail.com">Rsdofollybeefarms@gmail.com</a>
+                <a href="mailto:info@agro-baba.com">info@agro-baba.com</a>
               </li>
               <li>
                 <i className="fa-solid fa-phone"></i>
-                <a href="tel:+2347041512742">+234 704 151 2742</a>
+                <a href="tel:+2349112144007">0911 214 4007</a>
               </li>
               <li>
                 <i className="fa-brands fa-whatsapp"></i>
-                <a href="https://wa.me/2347041512742" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                <a href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </li>
             </ul>
           </div>
@@ -95,11 +96,11 @@ export function Footer() {
         <div className="footer-bottom-bar">
           <p>&copy; {new Date().getFullYear()} AgroBaba. All rights reserved.</p>
           <div className="footer-bottom-links">
-            <Link to="/about">About Us</Link>
+            <Link to="/about">About us</Link>
             <span className="dot-divider">&middot;</span>
-            <Link to="/contact">Help & Support</Link>
+            <Link to="/contact">Help and support</Link>
             <span className="dot-divider">&middot;</span>
-            <span>Empowering Nigerian Agriculture 🌱</span>
+            <span>Empowering Nigerian agriculture</span>
           </div>
         </div>
       </div>

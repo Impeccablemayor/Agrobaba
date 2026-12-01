@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCategories } from '../../hooks/queries/useCategories';
-import { getSectionIdByCode } from '../../lib/categories';
+import { getSectionIdByCode, getSectionNameByCode } from '../../lib/categories';
 import type { Category } from '../../types';
 
 interface CatLink {
@@ -12,6 +12,7 @@ interface CatLink {
 }
 
 function buildSectionLinks(categories: Category[]): CatLink[] {
+  const name = (code: string, fallback: string) => getSectionNameByCode(categories, code, fallback);
   const sectionHref = (code: string) => {
     const id = getSectionIdByCode(categories, code);
     return id ? `/shop?categoryId=${encodeURIComponent(id)}` : '/shop';
@@ -21,37 +22,37 @@ function buildSectionLinks(categories: Category[]): CatLink[] {
     {
       href: '/shop',
       icon: 'fa-border-all',
-      label: 'All Marketplace',
+      label: 'All listings',
       match: (p, s) => p === '/shop' && !s,
     },
     {
       href: sectionHref('produce'),
       icon: 'fa-wheat-awn',
-      label: 'Fresh Produce',
+      label: name('produce', 'Farm Produce'),
       match: (_p, s) => s.includes(`categoryId=${getSectionIdByCode(categories, 'produce') || '\0'}`),
     },
     {
       href: sectionHref('inputs'),
       icon: 'fa-flask',
-      label: 'Agro Inputs',
+      label: name('inputs', 'Agro Inputs'),
       match: (_p, s) => s.includes(`categoryId=${getSectionIdByCode(categories, 'inputs') || '\0'}`),
     },
     {
       href: sectionHref('livestock'),
       icon: 'fa-cow',
-      label: 'Livestock & Animals',
+      label: name('livestock', 'Livestock & Aquaculture'),
       match: (_p, s) => s.includes(`categoryId=${getSectionIdByCode(categories, 'livestock') || '\0'}`),
     },
     {
       href: sectionHref('equipment'),
       icon: 'fa-tractor',
-      label: 'Farm Equipment',
+      label: name('equipment', 'Farm Equipment & Machinery'),
       match: (_p, s) => s.includes(`categoryId=${getSectionIdByCode(categories, 'equipment') || '\0'}`),
     },
     {
       href: sectionHref('services'),
       icon: 'fa-hand-holding-medical',
-      label: 'Agro Services',
+      label: name('services', 'Services'),
       match: (_p, s) => s.includes(`categoryId=${getSectionIdByCode(categories, 'services') || '\0'}`),
     },
     {
@@ -112,12 +113,13 @@ export function CategoryBar() {
           {links.map((link) => {
             const isActive = link.match(location.pathname, location.search);
             return (
-              <li key={link.label} className="cat-pill-item">
+              <li key={link.label} className={`cat-pill-item ${link.href === '/demands' ? 'is-separate' : ''}`}>
                 <Link
                   to={link.href}
                   className={`cat-pill ${isActive ? 'active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
                 >
-                  <i className={`fa-solid ${link.icon}`}></i>
+                  <i className={`fa-solid ${link.icon}`} aria-hidden="true"></i>
                   <span>{link.label}</span>
                 </Link>
               </li>

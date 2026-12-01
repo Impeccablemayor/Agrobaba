@@ -1,4 +1,5 @@
 import { useAdminPersonalization } from '../../hooks/queries/useAdmin';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 
 function StatCard({ icon, color, value, label }: { icon: string; color: string; value: number | string; label: string }) {
@@ -32,7 +33,7 @@ export default function AdminPersonalizationPage() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Personalization</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>How the self-improving recommendation pipeline is actually behaving.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>How the self-improving recommendation pipeline is actually behaving.</p>
       </div>
 
       <div className="admin-stats-row">
@@ -49,7 +50,7 @@ export default function AdminPersonalizationPage() {
         {eventTypeRows.length === 0 ? (
           <p className="text-muted" style={{ fontSize: 12.5 }}>No behavior events recorded yet.</p>
         ) : (
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Event type</th><th>Count</th></tr></thead>
               <tbody>
@@ -61,7 +62,7 @@ export default function AdminPersonalizationPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
       </div>
 
@@ -72,7 +73,7 @@ export default function AdminPersonalizationPage() {
         {data.topCategoriesByInterest.length === 0 ? (
           <p className="text-muted" style={{ fontSize: 12.5 }}>No learned interest data yet.</p>
         ) : (
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Category</th><th>Total learned score</th></tr></thead>
               <tbody>
@@ -84,7 +85,7 @@ export default function AdminPersonalizationPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
       </div>
     </div>

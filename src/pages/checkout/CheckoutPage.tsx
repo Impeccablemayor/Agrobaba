@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
 import { StateCitySelect } from '../../components/StateCitySelect';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
@@ -29,7 +31,6 @@ export default function CheckoutPage() {
   phaseRef.current = phase;
   const isLive = () => phaseRef.current === 'live';
 
-  const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.contact || '');
   const [address, setAddress] = useState(user?.address || '');
   const [location, setLocation] = useState<LocationSelection>(() => {
@@ -41,7 +42,6 @@ export default function CheckoutPage() {
       cityName: prefill.cityName ?? null,
     };
   });
-  const [note, setNote] = useState('');
   const [fulfillmentType, setFulfillmentType] = useState<'SELLER_MANAGED' | 'AGROBABA_MANAGED'>('SELLER_MANAGED');
   const [deliveryPayment, setDeliveryPayment] = useState<'ONLINE' | 'ON_DELIVERY'>('ON_DELIVERY');
   // Each seller's own delivery fee (their delivery profile), for display only - the server
@@ -99,7 +99,7 @@ export default function CheckoutPage() {
           item.quantity
         );
         if (Math.abs(live - item.price) > 0.004) {
-          changed.push(`${item.name} (₦${formatPrice(live)})`);
+          changed.push(`${item.name} (now ${formatPrice(live)})`);
         }
         if (result.value.quantity != null && item.quantity > result.value.quantity) {
           shortages.push(`${item.name} (only ${result.value.quantity} left, you have ${item.quantity})`);
@@ -141,7 +141,7 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the cart's seller subtotals and state
   }, [quoteKey]);
 
-  if (loading) return null;
+  if (loading) return <div className="section co-page"><div className="container"><RowsSkeleton rows={4} label="Loading checkout…" /></div></div>;
   if (cart.length === 0 && !orderPlaced.current) return null;
 
   // Same rule as the server: the sale only (never delivery); a seller's own code only their items.
@@ -172,8 +172,8 @@ export default function CheckoutPage() {
 
   async function handlePlaceOrder() {
     if (placingOrder) return;
-    if (!name.trim() || !phone.trim() || !address.trim()) {
-      showToast('Please fill in your name, phone number and delivery address.', 'error');
+    if (!phone.trim() || !address.trim()) {
+      showToast('Please fill in your phone number and delivery address.', 'error');
       return;
     }
     if (!location.stateId) {
@@ -246,255 +246,215 @@ export default function CheckoutPage() {
     setPlacingOrder(false);
   }
 
+  const sellerCount = sellerGroups.length;
+
   return (
-    <div className="section">
+    <div className="section co-page">
       <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/cart">Cart</Link></li>
-            <li className="breadcrumb-item active">Checkout</li>
-          </ol>
-        </nav>
+        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} />
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Checkout</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Enter your delivery details to place the order.</p>
-        </div>
+        <header className="co-head">
+          <h1>Checkout</h1>
+          <p>Tell us where to deliver, choose how delivery works, then pay securely through Flutterwave.</p>
+        </header>
 
-          <div className="row g-4">
-          {priceChanges.length > 0 && (
-            <div className="col-12">
-              <div className="escrow-hint" style={{ borderColor: '#e0a800', background: 'var(--warning-soft)', color: 'var(--text)' }}>
-                <i className="fa-solid fa-triangle-exclamation" style={{ color: '#a06000' }}></i>
+        {(priceChanges.length > 0 || stockShortages.length > 0) && (
+          <div className="co-alerts">
+            {priceChanges.length > 0 && (
+              <p className="co-alert co-alert-warning" role="status">
+                <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                 <span>
-                  Some prices changed since you added them to your cart and the seller will charge
-                  the new amount: <strong>{priceChanges.join(', ')}</strong>.
+                  Some prices changed since you added them, and the seller will charge the new amount:{' '}
+                  <strong>{priceChanges.join(', ')}</strong>.
                 </span>
-              </div>
-            </div>
-          )}
-          {stockShortages.length > 0 && (
-            <div className="col-12">
-              <div className="escrow-hint" style={{ borderColor: '#d9534f', background: 'var(--danger-soft)', color: 'var(--text)' }}>
-                <i className="fa-solid fa-box-open" style={{ color: '#d9534f' }}></i>
+              </p>
+            )}
+            {stockShortages.length > 0 && (
+              <p className="co-alert co-alert-danger" role="alert">
+                <i className="fa-solid fa-box-open" aria-hidden="true"></i>
                 <span>
-                  These items no longer have enough stock for your order - please adjust quantities
-                  before placing it: <strong>{stockShortages.join('; ')}</strong>.
+                  Not enough stock for these items. Adjust the quantities in your <Link to="/cart">cart</Link> before placing the order:{' '}
+                  <strong>{stockShortages.join('; ')}</strong>.
                 </span>
-              </div>
-            </div>
-          )}
-          <div className="col-lg-8">
-            <div className="checkout-card">
-              <h3><i className="fa-solid fa-truck-fast"></i> Delivery Details</h3>
+              </p>
+            )}
+          </div>
+        )}
 
-              <div className="row">
-                <div className="col-md-6">
-                  <div className="field">
-                    <label>Full Name <span className="req">*</span></label>
-                    <input type="text" placeholder="e.g. Adewale Johnson" value={name} onChange={(e) => setName(e.target.value)} />
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="field">
-                    <label>Phone Number <span className="req">*</span></label>
-                    <input type="tel" placeholder="e.g. 08012345678" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                  </div>
-                </div>
+        <div className="co-layout">
+          <div className="co-main">
+            <section className="co-card" aria-labelledby="co-step-address">
+              <h2 id="co-step-address"><span className="co-step" aria-hidden="true">1</span> Delivery address</h2>
+              {user?.name && <p className="co-small co-ordering-as">Ordering as <strong>{user.name}</strong></p>}
+              <div className="form-group">
+                <label htmlFor="co-phone">Phone number <span className="label-required" aria-hidden="true">*</span></label>
+                <input
+                  id="co-phone" type="tel" inputMode="tel" autoComplete="tel" required aria-required="true"
+                  placeholder="e.g. 08012345678" value={phone} onChange={(e) => setPhone(e.target.value)}
+                  aria-describedby="co-phone-help"
+                />
+                <p className="form-help" id="co-phone-help">The person delivering may call this number.</p>
               </div>
-
-              <div className="field">
-                <label>Delivery Address <span className="req">*</span></label>
-                <textarea placeholder="House number, street, landmark..." value={address} onChange={(e) => setAddress(e.target.value)} />
-              </div>
-
-              <div className="row">
-                <StateCitySelect
-                  idPrefix="checkout"
-                  fieldClassName="field"
-                  wrapperClassName="col-md-6"
-                  initial={prefillFromUser(user)}
-                  onChange={setLocation}
+              <div className="form-group">
+                <label htmlFor="co-address">Street address <span className="label-required" aria-hidden="true">*</span></label>
+                <textarea
+                  id="co-address" rows={2} autoComplete="street-address" required aria-required="true"
+                  placeholder="House number, street, area, landmark" value={address} onChange={(e) => setAddress(e.target.value)}
                 />
               </div>
-
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label>Delivery Note <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span></label>
-                <textarea placeholder="Any special instructions for the seller or dispatch rider..." value={note} onChange={(e) => setNote(e.target.value)} />
+              <div className="co-grid-2">
+                <StateCitySelect
+                  idPrefix="checkout"
+                  fieldClassName="form-group"
+                  initial={prefillFromUser(user)}
+                  onChange={setLocation}
+                  required
+                  stateLabel="State"
+                  cityLabel="City / town"
+                />
               </div>
+            </section>
 
-              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
-                <label style={{ fontSize: 13, fontWeight: 700, display: 'block', marginBottom: 10 }}>
-                  <i className="fa-solid fa-truck-ramp-box" style={{ color: 'var(--primary)', marginRight: 6 }}></i>
-                  Delivery Coordination Method
+            <section className="co-card" aria-labelledby="co-step-delivery">
+              <h2 id="co-step-delivery"><span className="co-step" aria-hidden="true">2</span> Delivery</h2>
+              <fieldset className="co-options">
+                <legend className="visually-hidden">Who arranges delivery</legend>
+                <label className={`co-option${fulfillmentType === 'SELLER_MANAGED' ? ' is-selected' : ''}`}>
+                  <input
+                    type="radio" name="fulfillmentType" value="SELLER_MANAGED"
+                    checked={fulfillmentType === 'SELLER_MANAGED'} onChange={() => setFulfillmentType('SELLER_MANAGED')}
+                  />
+                  <span className="co-option-body">
+                    <span className="co-option-title"><i className="fa-solid fa-store" aria-hidden="true"></i> {sellerCount > 1 ? 'Sellers deliver' : 'Seller delivers'}</span>
+                    <span className="co-option-text">
+                      {sellerCount > 1 ? 'Each seller arranges delivery of their part with their own transport.' : 'The seller arranges delivery with their own transport.'}
+                    </span>
+                  </span>
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
-                  <div
-                    onClick={() => setFulfillmentType('SELLER_MANAGED')}
-                    style={{
-                      border: `2px solid ${fulfillmentType === 'SELLER_MANAGED' ? 'var(--primary)' : 'var(--border-mid)'}`,
-                      borderRadius: 10,
-                      padding: 14,
-                      cursor: 'pointer',
-                      background: fulfillmentType === 'SELLER_MANAGED' ? 'rgba(46, 125, 50, 0.06)' : 'var(--surface)',
-                      transition: 'all 0.18s ease'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 700, fontSize: 13 }}>
-                        <i className="fa-solid fa-store" style={{ marginRight: 6, color: 'var(--primary)' }}></i>
-                        Seller-Managed Delivery
-                      </span>
-                      <input
-                        type="radio"
-                        name="fulfillmentType"
-                        checked={fulfillmentType === 'SELLER_MANAGED'}
-                        onChange={() => setFulfillmentType('SELLER_MANAGED')}
-                      />
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>
-                      Seller coordinates delivery directly using their local transportation arrangement.
-                    </p>
-                  </div>
+                <label className={`co-option${fulfillmentType === 'AGROBABA_MANAGED' ? ' is-selected' : ''}`}>
+                  <input
+                    type="radio" name="fulfillmentType" value="AGROBABA_MANAGED"
+                    checked={fulfillmentType === 'AGROBABA_MANAGED'} onChange={() => setFulfillmentType('AGROBABA_MANAGED')}
+                  />
+                  <span className="co-option-body">
+                    <span className="co-option-title"><i className="fa-solid fa-truck-fast" aria-hidden="true"></i> AgroBaba-managed delivery</span>
+                    <span className="co-option-text">AgroBaba assigns a transporter. The delivery cost is confirmed once one is assigned and paid when your order arrives.</span>
+                  </span>
+                </label>
+              </fieldset>
 
-                  <div
-                    onClick={() => setFulfillmentType('AGROBABA_MANAGED')}
-                    style={{
-                      border: `2px solid ${fulfillmentType === 'AGROBABA_MANAGED' ? 'var(--primary)' : 'var(--border-mid)'}`,
-                      borderRadius: 10,
-                      padding: 14,
-                      cursor: 'pointer',
-                      background: fulfillmentType === 'AGROBABA_MANAGED' ? 'rgba(46, 125, 50, 0.06)' : 'var(--surface)',
-                      transition: 'all 0.18s ease'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 700, fontSize: 13 }}>
-                        <i className="fa-solid fa-shield-halved" style={{ marginRight: 6, color: 'var(--primary)' }}></i>
-                        AgroBaba-Managed Delivery
-                      </span>
-                      <input
-                        type="radio"
-                        name="fulfillmentType"
-                        checked={fulfillmentType === 'AGROBABA_MANAGED'}
-                        onChange={() => setFulfillmentType('AGROBABA_MANAGED')}
-                      />
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>
-                      Coordinated via AgroBaba's vetted transporter directory with admin oversight & tracking.
-                    </p>
-                  </div>
+              {coverageProblems.length > 0 && (
+                <div className="co-alert co-alert-warning" role="alert">
+                  <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  <span>
+                    {coverageProblems.map((p) => <span key={p} className="co-alert-line">{p}</span>)}
+                  </span>
                 </div>
-                {coverageProblems.length > 0 && (
-                  <div role="alert" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 8, background: 'var(--warning-soft)', border: '1px solid #e0a800', fontSize: 12.5 }}>
-                    {coverageProblems.map((p) => <div key={p}><i className="fa-solid fa-triangle-exclamation" style={{ color: '#a06000', marginRight: 6 }}></i>{p}</div>)}
-                  </div>
-                )}
-                {canPayDeliveryOnline ? (
-                  <div style={{ marginTop: 14 }}>
-                    <label style={{ fontSize: 13, fontWeight: 700, display: 'block', marginBottom: 8 }}>Delivery fee payment</label>
-                    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, marginBottom: 6 }}>
-                      <input type="radio" name="deliveryPayment" checked={deliveryPayment === 'ONLINE'} onChange={() => setDeliveryPayment('ONLINE')} style={{ marginTop: 3 }} />
-                      <span>Pay the seller&apos;s delivery fee now ({formatPrice(sellerDeliveryTotal)}) with your order</span>
-                    </label>
-                    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13 }}>
-                      <input type="radio" name="deliveryPayment" checked={deliveryPayment === 'ON_DELIVERY'} onChange={() => setDeliveryPayment('ON_DELIVERY')} style={{ marginTop: 3 }} />
-                      <span>Pay for delivery when my order arrives</span>
-                    </label>
-                  </div>
-                ) : (
-                  <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {fulfillmentType === 'AGROBABA_MANAGED'
-                      ? 'Delivery is paid when your order arrives. AgroBaba will confirm the cost once a transporter is assigned.'
-                      : 'Delivery is arranged with the seller and paid when your order arrives.'}
-                  </p>
-                )}
-              </div>
-            </div>
+              )}
+
+              {canPayDeliveryOnline ? (
+                <fieldset className="co-options co-options-compact">
+                  <legend>When do you pay for delivery?</legend>
+                  <label className={`co-option${deliveryPayment === 'ONLINE' ? ' is-selected' : ''}`}>
+                    <input type="radio" name="deliveryPayment" value="ONLINE" checked={deliveryPayment === 'ONLINE'} onChange={() => setDeliveryPayment('ONLINE')} />
+                    <span className="co-option-body">
+                      <span className="co-option-title">Pay now with my order</span>
+                      <span className="co-option-text">Adds the seller’s delivery fee of {formatPrice(sellerDeliveryTotal)} to this payment.</span>
+                    </span>
+                  </label>
+                  <label className={`co-option${deliveryPayment === 'ON_DELIVERY' ? ' is-selected' : ''}`}>
+                    <input type="radio" name="deliveryPayment" value="ON_DELIVERY" checked={deliveryPayment === 'ON_DELIVERY'} onChange={() => setDeliveryPayment('ON_DELIVERY')} />
+                    <span className="co-option-body">
+                      <span className="co-option-title">Pay when it arrives</span>
+                      <span className="co-option-text">Pay the delivery fee directly on arrival.</span>
+                    </span>
+                  </label>
+                </fieldset>
+              ) : (
+                <p className="co-small">
+                  {fulfillmentType === 'AGROBABA_MANAGED'
+                    ? 'Delivery is paid when your order arrives. AgroBaba will confirm the cost once a transporter is assigned.'
+                    : 'Delivery is arranged with the seller and paid when your order arrives.'}
+                </p>
+              )}
+            </section>
           </div>
 
-          <div className="col-lg-4">
-            <div className="summary-card">
-              <h3>Order Summary</h3>
-              <div className="summary-items">
-                {sellerGroups.map((group) => (
-                  <div key={group.sellerId} style={{ marginBottom: sellerGroups.length > 1 ? 10 : 0 }}>
-                    {sellerGroups.length > 1 && (
-                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
-                        <i className="fa-solid fa-store" style={{ color: 'var(--primary)' }}></i> {group.sellerName}
-                      </div>
-                    )}
+          <aside className="co-summary" aria-labelledby="co-summary-title">
+            <h2 id="co-summary-title"><span className="co-step" aria-hidden="true">3</span> Review and pay</h2>
+            <div className="co-summary-items">
+              {sellerGroups.map((group) => (
+                <div key={group.sellerId} className="co-summary-group">
+                  {sellerCount > 1 && <p className="co-summary-seller">From {group.sellerName}</p>}
+                  <ul>
                     {group.items.map((item) => (
-                      <div className="summary-line" key={item.id}>
-                        <span className="nm">{item.name} <span style={{ color: 'var(--muted)' }}>&times;{item.quantity}</span></span>
+                      <li key={item.id}>
+                        <span className="co-summary-name">{item.name} <span className="co-muted">× {item.quantity.toLocaleString()}</span></span>
                         <span>{formatPrice(item.price * item.quantity)}</span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                ))}
-              </div>
-              <div className="summary-row">
-                <span>Subtotal</span>
-                <span>{formatPrice(total)}</span>
-              </div>
-              <div className="summary-row">
-                <span>Delivery</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>
-                  {deliveryOnline > 0 ? formatPrice(deliveryOnline) : 'Pay on delivery'}
-                </span>
-              </div>
-
-              {appliedCoupon ? (
-                <div className="summary-row" style={{ color: 'var(--primary)' }}>
-                  <span>
-                    <i className="fa-solid fa-tag"></i> {appliedCoupon.code}{' '}
-                    <button
-                      onClick={() => { setAppliedCoupon(null); setCouponInput(''); }}
-                      style={{ background: 'none', border: 'none', color: 'var(--danger)', fontSize: 11, cursor: 'pointer', marginLeft: 4 }}
-                    >
-                      Remove
-                    </button>
-                  </span>
-                  <span>-{formatPrice(discountAmount)}</span>
+                  </ul>
                 </div>
-              ) : (
-                <div style={{ display: 'flex', gap: 8, margin: '12px 0' }}>
+              ))}
+            </div>
+
+            <dl className="co-rows">
+              <div><dt>Subtotal</dt><dd>{formatPrice(total)}</dd></div>
+              <div>
+                <dt>Delivery</dt>
+                <dd className={deliveryOnline > 0 ? undefined : 'co-muted'}>{deliveryOnline > 0 ? formatPrice(deliveryOnline) : 'Paid on arrival'}</dd>
+              </div>
+              {appliedCoupon && (
+                <div className="co-discount">
+                  <dt>
+                    Coupon {appliedCoupon.code}{' '}
+                    <button type="button" className="btn-link co-coupon-remove" onClick={() => { setAppliedCoupon(null); setCouponInput(''); }}>
+                      Remove<span className="visually-hidden"> coupon {appliedCoupon.code}</span>
+                    </button>
+                  </dt>
+                  <dd>−{formatPrice(discountAmount)}</dd>
+                </div>
+              )}
+              {collectionFee > 0 && (
+                <div><dt>Payment processing fee</dt><dd>{formatPrice(collectionFee)}</dd></div>
+              )}
+              <div className="co-total"><dt>Total to pay now</dt><dd>{formatPrice(finalTotal)}</dd></div>
+            </dl>
+
+            {!appliedCoupon && (
+              <div className="co-coupon">
+                <label htmlFor="co-coupon">Coupon code <span className="label-optional">(optional)</span></label>
+                <div className="co-coupon-row">
                   <input
-                    type="text" placeholder="Coupon code" value={couponInput}
+                    id="co-coupon" type="text" autoCapitalize="characters" autoComplete="off" value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    style={{ flex: 1, border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '8px 10px', fontSize: 12 }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleApplyCoupon(); } }}
                   />
-                  <button onClick={handleApplyCoupon} disabled={checkingCoupon} className="btn-outline btn-sm btn-inline">
+                  <button type="button" onClick={handleApplyCoupon} disabled={checkingCoupon || !couponInput.trim()} className="btn-outline">
                     {checkingCoupon ? 'Checking…' : 'Apply'}
                   </button>
                 </div>
-              )}
-
-              {collectionFee > 0 && (
-                <div className="summary-row">
-                  <span>Payment processing fee</span>
-                  <span>{formatPrice(collectionFee)}</span>
-                </div>
-              )}
-
-              <div className="summary-row total">
-                <span>Total</span>
-                <span>{formatPrice(finalTotal)}</span>
               </div>
+            )}
 
-              <button
-                onClick={handlePlaceOrder}
-                disabled={placingOrder || coverageProblems.length > 0}
-                className="btn-primary btn-inline"
-                style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}
-              >
-                {placingOrder && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
-                {placingOrder ? 'Placing Order…' : (<><i className="fa-solid fa-lock"></i> Place Order</>)}
-              </button>
-              <p className="pay-note"><i className="fa-solid fa-shield-halved"></i> Your order is placed securely with Agrobaba.</p>
-            </div>
-          </div>
+            <button
+              type="button"
+              onClick={handlePlaceOrder}
+              disabled={placingOrder || coverageProblems.length > 0}
+              className="btn-primary co-cta"
+            >
+              {placingOrder
+                ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Placing your order…</>
+                : <><i className="fa-solid fa-lock" aria-hidden="true"></i> Place order and pay {formatPrice(finalTotal)}</>}
+            </button>
+            {coverageProblems.length > 0 && (
+              <p className="co-small co-cta-why">Choose a delivery option that reaches your state to continue.</p>
+            )}
+            <ul className="co-assure">
+              <li><i className="fa-solid fa-lock" aria-hidden="true"></i> You’ll pay on Flutterwave’s secure page.</li>
+              <li><i className="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> AgroBaba holds your payment until you confirm your order.</li>
+            </ul>
+          </aside>
         </div>
       </div>
     </div>

@@ -1,14 +1,17 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 
 interface OtherFreeTextInputProps {
   values: string[];
   onChange: (values: string[]) => void;
   placeholder?: string;
+  /** Visible label for the text box (linked to it). */
+  label: string;
 }
 
 /** Shared "chip list + add your own" control - the one place "Other / Add your own" is
  *  implemented, reused everywhere the wizard needs it (enterprise/product/service/need lists). */
-export function OtherFreeTextInput({ values, onChange, placeholder = 'Add your own…' }: OtherFreeTextInputProps) {
+export function OtherFreeTextInput({ values, onChange, placeholder = 'Add your own…', label }: OtherFreeTextInputProps) {
+  const inputId = useId();
   const [draft, setDraft] = useState('');
 
   function addDraft() {
@@ -34,13 +37,14 @@ export function OtherFreeTextInput({ values, onChange, placeholder = 'Add your o
 
   return (
     <div>
+      <label className="onboard-other-label" htmlFor={inputId}>{label}</label>
       {values.length > 0 && (
         <div className="onboard-chiprow">
           {values.map((v) => (
             <span key={v} className="onboard-chip">
               {v}
               <button type="button" onClick={() => remove(v)} aria-label={`Remove ${v}`}>
-                <i className="fa-solid fa-xmark"></i>
+                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
               </button>
             </span>
           ))}
@@ -48,6 +52,7 @@ export function OtherFreeTextInput({ values, onChange, placeholder = 'Add your o
       )}
       <div className="onboard-addrow">
         <input
+          id={inputId}
           type="text"
           value={draft}
           placeholder={placeholder}
@@ -55,7 +60,7 @@ export function OtherFreeTextInput({ values, onChange, placeholder = 'Add your o
           onKeyDown={handleKeyDown}
         />
         <button type="button" className="btn-outline btn-sm btn-inline onboard-addbtn" onClick={addDraft}>
-          <i className="fa-solid fa-plus"></i> Add
+          <i className="fa-solid fa-plus" aria-hidden="true"></i> Add
         </button>
       </div>
     </div>

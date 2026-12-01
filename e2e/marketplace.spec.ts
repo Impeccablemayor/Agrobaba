@@ -8,12 +8,12 @@ test.describe('Marketplace & Cart User Flows', () => {
     const header = page.locator('.site-header');
     await expect(header).toBeVisible();
 
-    // Check hero heading
-    const heroHeading = page.locator('.hero-main-title');
+    // Check hero heading (the page's single h1)
+    const heroHeading = page.locator('h1');
     await expect(heroHeading).toBeVisible();
 
     // Check categories showcase
-    const categoryCards = page.locator('.category-feature-card');
+    const categoryCards = page.locator('.hp-cat');
     await expect(categoryCards.first()).toBeVisible();
   });
 
@@ -39,8 +39,8 @@ test.describe('Marketplace & Cart User Flows', () => {
     // ProtectedRoute redirects guest users to /login
     await expect(page).toHaveURL(/.*login/);
 
-    // Login prompt is rendered
-    const loginHeader = page.locator('h2');
+    // Login page's main heading is rendered
+    const loginHeader = page.getByRole('heading', { level: 1 });
     await expect(loginHeader).toBeVisible();
   });
 });

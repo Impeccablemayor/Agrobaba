@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
@@ -38,27 +39,30 @@ export default function PayoutAccountPage() {
       <ReadinessCard ready={r.ready} identityVerified={r.identityVerified} account={current} />
 
       {current && (
-        <div className="admin-drawer-section" style={{ margin: '0 0 16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <h4 style={{ margin: 0 }}>Your payout account</h4>
+        <div className="acct-form payout-current">
+          <div className="acct-section-head">
+            <h2>Your payout account</h2>
             <span className={`chip ${BANK_STATUS_CHIP[current.status]}`}>{BANK_STATUS_LABELS[current.status]}</span>
           </div>
-          <p style={{ fontSize: 15, fontWeight: 800, margin: '10px 0 2px' }}>{current.bankName} · <span style={{ fontFamily: 'monospace' }}>{current.maskedNumber}</span></p>
-          {current.accountName && <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>Name at the bank: {current.accountName}</p>}
+          <p className="payout-bank">{current.bankName} · <span className="ds-record-ref">{current.maskedNumber}</span></p>
+          {current.accountName && <p className="ds-record-sub">Name at the bank: {current.accountName}</p>}
           {current.status === 'PENDING_REVIEW' && (
-            <p style={{ fontSize: 13, marginTop: 8 }}>Our team is checking this account (usually within one working day). We&apos;ll notify you.</p>
+            <p className="ds-record-note">Our team is checking this account (usually within one working day). We&apos;ll notify you.</p>
           )}
           {!changing && current.status !== 'NEEDS_CONFIRMATION' && (
-            <button className="btn-outline btn-sm btn-inline" style={{ marginTop: 12 }} onClick={() => setChanging(true)}>Change account</button>
+            <div className="acct-form-actions"><button type="button" className="btn-outline" onClick={() => setChanging(true)}>Change account</button></div>
           )}
         </div>
       )}
 
       {current?.status === 'NEEDS_CONFIRMATION' && <ConfirmLegacy account={current} />}
       {lastRejected && (
-        <p className="chip chip-danger" style={{ display: 'block', whiteSpace: 'normal', marginBottom: 12 }}>
-          Your last account ({lastRejected.bankName} {lastRejected.maskedNumber}) was not accepted{lastRejected.reviewNote ? `: ${lastRejected.reviewNote}` : '.'}
-        </p>
+        <div className="ds-notice is-danger" role="note">
+          <i className="fa-solid fa-circle-exclamation ds-notice-icon" aria-hidden="true"></i>
+          <div className="ds-notice-body">
+            Your last account ({lastRejected.bankName} {lastRejected.maskedNumber}) was not accepted{lastRejected.reviewNote ? `: ${lastRejected.reviewNote}` : '.'}
+          </div>
+        </div>
       )}
 
       {showForm && current?.status !== 'NEEDS_CONFIRMATION' && (
@@ -67,17 +71,18 @@ export default function PayoutAccountPage() {
       )}
 
       {data.history.length > 0 && (
-        <div style={{ marginTop: 24 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 8 }}>History</h3>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+        <section className="acct-section" aria-labelledby="payout-history">
+          <h2 id="payout-history">History</h2>
+          <ul className="payout-history">
             {data.events.map((e) => (
-              <li key={e.id} style={{ fontSize: 13, borderBottom: '1px solid var(--border)', paddingBottom: 8 }}>
-                <strong>{BANK_EVENT_LABELS[e.event] ?? e.event}</strong> · <span style={{ color: 'var(--muted)' }}>{dateTime(e.createdAt)} · {e.actor}</span>
-                {e.details && <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>{e.details}</div>}
+              <li key={e.id}>
+                <strong>{BANK_EVENT_LABELS[e.event] ?? e.event}</strong>
+                <span className="ds-record-sub">{dateTime(e.createdAt)} · {e.actor}</span>
+                {e.details && <span className="payout-history-detail">{e.details}</span>}
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </Shell>
   );
@@ -85,16 +90,13 @@ export default function PayoutAccountPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="section">
-      <div className="container" style={{ maxWidth: 640 }}>
-        <Link to="/account" style={{ fontSize: 13 }}><i className="fa-solid fa-arrow-left"></i> My account</Link>
-        <h1 style={{ fontSize: 22, fontWeight: 900, margin: '8px 0 4px' }}>Payout account</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
-          The bank account AgroBaba pays your sales into. It must be in your name or your business&apos;s name.
-        </p>
-        {children}
-      </div>
-    </div>
+    <AccountLayout
+      title="Payout account"
+      description="The bank account AgroBaba pays your sales into. It must be in your name or your business’s name."
+      width="narrow"
+    >
+      {children}
+    </AccountLayout>
   );
 }
 
@@ -107,16 +109,21 @@ function ReadinessCard({ ready, identityVerified, account }: { ready: boolean; i
     steps.push({ done: false, label: <>Safety wait: payouts start after <strong>{dateTime(account.coolingOffUntil)}</strong></> });
   }
   return (
-    <div style={{ background: ready ? 'var(--primary-light)' : 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16 }}>
-      <p style={{ fontWeight: 800, margin: '0 0 8px' }}>
-        {ready ? <><i className="fa-solid fa-circle-check" style={{ color: 'var(--primary)' }}></i> You can receive payouts</>
-          : <><i className="fa-regular fa-clock" style={{ color: 'var(--accent)' }}></i> Before AgroBaba can pay you</>}
+    <div className={`ds-notice ${ready ? 'is-success' : 'is-warning'} payout-ready`} role="status">
+      <div className="ds-notice-body">
+      <p className="ds-notice-title">
+        {ready ? <><i className="fa-solid fa-circle-check" aria-hidden="true"></i> You can receive payouts</>
+          : <><i className="fa-regular fa-clock" aria-hidden="true"></i> Before AgroBaba can pay you</>}
       </p>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 4, fontSize: 13 }}>
+      <ol className="payout-steps">
         {steps.map((s, i) => (
-          <li key={i}><i className={`fa-solid ${s.done ? 'fa-check' : 'fa-circle-dot'}`} style={{ color: s.done ? 'var(--primary)' : 'var(--muted)', width: 18 }}></i>{s.label}</li>
+          <li key={i} className={s.done ? 'is-done' : undefined}>
+            <i className={`fa-solid ${s.done ? 'fa-circle-check' : 'fa-circle'}`} aria-hidden="true"></i>
+            <span>{s.done ? <span className="visually-hidden">Done: </span> : <span className="visually-hidden">To do: </span>}{s.label}</span>
+          </li>
         ))}
-      </ul>
+      </ol>
+      </div>
     </div>
   );
 }
@@ -130,7 +137,7 @@ function BankSelect({ value, onChange, id }: { value: string; onChange: (v: stri
         <option value="">{isLoading ? 'Loading banks…' : 'Choose your bank'}</option>
         {data?.banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
       </select>
-      {data && !data.available && <small style={{ color: 'var(--danger)' }}>We can&apos;t load the bank list right now. Please try again later.</small>}
+      {data && !data.available && <p className="form-error">We can&apos;t load the bank list right now. Please try again later.</p>}
     </div>
   );
 }
@@ -161,8 +168,9 @@ function AccountForm({ hours, isChange, onDone, onCancel }: { hours: number; isC
 
   const canSave = result && (result.found || !result.lookupAvailable);
   return (
-    <form onSubmit={check} className="admin-drawer-section" style={{ margin: 0 }}>
-      <h4>{isChange ? 'Change payout account' : 'Add your payout account'}</h4>
+    <form onSubmit={check} className="acct-form">
+      <h2>{isChange ? 'Change payout account' : 'Add your payout account'}</h2>
+      <p>We check the account name with your bank before saving.</p>
       <BankSelect id="pa-bank" value={bankCode} onChange={(v) => { setBankCode(v); setResult(null); }} />
       <div className="form-group">
         <label htmlFor="pa-number">Account number (10 digits)</label>
@@ -170,23 +178,23 @@ function AccountForm({ hours, isChange, onDone, onCancel }: { hours: number; isC
           onChange={(e) => { setNumber(cleanAccountNumber(e.target.value)); setResult(null); }} />
       </div>
       {!result && (
-        <button type="submit" className="btn-primary btn-inline" disabled={!valid || checking} style={{ width: '100%', justifyContent: 'center' }}>
+        <button type="submit" className="btn-primary w-100" disabled={!valid || checking}>
           {checking ? 'Checking with your bank…' : 'Check account'}
         </button>
       )}
       {result && (
-        <div role="status" style={{ marginTop: 4 }}>
-          {result.found && <p style={{ fontSize: 15, fontWeight: 800, margin: '0 0 4px' }}>{result.accountName}</p>}
-          <p style={{ fontSize: 13, color: result.found && result.matchesYou ? 'var(--primary)' : 'var(--danger)', margin: '0 0 12px' }}>{result.message}</p>
+        <div role="status" className={`payout-result ${result.found && result.matchesYou ? 'is-ok' : 'is-bad'}`}>
+          {result.found && <p className="payout-result-name">{result.accountName}</p>}
+          <p className="payout-result-msg">{result.message}</p>
           {canSave && (
-            <button type="button" className="btn-primary btn-inline" style={{ width: '100%', justifyContent: 'center' }} disabled={save.isPending}
+            <button type="button" className="btn-primary w-100" disabled={save.isPending}
               onClick={() => setConfirmOpen(true)}>
               {save.isPending ? 'Saving…' : 'Save payout account'}
             </button>
           )}
         </div>
       )}
-      {onCancel && <button type="button" className="btn-outline btn-sm btn-inline" style={{ marginTop: 10 }} onClick={onCancel}>Cancel</button>}
+      {onCancel && <div className="acct-form-actions"><button type="button" className="btn-outline" onClick={onCancel}>Cancel</button></div>}
       <ConfirmDialog
         open={confirmOpen}
         title={isChange ? 'Change your payout account?' : 'Save this payout account?'}
@@ -203,14 +211,14 @@ function ConfirmLegacy({ account }: { account: BankAccountView }) {
   const [bankCode, setBankCode] = useState('');
   const confirm = useConfirmLegacyBankAccount();
   return (
-    <div className="admin-drawer-section" style={{ margin: '0 0 16px' }}>
-      <h4>Please confirm your bank</h4>
-      <p style={{ fontSize: 13 }}>
+    <div className="acct-form">
+      <h2>Please confirm your bank</h2>
+      <p>
         You gave us account {account.maskedNumber} ({account.bankName}) on your verification form on {formatDate(account.createdAt)}.
         Choose the bank so we can check it. No waiting period applies.
       </p>
       <BankSelect id="pa-legacy-bank" value={bankCode} onChange={setBankCode} />
-      <button className="btn-primary btn-inline" style={{ width: '100%', justifyContent: 'center' }} disabled={!bankCode || confirm.isPending}
+      <button type="button" className="btn-primary w-100" disabled={!bankCode || confirm.isPending}
         onClick={() => void confirm.mutateAsync({ id: account.id, bankCode })}>
         {confirm.isPending ? 'Checking…' : 'Check with my bank'}
       </button>

@@ -22,7 +22,7 @@ interface MultiSingleSelectStepProps {
 export function MultiSingleSelectStep({ title, subtitle, questions, note }: MultiSingleSelectStepProps) {
   return (
     <div>
-      <h2 className="onboard-heading">{title}</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>{title}</h1>
       <p className="onboard-subheading">{subtitle}</p>
       {questions.map((q, i) => (
         <div key={q.label} style={i > 0 ? { marginTop: 24 } : undefined}>

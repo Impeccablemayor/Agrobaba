@@ -1,118 +1,113 @@
-/* ===================================================
-   AGROBABA — Comprehensive Design System & Stylesheet
-   Identity: Trust, Transparency, Dependable Nigerian Agro-Commerce
-   =================================================== */
+/* =====================================================================================
+   AGROBABA DESIGN TOKENS — "Leaf & Loam" (site-wide since redesign Batch 1, Nov 2026)
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
+   Source of truth: the approved homepage (feature/ui-ux-amber-experiment). Every value here was
+   measured for WCAG 2.2 AA; the numbers in comments are contrast ratios on white unless noted.
 
-/* ===== DESIGN SYSTEM TOKENS ===== */
+   Colour roles
+   - Green  = brand + primary actions, links, current selection.
+   - Amber  = secondary brand colour: medium/small actions, highlights, badges. ALWAYS with dark text
+              (#1A1A1A on #F4A11D = 8.26:1). Never amber text on white.
+   - Earth brown = depth and grounding (footer, supporting labels).
+   - Neutrals carry content; task screens stay restrained, the homepage can be bold.
+
+   Token NAMES are kept from the previous system so existing pages keep working; values changed.
+   Removed in Batch 1 (0 references in src): lime, sage, gold, terracotta, clay, cream, surface-warm,
+   surface-cream, gradient-*, radius-xs, transition-slow, text-inverse, border-focus, bg-subtle,
+   dark-surface, earth-subtle, primary-subtle duplicates.
+   Added: tokens that components already referenced but were never defined (--surface,
+   --border-light, --text-body, --bg-card, --*-soft, --shadow-xl, --text-heading, --text-h,
+   --text-dark, --sans, --mono, --heading, --code-bg). Their absence silently dropped borders and
+   backgrounds across the app.
+   ===================================================================================== */
+
 :root {
-  /* Brand Core Colors (Faithful to AgroBaba Logo) */
-  --primary:            #1B7D3F; /* AgroBaba Agricultural Green (fresh, vibrant, trustworthy) */
-  --primary-rgb:        27, 125, 63;
-  --primary-dark:       #135E2F; /* Forest Depth */
-  --primary-darker:     #0C3E1F;
-  --primary-light:      #EAF5EE; /* Soft botanical wash */
-  --primary-subtle:     #F3F9F5;
-  --accent:             #E86A17; /* Warm Harvest Orange / Sun-ripened Accent */
-  --accent-rgb:         232, 106, 23;
-  --accent-dark:        #B84D06; /* High-contrast warm orange for text and focus */
-  --accent-light:       #FFF3EB; /* Soft warm harvest wash */
-  --accent-subtle:      #FFF8F2;
-  --earth-brown:        #5A381E; /* Rich Fertile Soil / Logo "Baba" Brown */
-  --earth-brown-light:  #7D4E2A;
-  --earth-light:        #F7F2EB; /* Soft earthen neutral wash */
-  --earth-subtle:       #FAF6F0;
+  /* ---- Brand green ---- */
+  --primary:            #1B6B3A;   /* 6.54:1 — buttons, links, selection */
+  --primary-rgb:        27, 107, 58;
+  --primary-dark:       #144D2A;   /* hover / pressed; white text 9.88:1 */
+  --primary-darker:     #0E3A1F;
+  --primary-light:      #E8F5EE;   /* tints, chips; green text on it 5.83:1 */
+  --primary-subtle:     #F3FAF6;
 
-  /* Expanded Agricultural & Nature-Inspired Palette */
-  /* Fresh & Lime Green (Growth, Vitality, Fresh Produce) */
-  --lime:               #65A30D;
-  --lime-dark:          #4D7C0F;
-  --lime-light:         #F7FEE7;
-  --lime-subtle:        #ECFCCB;
-  --lime-border:        rgba(101, 163, 13, 0.25);
+  /* ---- Amber (secondary brand) ---- */
+  --accent:             #F4A11D;   /* fills only, dark text */
+  --accent-rgb:         244, 161, 29;
+  --accent-dark:        #D4880F;   /* amber hover fill; dark text 6.07:1 */
+  --accent-light:       #FFF8EE;   /* warm white */
+  --accent-soft:        #FFDFA3;   /* amber chips/tiles; dark text 13.5:1 */
+  --accent-wash:        #FFE3AD;   /* warm section ground */
+  --accent-ink:         #7A4C04;   /* amber-family TEXT: 6.2:1 on --accent-soft */
+  --warm-white:         #FFF8EE;
 
-  /* Soft Sage & Herbal Green (Foliage, Agro-Services, Balance) */
-  --sage:               #447B59;
-  --sage-dark:          #325B42;
-  --sage-light:         #EFF6F1;
-  --sage-subtle:        #E2ECE5;
-  --sage-border:        rgba(68, 123, 89, 0.22);
+  /* ---- Earth brown ---- */
+  --earth-brown:        #5A381E;   /* 10.4:1; white text on it 10.4:1 */
+  --earth-brown-light:  #7A5233;
+  --earth-light:        #F6F0EA;
 
-  /* Warm Cream, Ivory & Soft Earth Ground (Warmth, Natural Grain) */
-  --cream:              #FAF7F0;
-  --cream-subtle:       #FDFBF7;
-  --cream-border:       #EFE9DC;
-  --surface-warm:       #FAF8F4;
-  --surface-cream:      #F5EFEB;
-
-  /* Golden Harvest & Grain Accents (Ripe Crops, Wheat, Cereal) */
-  --gold:               #D97706;
-  --gold-dark:          #B45309;
-  --gold-light:         #FEF3C7;
-  --gold-subtle:        #FFFBEB;
-  --gold-border:        rgba(217, 119, 6, 0.22);
-
-  /* Terracotta & Clay Tones (Pottery, Fertile Red Earth, Sun-baked Soil) */
-  --terracotta:         #C2542D;
-  --terracotta-dark:    #9F3F1D;
-  --terracotta-light:   #FDF2EC;
-  --terracotta-subtle:  #FBE6DC;
-  --terracotta-border:  rgba(194, 84, 45, 0.22);
-  --clay:               #8C532B;
-  --clay-light:         #F8EFE8;
-
-  /* Agricultural Ambient Gradients */
-  --gradient-hero:      linear-gradient(175deg, #F2F7F3 0%, #FAF8F2 60%, #FFFFFF 100%);
-  --gradient-warm:      linear-gradient(135deg, #FAF7F0 0%, #F5F9F4 100%);
-  --gradient-meadow:    linear-gradient(135deg, #F0F7F2 0%, #E8F3EB 100%);
-  --gradient-harvest:   linear-gradient(135deg, #FFF9F2 0%, #FEF3C7 100%);
-  --gradient-flash:     linear-gradient(135deg, #FFF6EE 0%, #FFFDF9 50%, #F5FBF6 100%);
-
-  /* Neutrals & Surfaces */
+  /* ---- Neutrals ---- */
   --bg:                 #FFFFFF;
-  --bg-soft:            #F9FAF7; /* Warm white background with subtle natural warmth */
-  --bg-subtle:          #F0F4ED;
+  --bg-soft:            #FAFAFA;   /* app canvas behind cards */
+  --canvas:             #F3F3F1;   /* page background behind white panels (store-like, low glare); text on it: --text-secondary or darker */
+  --surface:            #FFFFFF;
+  --bg-card:            #FFFFFF;
   --surface-card:       #FFFFFF;
-  --dark:               #16241B; /* Botanical slate black */
-  --dark-surface:       #1D2E23;
+  --text:               #1A1A1A;   /* 17.4:1 */
+  --text-heading:       #1A1A1A;
+  --text-h:             #1A1A1A;
+  --text-dark:          #1A1A1A;
+  --heading:            #1A1A1A;
+  --text-secondary:     #374151;   /* 10.3:1 */
+  --text-body:          #374151;
+  --muted:              #6B7280;   /* 4.83:1 (4.63:1 on --bg-soft) — never on green tints */
+  --dark:               #1A1A1A;
+  --border-light:       #F0F0F0;   /* dividers */
+  --border:             #E5E7EB;   /* card outlines */
+  --border-mid:         #E5E7EB;
+  --border-field:       #868B93;   /* form-field outlines: 3.43:1 (WCAG 1.4.11) */
+  --code-bg:            #F3F4F6;
 
-  /* Typography Colors */
-  --text:               #1F2E24; /* Deep botanical charcoal */
-  --text-secondary:     #4A5A51; /* Readable slate green */
-  --muted:              #6E7E74; /* Subdued info */
-  --text-inverse:       #FFFFFF;
+  /* ---- Semantic (kept apart from the amber accent) ---- */
+  --success:            #15803D;   /* 5.02:1 */
+  --success-light:      #ECF8F0;
+  --success-soft:       #ECF8F0;
+  --warning:            #B45309;   /* 5.02:1 — not the brand amber */
+  --warning-light:      #FFF7E8;
+  --warning-soft:       #FFF7E8;
+  --danger:             #DC2626;   /* 4.83:1 */
+  --danger-light:       #FEF2F2;
+  --danger-soft:        #FEF2F2;
+  --info:               #5A381E;   /* informational notes use earth brown, no extra hue */
+  --info-light:         #F6F0EA;
 
-  /* Borders & Dividers */
-  --border:             #E1E7DF;
-  --border-mid:         #CFDACC;
-  --border-focus:       var(--primary);
+  /* ---- Type ---- */
+  --font-sans:          'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --sans:               var(--font-sans);
+  --mono:               ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  /* Product scale (fixed, ratio ~1.2): 12 / 13 / 14 / 16 / 18 / 20 / 24 / 30 */
+  --fs-xs:              12px;      /* minimum, captions/badges */
+  --fs-sm:              13px;      /* meta */
+  --fs-md:              14px;      /* secondary UI text, table cells */
+  --fs-base:            16px;      /* body, inputs (no iOS zoom) */
+  --fs-lg:              18px;
+  --fs-xl:              20px;
+  --fs-2xl:             24px;
+  --fs-3xl:             30px;
 
-  /* Semantic Feedback */
-  --danger:             #D92D20;
-  --danger-light:       #FEF3F2;
-  --success:            #0E8345;
-  --success-light:      #ECFDF3;
-  --warning:            #E86A17;
-  --warning-light:      #FFF3EB;
-  --info:               #175CD3;
-  --info-light:         #EFF8FF;
+  /* ---- Shape & depth ---- */
+  --radius-sm:          8px;       /* buttons, inputs */
+  --radius:             12px;      /* cards */
+  --radius-md:          14px;
+  --radius-lg:          16px;      /* large panels, hero media */
+  --radius-full:        9999px;    /* pills, chips */
+  --shadow-sm:          0 1px 2px rgba(26, 26, 26, 0.06);
+  --shadow:             0 6px 18px -6px rgba(26, 26, 26, 0.14);
+  --shadow-md:          0 10px 24px -8px rgba(26, 26, 26, 0.16);
+  --shadow-lg:          0 18px 40px -12px rgba(26, 26, 26, 0.22);
+  --shadow-xl:          0 24px 56px -16px rgba(26, 26, 26, 0.28);
 
-  /* Radii */
-  --radius-xs:          4px;
-  --radius-sm:          8px;
-  --radius:             12px;
-  --radius-md:          16px;
-  --radius-lg:          20px;
-  --radius-full:        9999px;
-
-  /* Refined Elevation Shadows */
-  --shadow-sm:          0 1px 3px rgba(22, 36, 27, 0.06), 0 1px 2px rgba(22, 36, 27, 0.04);
-  --shadow:             0 4px 14px -2px rgba(22, 36, 27, 0.08), 0 2px 6px -2px rgba(22, 36, 27, 0.04);
-  --shadow-md:          0 8px 24px -4px rgba(22, 36, 27, 0.1), 0 4px 10px -2px rgba(22, 36, 27, 0.04);
-  --shadow-lg:          0 16px 36px -6px rgba(22, 36, 27, 0.12), 0 6px 14px -3px rgba(22, 36, 27, 0.06);
-
-  /* Transitions */
-  --transition:         all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow:    all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  /* ---- Interaction ---- */
+  --focus-ring:         0 0 0 3px rgba(var(--primary-rgb), 0.35);
+  --tap-min:            44px;
+  --transition:         background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, opacity .15s ease;
 }

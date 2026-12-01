@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { formatDate, formatPrice } from '../../lib/format';
@@ -25,7 +26,7 @@ export default function AdminLedgerPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Ledger</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 640 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 640 }}>
             Every payment, settlement, refund and payout as balanced debit/credit entries. Nothing here is ever
             edited or deleted; mistakes are corrected with reversing entries.
           </p>
@@ -86,24 +87,24 @@ function BalancesPanel() {
       </div>
 
       <h3 style={{ fontSize: 15, fontWeight: 800, margin: '4px 0 8px' }}>AgroBaba accounts</h3>
-      <div className="admin-table-wrap">
+      <TableScroll>
         <table className="admin-table">
           <thead><tr><th>Account</th><th>Kind</th><th style={{ textAlign: 'right' }}>Balance</th></tr></thead>
           <tbody>
             {platform.map((a) => (
               <tr key={a.id}>
-                <td><div style={{ fontWeight: 700 }}>{a.name}</div><div style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--muted)' }}>{a.code}</div></td>
+                <td><div style={{ fontWeight: 700 }}>{a.name}</div><div style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-secondary)' }}>{a.code}</div></td>
                 <td>{ACCOUNT_TYPE_LABELS[a.accountType]}</td>
                 <td style={{ textAlign: 'right', fontWeight: 700, color: a.balance < 0 ? 'var(--danger)' : undefined }}>{formatPrice(a.balance)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
 
       <h3 style={{ fontSize: 15, fontWeight: 800, margin: '20px 0 8px' }}>Sellers</h3>
-      {sellers.length === 0 ? <p style={{ color: 'var(--muted)', fontSize: 13 }}>No seller balances yet.</p> : (
-        <div className="admin-table-wrap">
+      {sellers.length === 0 ? <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>No seller balances yet.</p> : (
+        <TableScroll>
           <table className="admin-table">
             <thead><tr><th>Seller</th><th>Held</th><th>Under refund</th><th>Available</th><th>To recover</th></tr></thead>
             <tbody>
@@ -118,18 +119,18 @@ function BalancesPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
 
       {influencers.length > 0 && (
         <>
           <h3 style={{ fontSize: 15, fontWeight: 800, margin: '20px 0 8px' }}>Influencer commission owed</h3>
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Influencer</th><th style={{ textAlign: 'right' }}>Owed</th></tr></thead>
               <tbody>{influencers.map((a) => <tr key={a.id}><td>{a.ownerName ?? `#${a.ownerId}`}</td><td style={{ textAlign: 'right' }}>{formatPrice(a.balance)}</td></tr>)}</tbody>
             </table>
-          </div>
+          </TableScroll>
         </>
       )}
     </>
@@ -209,32 +210,32 @@ function TransactionCard({ t, onOpenOrder }: { t: LedgerTransactionView; onOpenO
           {!t.balanced && <span className="chip chip-danger" style={{ marginLeft: 6 }}>Unbalanced</span>}
           <span style={{ fontSize: 13, marginLeft: 8 }}>{t.description}</span>
         </span>
-        <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
           {formatDate(t.occurredAt)} · <strong style={{ color: 'var(--text)' }}>{formatPrice(t.amount)}</strong> <i className={`fa-solid fa-chevron-${open ? 'up' : 'down'}`}></i>
         </span>
       </button>
       {open && (
         <div style={{ marginTop: 10 }}>
-          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 6, fontFamily: 'monospace', wordBreak: 'break-all' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6, fontFamily: 'monospace', wordBreak: 'break-all' }}>
             {t.reference} · by {t.createdBy}
             {t.orderId != null && onOpenOrder && (
-              <> · <button type="button" onClick={() => onOpenOrder(t.orderId!)} style={{ fontSize: 11, background: 'none', border: 0, padding: 0, color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer' }}>{t.invoiceNumber ?? `order #${t.orderId}`}</button></>
+              <> · <button type="button" onClick={() => onOpenOrder(t.orderId!)} style={{ fontSize: 12, background: 'none', border: 0, padding: 0, color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer' }}>{t.invoiceNumber ?? `order #${t.orderId}`}</button></>
             )}
           </div>
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Account</th><th style={{ textAlign: 'right' }}>Debit</th><th style={{ textAlign: 'right' }}>Credit</th></tr></thead>
               <tbody>
                 {t.entries.map((e) => (
                   <tr key={e.id}>
-                    <td>{e.accountName}{e.ownerId != null && <span style={{ color: 'var(--muted)' }}> · {e.ownerType.toLowerCase()} #{e.ownerId}</span>}</td>
+                    <td>{e.accountName}{e.ownerId != null && <span style={{ color: 'var(--text-secondary)' }}> · {e.ownerType.toLowerCase()} #{e.ownerId}</span>}</td>
                     <td style={{ textAlign: 'right' }}>{e.direction === 'D' ? formatPrice(e.amount) : ''}</td>
                     <td style={{ textAlign: 'right' }}>{e.direction === 'C' ? formatPrice(e.amount) : ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </div>
       )}
     </div>
@@ -260,24 +261,24 @@ function ReportsPanel() {
           <>
             {data.unbalancedTransactions > 0 && <p className="chip chip-danger">{data.unbalancedTransactions} unbalanced transaction(s) - contact the lead developer.</p>}
             <h3 style={{ fontSize: 15, fontWeight: 800, margin: '4px 0 8px' }}>By transaction type</h3>
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead><tr><th>Type</th><th>Count</th><th style={{ textAlign: 'right' }}>Amount</th></tr></thead>
                 <tbody>
-                  {data.byType.length === 0 ? <tr><td colSpan={3} style={{ color: 'var(--muted)' }}>Nothing in this period.</td></tr>
+                  {data.byType.length === 0 ? <tr><td colSpan={3} style={{ color: 'var(--text-secondary)' }}>Nothing in this period.</td></tr>
                     : data.byType.map((r) => <tr key={r.type}><td>{TXN_TYPE_LABELS[r.type] ?? r.type}</td><td>{r.transactions}</td><td style={{ textAlign: 'right' }}>{formatPrice(r.amount)}</td></tr>)}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             <h3 style={{ fontSize: 15, fontWeight: 800, margin: '20px 0 8px' }}>Movement by account</h3>
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead><tr><th>Account</th><th style={{ textAlign: 'right' }}>Debits</th><th style={{ textAlign: 'right' }}>Credits</th></tr></thead>
                 <tbody>
                   {data.byAccount.map((r) => <tr key={r.code}><td>{r.name}</td><td style={{ textAlign: 'right' }}>{formatPrice(r.debits)}</td><td style={{ textAlign: 'right' }}>{formatPrice(r.credits)}</td></tr>)}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </>
         )}
     </>
@@ -296,7 +297,7 @@ function OrderPanel({ orderId, setOrderId }: { orderId: number | null; setOrderI
         <div className="form-group" style={{ margin: 0 }}><label htmlFor="o-id">Order ID</label><input id="o-id" inputMode="numeric" value={input} onChange={(e) => setInput(e.target.value)} /></div>
         <button type="submit" className="btn-primary btn-inline">Check</button>
       </form>
-      {orderId == null ? <p style={{ color: 'var(--muted)', fontSize: 13 }}>Enter an order ID to check that its payment, sellers&apos; shares and fees add up.</p>
+      {orderId == null ? <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Enter an order ID to check that its payment, sellers&apos; shares and fees add up.</p>
         : isLoading ? <PageLoadingSpinner message="Checking order…" />
         : isError || !data ? <ErrorState text={error instanceof Error ? error.message : 'Unable to check this order.'} />
         : (
@@ -321,18 +322,18 @@ function OrderPanel({ orderId, setOrderId }: { orderId: number | null; setOrderI
               {data.checks.map((c) => (
                 <li key={c.name} style={{ fontSize: 13 }}>
                   <i className={`fa-solid ${c.ok ? 'fa-circle-check' : 'fa-circle-exclamation'}`} style={{ color: c.ok ? 'var(--primary)' : 'var(--danger)', marginRight: 6 }}></i>
-                  <strong>{c.name}</strong> - <span style={{ color: 'var(--muted)' }}>{c.detail}</span>
+                  <strong>{c.name}</strong> - <span style={{ color: 'var(--text-secondary)' }}>{c.detail}</span>
                 </li>
               ))}
             </ul>
             {data.sellers.length > 0 && (
-              <div className="admin-table-wrap" style={{ marginBottom: 16 }}>
+              <TableScroll style={{ marginBottom: 16 }}>
                 <table className="admin-table">
                   <thead><tr><th>Seller part</th><th>Owed (after commission)</th><th>Held</th><th>Available</th><th>Paid out</th><th>To recover</th><th>Commission</th><th></th></tr></thead>
                   <tbody>
                     {data.sellers.map((s) => (
                       <tr key={s.sellerId}>
-                        <td><div style={{ fontWeight: 700 }}>{s.sellerName ?? `Seller #${s.sellerId}`}</div><div style={{ fontFamily: 'monospace', fontSize: 11 }}>{s.vendorOrderNumber}{s.commissionRate != null ? ` · ${s.commissionRate}%` : ''}</div></td>
+                        <td><div style={{ fontWeight: 700 }}>{s.sellerName ?? `Seller #${s.sellerId}`}</div><div style={{ fontFamily: 'monospace', fontSize: 12 }}>{s.vendorOrderNumber}{s.commissionRate != null ? ` · ${s.commissionRate}%` : ''}</div></td>
                         <td>{formatPrice(s.expectedNet)}</td>
                         <td>{formatPrice(s.held + s.underDispute)}</td>
                         <td>{formatPrice(s.available)}</td>
@@ -344,7 +345,7 @@ function OrderPanel({ orderId, setOrderId }: { orderId: number | null; setOrderI
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             )}
             <div style={{ display: 'grid', gap: 10 }}>{data.transactions.map((t) => <TransactionCard key={t.id} t={t} />)}</div>
           </>

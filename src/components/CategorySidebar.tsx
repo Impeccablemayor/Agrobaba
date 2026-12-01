@@ -33,14 +33,16 @@ export function CategorySidebar({ categories, sectionId, categoryId, onSelectSec
 
   return (
     <nav className="category-sidebar" aria-label="Shop categories">
-      <div className="category-sidebar-title">Categories</div>
+      <h2 className="category-sidebar-title">Categories</h2>
 
       <button
+        type="button"
         className={`category-sidebar-item ${sectionId === 'all' ? 'active' : ''}`}
+        aria-current={sectionId === 'all' ? 'true' : undefined}
         onClick={() => { onSelectSection('all'); setExpanded(null); }}
       >
-        <i className="fa-solid fa-border-all"></i>
-        <span>All Listings</span>
+        <i className="fa-solid fa-border-all" aria-hidden="true"></i>
+        <span>All listings</span>
       </button>
 
       {sections.map((section) => {
@@ -50,23 +52,27 @@ export function CategorySidebar({ categories, sectionId, categoryId, onSelectSec
         return (
           <div key={section.id} className="category-sidebar-group">
             <button
+              type="button"
               className={`category-sidebar-item ${isActiveSection ? 'active' : ''}`}
               onClick={() => toggleSection(section.id)}
-              aria-expanded={isExpanded}
+              aria-expanded={children.length > 0 ? isExpanded : undefined}
+              aria-current={isActiveSection && categoryId === 'all' ? 'true' : undefined}
             >
-              <i className={`fa-solid ${SECTION_ICONS[section.section] || 'fa-box'}`}></i>
+              <i className={`fa-solid ${SECTION_ICONS[section.section] || 'fa-box'}`} aria-hidden="true"></i>
               <span>{section.name}</span>
               {children.length > 0 && (
-                <i className={`fa-solid fa-chevron-down category-sidebar-chevron ${isExpanded ? 'open' : ''}`}></i>
+                <i className={`fa-solid fa-chevron-down category-sidebar-chevron ${isExpanded ? 'open' : ''}`} aria-hidden="true"></i>
               )}
             </button>
 
             {children.length > 0 && (
-              <div className={`category-sidebar-subitems ${isExpanded ? 'open' : ''}`}>
+              <div className={`category-sidebar-subitems ${isExpanded ? 'open' : ''}`} inert={!isExpanded}>
                 <div className="category-sidebar-subitems-inner">
                   {children.map((child) => (
                     <button
                       key={child.id}
+                      type="button"
+                      aria-current={categoryId === child.id ? 'true' : undefined}
                       className={`category-sidebar-subitem ${categoryId === child.id ? 'active' : ''}`}
                       onClick={() => onSelectCategory(section.id, child.id)}
                     >

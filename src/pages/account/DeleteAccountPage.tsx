@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -24,66 +25,56 @@ export default function DeleteAccountPage() {
   }
 
   return (
-    <div className="section">
-      <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item active">Delete Account</li>
-          </ol>
-        </nav>
-
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Delete Account</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Permanently remove your Agrobaba account and all associated data.</p>
-        </div>
-
-        <form
-          onSubmit={(e) => { e.preventDefault(); setConfirmOpen(true); }}
-          className="danger-card"
-        >
-          <h3><i className="fa-solid fa-triangle-exclamation"></i> This action cannot be undone</h3>
-          <p className="sub">Deleting your account will permanently remove:</p>
-
-          <ul className="warn-list">
-            <li>Your profile and login details</li>
-            <li>All your listings, produce and services</li>
-            <li>Your demands, orders and sales history</li>
-            <li>Your messages and conversations</li>
-          </ul>
-
-          <div className="field">
-            <label>Confirm your password <span className="req">*</span></label>
-            <input
-              type="password" placeholder="Enter your password to continue" autoComplete="current-password"
-              value={password} onChange={(e) => setPassword(e.target.value)}
-            />
+    <AccountLayout title="Delete account" description="Close your AgroBaba account. This can’t be undone." width="narrow">
+      <form onSubmit={(e) => { e.preventDefault(); setConfirmOpen(true); }} className="acct-form acct-danger">
+        <h2>What happens when you delete your account</h2>
+        <p>You can’t delete it while an order or a service booking is still in progress: finish or cancel those first.</p>
+        <div className="acct-delete-lists">
+          <div>
+            <h3>Removed</h3>
+            <ul>
+              <li>Your profile and sign-in details</li>
+              <li>Your listings and their photos</li>
+              <li>Your demands, quote requests and bookings</li>
+              <li>Your verification details</li>
+            </ul>
           </div>
-
-          <label className="ack">
-            <input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
-            <span>I understand this is permanent and I want to delete my Agrobaba account and all its data.</span>
-          </label>
-
-          <button type="submit" className="btn-danger-full" disabled={!acknowledged || !password}>
-            <i className="fa-solid fa-trash-can"></i> Permanently Delete My Account
+          <div>
+            <h3>Kept in AgroBaba’s records</h3>
+            <ul>
+              <li>Past orders and payments</li>
+              <li>Messages and reviews</li>
+            </ul>
+          </div>
+        </div>
+        <div className="form-group">
+          <label htmlFor="da-password">Your password</label>
+          <input
+            id="da-password" type="password" autoComplete="current-password" required
+            value={password} onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <label className="acct-check" htmlFor="da-ack">
+          <input id="da-ack" type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
+          <span>I understand this is permanent and I want to delete my AgroBaba account.</span>
+        </label>
+        <div className="acct-form-actions">
+          <button type="submit" className="btn-danger" disabled={!acknowledged || !password}>
+            <i className="fa-solid fa-trash-can" aria-hidden="true"></i> Delete my account
           </button>
-        </form>
-
-        <Link to="/account" className="cancel-link"><i className="fa-solid fa-arrow-left"></i> No, take me back to my account</Link>
-      </div>
-
+          <Link to="/account" className="btn-outline">Keep my account</Link>
+        </div>
+      </form>
       <ConfirmDialog
         open={confirmOpen}
-        title="Permanently delete your account?"
-        message="This action will permanently remove your account, listings, orders, messages and all associated data. It cannot be undone."
-        confirmLabel="Delete My Account"
+        title="Delete your account for good?"
+        message="Your profile, listings, demands, quote requests and bookings will be removed. This can’t be undone."
+        confirmLabel="Delete my account"
         destructive
         busy={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
       />
-    </div>
+    </AccountLayout>
   );
 }

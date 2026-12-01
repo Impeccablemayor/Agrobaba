@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAdminCoupons } from '../../hooks/queries/useAdmin';
@@ -100,14 +101,14 @@ export default function AdminCouponsPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Coupon Codes</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Coupon codes</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             Influencer codes: the buyer gets a discount and the influencer earns a commission, both paid by AgroBaba.
             Discounts never apply to delivery. <Link to="/admin/influencers">Manage influencers</Link>
           </p>
         </div>
         <button className="btn-primary btn-inline" onClick={() => setCreateOpen(true)}>
-          <i className="fa-solid fa-plus"></i> New Coupon
+          <i className="fa-solid fa-plus"></i> New coupon
         </button>
       </div>
 
@@ -116,8 +117,8 @@ export default function AdminCouponsPage() {
       ) : (
         <>
           <div className="admin-filters-row">
-            <input type="text" placeholder="Search by code…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}>
+            <input aria-label="Search code" type="text" placeholder="Search by code…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}>
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -130,7 +131,7 @@ export default function AdminCouponsPage() {
               <p>No coupons match this view.</p>
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead>
                   <tr><th>Code</th><th>Discount</th><th>Paid by</th><th>Uses</th><th>Expires</th><th>Status</th><th></th></tr>
@@ -147,7 +148,7 @@ export default function AdminCouponsPage() {
                             ? <>AgroBaba · {c.influencerName || `Influencer #${c.influencerId}`} earns {c.influencerRate}%</>
                             : 'AgroBaba'}
                       </td>
-                      <td>{c.usedCount}{c.maxUses ? ` / ${c.maxUses}` : ''}<div style={{ fontSize: 11, color: 'var(--muted)' }}>{c.maxUsesPerBuyer} per customer</div></td>
+                      <td>{c.usedCount}{c.maxUses ? ` / ${c.maxUses}` : ''}<div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{c.maxUsesPerBuyer} per customer</div></td>
                       <td>{c.expiresAt ? formatDate(c.expiresAt) : 'Never'}</td>
                       <td><span className={`chip ${c.active ? 'chip-success' : 'chip-neutral'}`}>{c.active ? 'Active' : 'Inactive'}</span></td>
                       <td>
@@ -160,7 +161,7 @@ export default function AdminCouponsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
         </>
       )}
@@ -169,7 +170,7 @@ export default function AdminCouponsPage() {
         <div className="admin-drawer-overlay" onClick={() => setCreateOpen(false)}>
           <div className="admin-drawer" onClick={(e) => e.stopPropagation()} style={{ width: 'min(460px, 100vw)' }}>
             <div className="admin-drawer-hdr">
-              <h3 style={{ fontSize: 16, fontWeight: 800 }}>New Coupon</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 800 }}>New coupon</h3>
               <button className="admin-drawer-close" aria-label="Close" onClick={() => setCreateOpen(false)}><i className="fa-solid fa-xmark"></i></button>
             </div>
 
@@ -311,7 +312,7 @@ function EditCouponDrawer({ coupon, onClose }: { coupon: Coupon; onClose: () => 
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, margin: '4px 0 14px' }}>
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active
         </label>
-        <p style={{ fontSize: 12, color: 'var(--muted)' }}>The discount and who pays for it can't change after creation - create a new code instead.</p>
+        <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>The discount and who pays for it can't change after creation - create a new code instead.</p>
         <button className="btn-primary btn-inline" disabled={update.isPending} onClick={() => void save()}>Save changes</button>
       </div>
     </div>

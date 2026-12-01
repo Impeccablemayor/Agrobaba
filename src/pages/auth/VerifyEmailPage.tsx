@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { AuthCard } from '../../components/auth/AuthLayout';
+import { Notice } from '../../components/ui/Notice';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   getVerificationStatus, resendVerificationOtp, verifyEmail, verifyEmailOtp,
@@ -153,208 +155,119 @@ export default function VerifyEmailPage() {
   // Render
   // ------------------------------------------------------------------
   if (mode === 'link') {
+    const ok = linkStatus === 'success';
+    const bad = linkStatus === 'error' || linkStatus === 'missing';
     return (
-      <div className="auth-page-container">
-        <div className="auth-single-card">
-          <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <i
-              className={
-                linkStatus === 'success' ? 'fa-solid fa-circle-check'
-                  : linkStatus === 'verifying' ? 'fa-solid fa-envelope-open-text'
-                    : 'fa-solid fa-circle-exclamation'
-              }
-              style={{
-                fontSize: 28,
-                color: linkStatus === 'error' || linkStatus === 'missing' ? 'var(--danger)' : 'var(--text)',
-                marginBottom: 10,
-                display: 'block',
-              }}
-            ></i>
-            <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>
-              {linkStatus === 'success' ? 'Email verified'
-                : linkStatus === 'verifying' ? 'Verifying your email…'
-                  : 'Verification problem'}
-            </h2>
-          </div>
+      <AuthCard
+        icon={ok ? 'fa-circle-check' : linkStatus === 'verifying' ? 'fa-envelope-open-text' : 'fa-circle-exclamation'}
+        tone={ok ? 'success' : bad ? 'danger' : 'default'}
+        title={ok ? 'Email verified' : linkStatus === 'verifying' ? 'Verifying your email…' : 'This link didn’t work'}
+      >
+        <p className="au-message" role="status">
+          {linkStatus === 'verifying' && 'Just a moment while we confirm your email address.'}
+          {ok && 'Your email address is confirmed and your account is active.'}
+          {linkStatus === 'missing' && 'This page opens from the link in your verification email, and that link is incomplete. Sign in to get a new code.'}
+          {linkStatus === 'error' && 'This verification link is invalid or has expired. Sign in to get a new code.'}
+        </p>
+        <Link to="/login" className={ok ? 'btn-primary w-100' : 'btn-outline w-100'}>{ok ? 'Sign in' : 'Back to sign in'}</Link>
+      </AuthCard>
+    );
+  }
 
-          {linkStatus === 'verifying' && (
-            <p style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>
-              Just a moment while we confirm your email address.
-            </p>
-          )}
-
-          {linkStatus === 'success' && (
-            <p style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>
-              Your email address is confirmed and your account is now fully active.
-            </p>
-          )}
-
-          {linkStatus === 'missing' && (
-            <p style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>
-              This page is opened from the link in your verification email, which is missing its token.
-              {' Please log in and request a new verification email.'}
-            </p>
-          )}
-
-          {linkStatus === 'error' && (
-            <p style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>
-              This verification link is invalid or has expired. Please log in and request a new verification email.
-            </p>
-          )}
-
-          <p className="form-footer">
-            <Link to="/login">Back to login</Link>
-          </p>
-        </div>
-      </div>
+  if (otpStatus === 'success') {
+    return (
+      <AuthCard icon="fa-circle-check" tone="success" title="Email verified">
+        <p className="au-message" role="status">Your email address is confirmed and your account is active. You can now sign in.</p>
+        <button type="button" className="btn-primary w-100" onClick={() => navigate('/login', { state: { email }, replace: true })}>
+          Continue to sign in
+        </button>
+      </AuthCard>
     );
   }
 
   return (
-    <div className="auth-page-container">
-      <div className="auth-single-card">
-        {otpStatus === 'success' ? (
-          <>
-            <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <i className="fa-solid fa-circle-check" style={{ fontSize: 28, color: 'var(--primary)', marginBottom: 10, display: 'block' }}></i>
-              <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>Email verified</h2>
-            </div>
-            <p style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center', marginBottom: 20 }}>
-              Your email address is confirmed and your account is fully active. You can now sign in.
+    <AuthCard
+      icon="fa-envelope-circle-check"
+      title="Verify your email"
+      description={email
+        ? <>Enter the 6-digit code we emailed to <strong>{email}</strong>. If you don’t have it, use Resend code.</>
+        : 'Enter the email you signed up with.'}
+    >
+      {notice && <Notice tone="info" role="status">{notice}</Notice>}
+
+      {!email && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = new FormData(e.currentTarget).get('email');
+            if (typeof value === 'string' && value.trim()) setEmail(value.trim().toLowerCase());
+          }}
+        >
+          <div className="form-group">
+            <label htmlFor="ve-email">Email address</label>
+            <input id="ve-email" type="email" inputMode="email" name="email" required autoComplete="email" />
+          </div>
+          <button type="submit" className="btn-primary w-100 au-submit">Continue</button>
+        </form>
+      )}
+
+      {email && (
+        <form onSubmit={handleVerify}>
+          <div
+            className="au-otp"
+            onPaste={handlePaste}
+            role="group"
+            aria-label={`${OTP_LENGTH}-digit verification code`}
+            aria-describedby={otpStatus === 'error' ? 've-otp-error' : undefined}
+          >
+            {Array.from({ length: OTP_LENGTH }, (_, i) => (
+              <input
+                key={i}
+                ref={(el) => { boxesRef.current[i] = el; }}
+                data-index={i}
+                className="otp-box"
+                type="text"
+                inputMode="numeric"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                maxLength={OTP_LENGTH}
+                aria-label={`Digit ${i + 1} of ${OTP_LENGTH}`}
+                aria-invalid={otpStatus === 'error' || undefined}
+                disabled={otpStatus === 'submitting' || otpStatus === 'checking-status'}
+                value={code[i] ?? ''}
+                onChange={(e) => handleBoxChange(i, e.target.value)}
+                onKeyDown={(e) => handleBoxKeyDown(i, e)}
+              />
+            ))}
+          </div>
+
+          {otpStatus === 'error' && (
+            <p role="alert" id="ve-otp-error" className="form-error au-otp-error">
+              That code is wrong or has expired. Check the digits and try again, or request a new code.
             </p>
-            <button type="button" className="btn-primary w-100" onClick={() => navigate('/login', { state: { email }, replace: true })}>
-              <i className="fa-solid fa-right-to-bracket"></i> Continue to login
+          )}
+
+          <button
+            type="submit"
+            className="btn-primary w-100 au-submit"
+            disabled={otpStatus === 'submitting' || otpStatus === 'checking-status' || !isCompleteOtp(code)}
+          >
+            {otpStatus === 'submitting' ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Verifying…</>
+              : otpStatus === 'checking-status' ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Checking…</>
+                : 'Verify email'}
+          </button>
+
+          <div className="au-row">
+            <button type="button" className="btn-link au-resend" onClick={handleResend} disabled={resending || cooling} aria-live="polite">
+              {resending ? 'Sending…' : cooling ? `Resend code in ${formatCooldown(remaining)}` : 'Resend code'}
             </button>
-          </>
-        ) : (
-          <>
-            <div style={{ textAlign: 'center', marginBottom: 20 }}>
-              <i className="fa-solid fa-envelope-circle-check" style={{ fontSize: 28, color: 'var(--primary)', marginBottom: 10, display: 'block' }}></i>
-              <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>Verify your email</h2>
-              <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>
-                {email
-                  ? <>We sent a 6-digit code to <strong>{email}</strong>. Enter it below to activate your account.</>
-                  : 'Enter the email you registered with and we will send a verification code.'}
-              </p>
-            </div>
+            <Link to="/login" className="au-link-small">Back to sign in</Link>
+          </div>
+        </form>
+      )}
 
-            {notice && (
-              <div
-                role="status"
-                style={{
-                  marginBottom: 16, padding: '10px 14px', borderRadius: 8, fontSize: 13,
-                  background: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--primary) 30%, transparent)',
-                }}
-              >
-                <i className="fa-solid fa-circle-info" style={{ color: 'var(--primary)', marginRight: 8 }}></i>
-                {notice}
-              </div>
-            )}
-
-            {!email && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const value = new FormData(e.currentTarget).get('email');
-                  if (typeof value === 'string' && value.trim()) setEmail(value.trim().toLowerCase());
-                }}
-                style={{ marginBottom: 16 }}
-              >
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <input type="email" name="email" required autoComplete="email" placeholder="you@example.com" />
-                </div>
-                <button type="submit" className="btn-primary w-100">
-                  <i className="fa-solid fa-paper-plane"></i> Send code
-                </button>
-              </form>
-            )}
-
-            {email && (
-              <form onSubmit={handleVerify}>
-                <div
-                  className="otp-inputs-wrapper"
-                  style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 16, width: '100%', maxWidth: '100%' }}
-                  onPaste={handlePaste}
-                  role="group"
-                  aria-label={`Enter the ${OTP_LENGTH}-digit verification code`}
-                >
-                  {Array.from({ length: OTP_LENGTH }, (_, i) => (
-                    <input
-                      key={i}
-                      ref={(el) => { boxesRef.current[i] = el; }}
-                      data-index={i}
-                      className="otp-box"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                      maxLength={OTP_LENGTH}
-                      aria-label={`Digit ${i + 1}`}
-                      disabled={otpStatus === 'submitting' || otpStatus === 'checking-status'}
-                      value={code[i] ?? ''}
-                      onChange={(e) => handleBoxChange(i, e.target.value)}
-                      onKeyDown={(e) => handleBoxKeyDown(i, e)}
-                      style={{
-                        width: '100%',
-                        maxWidth: 44,
-                        minWidth: 32,
-                        height: 52,
-                        textAlign: 'center',
-                        fontSize: 20,
-                        fontWeight: 700,
-                        borderRadius: 8,
-                        border: '1px solid var(--border, #d8dce3)',
-                        padding: 0,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {otpStatus === 'error' && (
-                  <p role="alert" style={{ fontSize: 12.5, color: 'var(--danger)', textAlign: 'center', marginBottom: 12 }}>
-                    Invalid or expired code. Check the digits and try again, or request a new code.
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  className="btn-primary w-100"
-                  disabled={otpStatus === 'submitting' || otpStatus === 'checking-status' || !isCompleteOtp(code)}
-                >
-                  {(otpStatus === 'submitting' || otpStatus === 'checking-status') && (
-                    <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                  )}
-                  {otpStatus === 'submitting' ? ' Verifying…'
-                    : otpStatus === 'checking-status' ? ' Checking…'
-                      : 'Verify email'}
-                </button>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-                  <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={resending || cooling}
-                    style={{
-                      background: 'none', border: 'none', padding: 0, cursor: (resending || cooling) ? 'default' : 'pointer',
-                      fontSize: 12.5, fontWeight: 600, color: cooling || resending ? 'var(--muted)' : 'var(--primary)',
-                    }}
-                  >
-                    {resending ? 'Sending…' : cooling ? `Resend code in ${formatCooldown(remaining)}` : 'Resend code'}
-                  </button>
-                  <Link to="/login" style={{ fontSize: 12.5 }}>Back to login</Link>
-                </div>
-              </form>
-            )}
-          </>
-        )}
-
-        {otpStatus !== 'success' && !email && (
-          <p className="form-footer">
-            Already verified? <Link to="/login">Log in here</Link>
-          </p>
-        )}
-      </div>
-    </div>
+      {!email && (
+        <p className="au-footer">Already verified? <Link to="/login">Sign in</Link></p>
+      )}
+    </AuthCard>
   );
 }

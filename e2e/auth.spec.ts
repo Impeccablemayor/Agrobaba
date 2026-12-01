@@ -4,8 +4,8 @@ test.describe('Authentication & Onboarding User Flows', () => {
   test('login page renders with email, password fields and navigation to register', async ({ page }) => {
     await page.goto('/login');
 
-    // Page title or brand heading
-    await expect(page.locator('h2')).toContainText(/Log In|Sign In|Welcome/i);
+    // The page's main heading
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Log In|Sign In|Welcome/i);
 
     // Form inputs
     const emailInput = page.locator('input[type="email"]');

@@ -1,4 +1,8 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useId, useState, type ChangeEvent, type FormEvent } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { Notice } from '../../components/ui/Notice';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
@@ -24,31 +28,23 @@ function StatusCard({ label, status, submittedAt, reviewedAt, note }: {
 }) {
   if (status === 'approved') {
     return (
-      <div style={{ background: 'var(--primary-light)', border: '1px solid #c8e6d4', borderRadius: 'var(--radius)', padding: 20, textAlign: 'center', marginBottom: 16 }}>
-        <i className="fa-solid fa-circle-check" style={{ fontSize: 26, color: 'var(--primary)', marginBottom: 8, display: 'block' }}></i>
-        <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>{label} approved</h3>
-        <p style={{ color: 'var(--muted)', fontSize: 12.5, margin: 0 }}>Approved {reviewedAt ? `on ${formatDate(reviewedAt)}` : ''}.</p>
-      </div>
+      <Notice tone="success" icon="fa-circle-check" title={`${label}: approved`} role="status">
+        Approved{reviewedAt ? ` on ${formatDate(reviewedAt)}` : ''}.
+      </Notice>
     );
   }
   if (status === 'pending') {
     return (
-      <div style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 20, textAlign: 'center', marginBottom: 16 }}>
-        <i className="fa-regular fa-clock" style={{ fontSize: 26, color: 'var(--accent)', marginBottom: 8, display: 'block' }}></i>
-        <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>{label} under review</h3>
-        <p style={{ color: 'var(--muted)', fontSize: 12.5, margin: 0 }}>Submitted {submittedAt ? formatDate(submittedAt) : ''}. We'll notify you once it's reviewed.</p>
-      </div>
+      <Notice tone="warning" icon="fa-clock" title={`${label}: under review`} role="status">
+        Sent{submittedAt ? ` on ${formatDate(submittedAt)}` : ''}. We’ll let you know once our team has checked it.
+      </Notice>
     );
   }
   if (status === 'rejected') {
     return (
-      <div style={{ background: 'var(--accent-light)', border: '1px solid var(--accent)', borderRadius: 'var(--radius)', padding: 20, marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <i className="fa-solid fa-circle-xmark" style={{ fontSize: 18, color: 'var(--danger)' }}></i>
-          <h3 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>{label} rejected</h3>
-        </div>
-        {note && <p style={{ color: 'var(--text-secondary)', fontSize: 12.5, margin: 0 }}>Reason: {note}</p>}
-      </div>
+      <Notice tone="danger" title={`${label}: not approved`}>
+        {note ? <>Reason: {note}. </> : null}Please correct the details below and send them again.
+      </Notice>
     );
   }
   return null;
@@ -57,6 +53,7 @@ function StatusCard({ label, status, submittedAt, reviewedAt, note }: {
 function FileField({ label, hint, required, value, onChange }: {
   label: string; hint: string; required?: boolean; value: string | null; onChange: (dataUrl: string) => void;
 }) {
+  const id = useId();
   async function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -66,13 +63,12 @@ function FileField({ label, hint, required, value, onChange }: {
     }
     onChange(await readFileAsDataUrl(file));
   }
-
   return (
     <div className="form-group">
-      <label>{label} {required && <span style={{ color: 'var(--danger)' }}>*</span>}</label>
-      <input type="file" accept="image/*,.pdf" required={required && !value} onChange={handleChange} />
-      <small style={{ fontSize: 11, color: 'var(--muted)' }}>{hint}</small>
-      {value && <p style={{ fontSize: 12, color: 'var(--primary)', marginTop: 6 }}><i className="fa-solid fa-circle-check"></i> File attached</p>}
+      <label htmlFor={id}>{label}{required ? null : <span className="label-optional"> (optional)</span>}</label>
+      <input id={id} type="file" accept="image/*,.pdf" required={required && !value} aria-describedby={`${id}-help`} onChange={handleChange} />
+      <p className="form-help" id={`${id}-help`}>{hint}</p>
+      {value && <p className="verify-attached"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> File attached</p>}
     </div>
   );
 }
@@ -125,14 +121,11 @@ export default function VerifyAccountPage() {
 
   if (user.role === 'buyer') {
     return (
-      <div className="section">
-        <div className="container" style={{ maxWidth: 640 }}>
-          <div className="empty-cart">
-            <i className="fa-solid fa-circle-info"></i>
-            <p>Buyers don't need account verification — it's only for farmers, dealers, and service-providers who sell on Agrobaba.</p>
-          </div>
-        </div>
-      </div>
+      <AccountLayout title="Verify account" width="narrow">
+        <EmptyState icon="fa-user-check" title="Buyers don’t need to verify">
+          Verification is for farmers, agro-dealers and service providers who sell on AgroBaba.
+        </EmptyState>
+      </AccountLayout>
     );
   }
 
@@ -161,142 +154,119 @@ export default function VerifyAccountPage() {
 
   if (loading) {
     return (
-      <div className="section"><div className="container">
-        <div className="empty-cart">
-          <i className="fa-solid fa-spinner" style={{ animation: 'spin 1s linear infinite' }}></i>
-          <p>Loading verification status…</p>
-        </div>
-      </div></div>
+      <AccountLayout title="Verify account" width="narrow">
+        <RowsSkeleton rows={3} label="Loading verification status…" />
+      </AccountLayout>
     );
   }
 
   const canEditIdentity = !status || status.status === 'unsubmitted' || status.status === 'rejected';
 
   return (
-    <div className="section">
-      <div className="container" style={{ maxWidth: 640 }}>
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item active">Verify Account</li>
-          </ol>
-        </nav>
+    <AccountLayout
+      title="Verify account"
+      description={<>Verifying your identity earns the <strong>Verified seller</strong> badge. A registered business (CAC) earns a separate <strong>Registered business</strong> badge. Our team reviews both.</>}
+      width="narrow"
+    >
+      <StatusCard label="Verified seller" status={status?.status || null} submittedAt={status?.submittedAt || null} reviewedAt={status?.reviewedAt || null} note={status?.note || null} />
+      {status?.businessStatus && (
+        <StatusCard label="Registered business" status={status.businessStatus} submittedAt={status.submittedAt} reviewedAt={status.businessReviewedAt} note={status.businessNote} />
+      )}
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Verify Your Account</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>
-            Identity verification earns the <strong>Verified Seller</strong> badge. Registering a business (CAC) earns
-            the separate <strong>Registered Business</strong> badge, shown alongside it. Both are reviewed by our team.
-          </p>
-        </div>
+      {canEditIdentity && (
+        <form onSubmit={handleSubmit} className="acct-form">
+          <h2>Your identity</h2>
+          <p>Required for every seller.</p>
+          <div className="form-group">
+            <label htmlFor="vf-id">Government ID number</label>
+            <input id="vf-id" type="text" required aria-describedby="vf-id-help" value={form.idNumber} onChange={(e) => set('idNumber', e.target.value)} />
+            <p className="form-help" id="vf-id-help">For example your NIN.</p>
+          </div>
+          <FileField label="Photo of your government ID" required hint="A clear photo or scan of your ID card, driver’s licence or passport. Up to 5 MB." value={form.governmentIdDocument || null} onChange={(v) => set('governmentIdDocument', v)} />
+          {isFarmer && (
+            <FileField label="Selfie" required hint="A clear photo of your face, to match with your ID. Up to 5 MB." value={form.selfieDocument || null} onChange={(v) => set('selfieDocument', v)} />
+          )}
 
-        <StatusCard label="Verified Seller" status={status?.status || null} submittedAt={status?.submittedAt || null} reviewedAt={status?.reviewedAt || null} note={status?.note || null} />
-        {status?.businessStatus && (
-          <StatusCard label="Registered Business" status={status.businessStatus} submittedAt={status.submittedAt} reviewedAt={status.businessReviewedAt} note={status.businessNote} />
-        )}
-
-        {canEditIdentity && (
-          <form onSubmit={handleSubmit} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 32 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 4 }}>Identity</h3>
-            <p className="sub" style={{ marginBottom: 16 }}>Required for everyone.</p>
-
-            <div className="form-group">
-              <label>Government-Issued ID Number <span style={{ color: 'var(--danger)' }}>*</span></label>
-              <input type="text" placeholder="e.g. NIN" required value={form.idNumber} onChange={(e) => set('idNumber', e.target.value)} />
-            </div>
-            <FileField label="Government-Issued ID" required hint="A clear photo or scan of your ID card, driver's license, or passport. Max 5MB." value={form.governmentIdDocument || null} onChange={(v) => set('governmentIdDocument', v)} />
-            {isFarmer && (
-              <FileField label="Selfie" required hint="A clear photo of your face, for identity matching. Max 5MB." value={form.selfieDocument || null} onChange={(v) => set('selfieDocument', v)} />
-            )}
-
-            {isFarmer && (
-              <>
-                <h3 style={{ fontSize: 14, fontWeight: 800, margin: '24px 0 4px' }}>Farm Details</h3>
-                <div className="form-group">
-                  <label>Farm Name <span style={{ color: 'var(--danger)' }}>*</span></label>
-                  <input type="text" placeholder="e.g. Adewale Farms" required value={form.farmName} onChange={(e) => set('farmName', e.target.value)} />
-                </div>
-                <div className="form-group">
-                  <label>Products / Crops or Livestock Produced</label>
-                  <textarea rows={2} placeholder="e.g. Maize, cassava, poultry" value={form.cropsOrLivestock} onChange={(e) => set('cropsOrLivestock', e.target.value)} />
-                </div>
-              </>
-            )}
-
-            {(isDealer || isProvider) && (
-              <>
-                <h3 style={{ fontSize: 14, fontWeight: 800, margin: '24px 0 4px' }}>Business Details</h3>
-                <div className="form-group">
-                  <label>Business Name <span style={{ color: 'var(--danger)' }}>*</span></label>
-                  <input type="text" placeholder="e.g. Adewale Agro Supplies Ltd" required value={form.businessName} onChange={(e) => set('businessName', e.target.value)} />
-                </div>
-                <div className="form-group">
-                  <label>{isDealer ? 'Business Address' : 'Business Address / Area of Operation'} <span style={{ color: 'var(--danger)' }}>*</span></label>
-                  <input type="text" placeholder="e.g. 12 Market Road, Ibadan" required value={form.businessAddress} onChange={(e) => set('businessAddress', e.target.value)} />
-                </div>
-              </>
-            )}
-
-            {isDealer && (
+          {isFarmer && (
+            <>
+              <hr className="acct-divider" />
+              <h2>Your farm</h2>
+              <p>Shown to our team only.</p>
               <div className="form-group">
-                <label>Product Categories Sold <span style={{ color: 'var(--danger)' }}>*</span></label>
-                <textarea rows={2} placeholder="e.g. Fertilizers, seeds, pesticides" required value={form.productCategoriesSold} onChange={(e) => set('productCategoriesSold', e.target.value)} />
+                <label htmlFor="vf-farm">Farm name</label>
+                <input id="vf-farm" type="text" placeholder="e.g. Adewale Farms" required value={form.farmName} onChange={(e) => set('farmName', e.target.value)} />
               </div>
-            )}
+              <div className="form-group">
+                <label htmlFor="vf-crops">What you grow or raise <span className="label-optional">(optional)</span></label>
+                <textarea id="vf-crops" rows={2} placeholder="e.g. Maize, cassava, poultry" value={form.cropsOrLivestock} onChange={(e) => set('cropsOrLivestock', e.target.value)} />
+              </div>
+            </>
+          )}
 
-            {isProvider && (
-              <>
-                <FileField label="Professional Certificates / Licenses" hint="Where applicable — e.g. veterinary license. Optional. Max 5MB." value={form.professionalCertificates || null} onChange={(v) => set('professionalCertificates', v)} />
-                <FileField label="Portfolio / Photos of Previous Work" hint="Optional, but recommended — helps buyers trust your work. Max 5MB." value={form.portfolioDocument || null} onChange={(v) => set('portfolioDocument', v)} />
-              </>
-            )}
-
-            <div style={{ margin: '24px 0 4px', padding: 12, background: 'var(--bg-soft)', borderRadius: 'var(--radius-sm)', fontSize: 13 }}>
-              <i className="fa-solid fa-building-columns" style={{ marginRight: 6 }}></i>
-              Bank details are now added on your <Link to="/account/payout-account">Payout account</Link> page, where your bank confirms the account name.
+          {(isDealer || isProvider) && (
+            <>
+              <hr className="acct-divider" />
+              <h2>Your business</h2>
+              <p>Shown to our team only.</p>
+              <div className="form-group">
+                <label htmlFor="vf-bname">Business name</label>
+                <input id="vf-bname" type="text" placeholder="e.g. Adewale Agro Supplies Ltd" required value={form.businessName} onChange={(e) => set('businessName', e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label htmlFor="vf-baddr">{isDealer ? 'Business address' : 'Business address or area you work in'}</label>
+                <input id="vf-baddr" type="text" placeholder="e.g. 12 Market Road, Ibadan" required value={form.businessAddress} onChange={(e) => set('businessAddress', e.target.value)} />
+              </div>
+            </>
+          )}
+          {isDealer && (
+            <div className="form-group">
+              <label htmlFor="vf-cats">What you sell</label>
+              <textarea id="vf-cats" rows={2} placeholder="e.g. Fertilizers, seeds, pesticides" required value={form.productCategoriesSold} onChange={(e) => set('productCategoriesSold', e.target.value)} />
             </div>
+          )}
+          {isProvider && (
+            <>
+              <FileField label="Professional certificates or licences" hint="Where they apply, e.g. a veterinary licence. Up to 5 MB." value={form.professionalCertificates || null} onChange={(v) => set('professionalCertificates', v)} />
+              <FileField label="Photos of previous work" hint="Recommended: helps customers trust your work. Up to 5 MB." value={form.portfolioDocument || null} onChange={(v) => set('portfolioDocument', v)} />
+            </>
+          )}
 
-            <div style={{ margin: '24px 0 4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: 14, fontWeight: 800, margin: 0 }}>Registered Business (Optional)</h3>
-              <button type="button" onClick={() => setShowCac((s) => !s)} className="btn-outline btn-sm btn-inline">
-                {showCac ? 'Remove' : 'Add CAC Details'}
-              </button>
-            </div>
-            <p className="sub" style={{ marginBottom: 12 }}>
-              Optional — registering your CAC-registered business earns a separate Registered Business badge, higher search
-              visibility, and eligibility for featured listings and future grants/financing programs. You can join and sell
-              on Agrobaba fully without it.
-            </p>
-            {showCac && (
-              <>
-                <div className="form-group">
-                  <label>CAC Registration Number</label>
-                  <input type="text" placeholder="e.g. RC1234567" value={form.cacNumber} onChange={(e) => set('cacNumber', e.target.value)} />
-                </div>
-                <FileField label="CAC Certificate" hint="A clear photo or scan of your CAC certificate. Max 5MB." value={form.cacDocument || null} onChange={(v) => set('cacDocument', v)} />
-              </>
-            )}
+          <Notice tone="info" icon="fa-building-columns">
+            Bank details are added on your <Link to="/account/payout-account">Payout account</Link> page, where your bank confirms the account name.
+          </Notice>
 
-            <div style={{ margin: '24px 0 16px', display: 'flex', gap: 10, alignItems: 'flex-start', background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 14 }}>
-              <input
-                type="checkbox" id="declaration" checked={form.declarationAccepted}
-                onChange={(e) => set('declarationAccepted', e.target.checked)}
-                style={{ marginTop: 3 }}
-              />
-              <label htmlFor="declaration" style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                I certify that all the information and documents provided are true and accurate. I understand that providing
-                false or misleading information may result in the rejection of my verification request, suspension of my
-                account, or permanent removal from the Agrobaba platform.
-              </label>
-            </div>
-
-            <button type="submit" className="btn-primary w-100" disabled={submitting}>
-              <i className="fa-solid fa-paper-plane"></i> {submitting ? 'Submitting…' : 'Submit for Review'}
+          <hr className="acct-divider" />
+          <div className="acct-section-head">
+            <h2>Registered business <span className="label-optional">(optional)</span></h2>
+            <button type="button" onClick={() => setShowCac((v) => !v)} className="btn-outline btn-sm" aria-expanded={showCac} aria-controls="vf-cac">
+              {showCac ? 'Remove CAC details' : 'Add CAC details'}
             </button>
-          </form>
-        )}
-      </div>
-    </div>
+          </div>
+          <p className="form-help verify-cac-help">
+            A CAC-registered business earns a separate Registered business badge on your listings. You can sell on AgroBaba fully without it.
+          </p>
+          {showCac && (
+            <div id="vf-cac">
+              <div className="form-group">
+                <label htmlFor="vf-cacno">CAC registration number</label>
+                <input id="vf-cacno" type="text" placeholder="e.g. RC1234567" value={form.cacNumber} onChange={(e) => set('cacNumber', e.target.value)} />
+              </div>
+              <FileField label="CAC certificate" hint="A clear photo or scan of your CAC certificate. Up to 5 MB." value={form.cacDocument || null} onChange={(v) => set('cacDocument', v)} />
+            </div>
+          )}
+
+          <label className="acct-check verify-declare" htmlFor="declaration">
+            <input type="checkbox" id="declaration" checked={form.declarationAccepted} onChange={(e) => set('declarationAccepted', e.target.checked)} />
+            <span>
+              I confirm that the information and documents I’ve given are true. I understand that false or misleading
+              information can lead to my request being rejected, my account being suspended, or removal from AgroBaba.
+            </span>
+          </label>
+          <button type="submit" className="btn-primary w-100" disabled={submitting}>
+            <i className="fa-solid fa-paper-plane" aria-hidden="true"></i> {submitting ? 'Sending…' : 'Send for review'}
+          </button>
+        </form>
+      )}
+    </AccountLayout>
   );
 }

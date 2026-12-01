@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
 import { Link, useNavigate } from 'react-router-dom';
 import { StateCitySelect } from '../../components/StateCitySelect';
 import { ListingImagePicker } from '../../components/ListingImagePicker';
@@ -23,7 +24,7 @@ const COMMON_INCLUSIONS: [string, string][] = [['labour', 'Labour'], ['equipment
 const UNITS = ['service', 'hour', 'day', 'session', 'animal', 'acre', 'hectare', 'trip', 'load', 'project', 'visit', 'other'];
 const ENGAGEMENTS: [ServiceEngagementMethod, string, string][] = [
   ['standard_booking', 'Book at my listed price', 'Customer sends the details and you confirm availability.'],
-  ['request_before_booking', 'Ask me before booking', 'You review each request before the customer pays.'],
+  ['request_before_booking', 'Ask me before booking', 'You review each request before confirming the booking.'],
   ['request_quote', 'Request a quote', 'Best when every job has a different scope or price.'],
 ];
 
@@ -158,18 +159,13 @@ export function ServiceListingForm({ user, existing }: { user: SafeUser; existin
   }
 
   return (
-    <div className="section"><div className="container" style={{ maxWidth: 820 }}>
-      <nav aria-label="breadcrumb"><ol className="breadcrumb">
-        <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-        <li className="breadcrumb-item"><Link to={isEdit ? '/account/my-listings' : '/account'}>{isEdit ? 'My Listings' : 'My Account'}</Link></li>
-        <li className="breadcrumb-item active">{isEdit ? 'Edit Service' : 'List a Service'}</li>
-      </ol></nav>
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>{isEdit ? 'Edit your service' : 'List your service'}</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 14 }}>Only the essentials are required. You can add more details now or later.</p>
-      </div>
-
-      <div className="service-listing-card">
+    <AccountLayout
+      title={isEdit ? 'Edit service' : 'Post a service'}
+      description="Only the essentials are required. You can add more details now or later."
+      crumbs={isEdit ? [{ label: 'My services', href: '/account/my-listings' }] : undefined}
+      width="narrow"
+    >
+      <div className="service-listing-card acct-form">
         <ListingImagePicker images={images} onChange={setImages} max={MAX_LISTING_IMAGES} label="Photos of your work (optional)" />
 
         <div className="form-group">
@@ -247,12 +243,12 @@ export function ServiceListingForm({ user, existing }: { user: SafeUser; existin
             <div className="form-group">
               <label>What is included?</label>
               <ChoiceChips options={COMMON_INCLUSIONS} values={form.inclusions} onChange={(v) => set('inclusions', v)} />
-              <input style={{ marginTop: 8 }} value={customInclusions} onChange={(e) => setCustomInclusions(e.target.value)} placeholder="Anything else? Separate items with commas" />
+              <input className="service-extra-input" aria-label="Other things included" value={customInclusions} onChange={(e) => setCustomInclusions(e.target.value)} placeholder="Anything else? Separate items with commas" />
             </div>
             <div className="form-group">
               <label>Equipment available</label>
               <ChoiceChips options={COMMON_EQUIPMENT} values={form.equipment} onChange={(v) => set('equipment', v)} />
-              <input style={{ marginTop: 8 }} value={customEquipment} onChange={(e) => setCustomEquipment(e.target.value)} placeholder="Other equipment, separated by commas" />
+              <input className="service-extra-input" aria-label="Other equipment" value={customEquipment} onChange={(e) => setCustomEquipment(e.target.value)} placeholder="Other equipment, separated by commas" />
             </div>
             <div className="row g-3">
               <div className="col-md-6"><div className="form-group"><label htmlFor="service-coverage">Coverage</label>
@@ -278,10 +274,10 @@ export function ServiceListingForm({ user, existing }: { user: SafeUser; existin
                       <option value="multiple_choice">Multiple choice</option><option value="date">Date</option><option value="location">Location</option>
                     </select>
                     <label><input type="checkbox" checked={r.required} onChange={(e) => updateRequirement(index, { required: e.target.checked })} /> Required</label>
-                    <button type="button" className="btn-outline btn-sm" onClick={() => set('requirements', form.requirements.filter((_, i) => i !== index))}>Remove</button>
+                    <button type="button" className="btn-outline btn-sm" onClick={() => set('requirements', form.requirements.filter((_, i) => i !== index))}>Remove<span className="visually-hidden"> question {index + 1}</span></button>
                   </div>
                   {r.answerType === 'multiple_choice' && (
-                    <input style={{ marginTop: 8 }} value={r.options.join(', ')} placeholder="At least two choices, separated by commas"
+                    <input className="service-extra-input" aria-label={`Choices for question ${index + 1}`} value={r.options.join(', ')} placeholder="At least two choices, separated by commas"
                       onChange={(e) => updateRequirement(index, { options: e.target.value.split(',').map((v) => v.trim()).filter(Boolean), allowOther: true })} />
                   )}
                 </div>
@@ -294,15 +290,15 @@ export function ServiceListingForm({ user, existing }: { user: SafeUser; existin
         <div className="service-listing-actions">
           {!isLive && (
             <button type="button" className="btn-outline btn-inline" disabled={saving} onClick={() => void save(false)}>
-              {saving ? 'Saving…' : 'Save Draft'}
+              {saving ? 'Saving…' : 'Save draft'}
             </button>
           )}
           <button type="button" className="btn-primary btn-inline" disabled={saving} onClick={() => void save(true)}>
-            <i className="fa-solid fa-paper-plane"></i> {saving ? 'Saving…' : isLive ? 'Save Changes' : 'Publish Service'}
+            <i className="fa-solid fa-paper-plane"></i> {saving ? 'Saving…' : isLive ? 'Save changes' : 'Publish service'}
           </button>
           <Link to={isEdit ? '/account/my-listings' : '/account'} className="btn-outline btn-inline">Cancel</Link>
         </div>
       </div>
-    </div></div>
+    </AccountLayout>
   );
 }

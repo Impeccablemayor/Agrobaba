@@ -18,12 +18,11 @@ export function ServiceAreaStep({
 }: ServiceAreaStepProps) {
   return (
     <div>
-      <h2 className="onboard-heading">Where do you provide services?</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>Where do you provide services?</h1>
       <p className="onboard-subheading">Pick the one that fits best.</p>
       <SingleTileSelect options={operatingAreaOptions} selected={operatingArea} onChange={onOperatingAreaChange} />
 
-      <label className="onboard-other-label">Specific towns, LGAs or states you serve (optional)</label>
-      <OtherFreeTextInput values={areaDetails} onChange={onAreaDetailsChange} placeholder="e.g. Ibadan, Oyo State" />
+      <OtherFreeTextInput label="Specific towns, LGAs or states you serve (optional)" values={areaDetails} onChange={onAreaDetailsChange} placeholder="e.g. Ibadan, Oyo State" />
     </div>
   );
 }

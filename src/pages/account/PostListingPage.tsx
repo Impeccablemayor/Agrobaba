@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { StateCitySelect } from '../../components/StateCitySelect';
 import { useAuth } from '../../contexts/AuthContext';
@@ -12,7 +15,6 @@ import { ServiceListingForm } from './ServiceListingForm';
 import { showToast } from '../../lib/toastBus';
 import { CategoryPicker } from '../../components/CategoryPicker';
 import { ListingImagePicker } from '../../components/ListingImagePicker';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { prefillFromUser, type LocationPrefill } from '../../lib/locationSelect';
 import { locationLine, type LocationSelection } from '../../lib/locations';
 import type { Product, ProductType, Role, SafeUser } from '../../types';
@@ -36,46 +38,46 @@ interface RoleConfig {
 const CONFIG: Partial<Record<Role, RoleConfig>> = {
   farmer: {
     type: 'produce',
-    pageTitle: 'Post Your Listing',
-    editTitle: 'Edit Your Listing',
+    pageTitle: 'Post a listing',
+    editTitle: 'Edit listing',
     subtitle: 'List your crops, livestock, fish or processed farm goods for buyers to find and purchase directly.',
     breadcrumb: 'Post Listing',
-    nameLabel: 'Listing Name',
+    nameLabel: 'Listing name',
     namePlaceholder: 'e.g. Fresh Tomatoes — Grade A, 50kg bag',
     priceLabel: 'Price (₦)',
     descLabel: 'Description',
     descPlaceholder: 'Describe your listing — variety or breed, grade, age/weight, harvest date, delivery options...',
-    submitLabel: 'Post Listing',
+    submitLabel: 'Publish listing',
     units: ['bag', 'kg', 'tonne', 'crate', 'basket', 'bundle', 'piece', 'litre', 'head', 'bird'],
     showSize: true,
   },
   'agro-dealer': {
     type: 'product',
-    pageTitle: 'Post Your Product',
-    editTitle: 'Edit Your Product',
+    pageTitle: 'Post a product',
+    editTitle: 'Edit product',
     subtitle: 'List your agro inputs, equipment, or supplies for farmers and buyers.',
     breadcrumb: 'Post Product',
-    nameLabel: 'Product Name',
+    nameLabel: 'Product name',
     namePlaceholder: 'e.g. NPK Fertilizer UREA 50kg — Premium Grade',
     priceLabel: 'Price (₦)',
-    descLabel: 'Product Description',
+    descLabel: 'Product description',
     descPlaceholder: 'Describe your product — brand, specifications, usage, certification...',
-    submitLabel: 'Post Product',
+    submitLabel: 'Publish product',
     units: ['bag', 'bottle', 'litre', 'kg', 'piece', 'unit', 'carton', 'set'],
     showSize: true,
   },
   admin: {
     type: 'product',
-    pageTitle: 'Post a Listing',
-    editTitle: 'Edit Listing',
+    pageTitle: 'Post a listing',
+    editTitle: 'Edit listing',
     subtitle: 'Posted under the Agrobaba Official store — your admin account stays private, buyers won’t see it’s you.',
     breadcrumb: 'Post Listing',
-    nameLabel: 'Listing Name',
+    nameLabel: 'Listing name',
     namePlaceholder: 'e.g. NPK Fertilizer UREA 50kg — Premium Grade',
     priceLabel: 'Price (₦)',
     descLabel: 'Description',
     descPlaceholder: 'Describe the listing — variety, specifications, usage, delivery options...',
-    submitLabel: 'Post Listing',
+    submitLabel: 'Publish listing',
     units: ['bag', 'bottle', 'litre', 'kg', 'piece', 'unit', 'carton', 'set', 'tonne', 'crate', 'basket', 'bundle', 'session', 'hour', 'day', 'acre', 'visit', 'project'],
     showSize: true,
   },
@@ -107,18 +109,22 @@ export default function PostListingPage() {
   if (!editing) return user.role === 'service-provider' ? <ServiceListingForm user={user} /> : <ListingForm user={user} />;
 
   if (productLoading || (isServiceEdit && serviceLoading)) {
-    return <PageLoadingSpinner message="Loading your listing…" />;
+    return (
+      <AccountLayout title="Edit listing" crumbs={[{ label: 'My listings', href: '/account/my-listings' }]} width="narrow">
+        <RowsSkeleton rows={4} label="Loading your listing…" />
+      </AccountLayout>
+    );
   }
   const canEdit = product && (String(product.sellerId) === String(user.id) || user.role === 'admin');
   if (!product || !canEdit || (isServiceEdit && !service)) {
     return (
-      <div className="section"><div className="container" style={{ maxWidth: 760 }}>
-        <div className="empty-cart">
-          <i className="fa-solid fa-lock"></i>
-          <p>{!product ? 'Listing not found.' : 'You can only edit your own listings.'}</p>
-          <Link to="/account/my-listings" className="btn-secondary btn-inline btn-sm">Back to My Listings</Link>
-        </div>
-      </div></div>
+      <AccountLayout title="Edit listing" crumbs={[{ label: 'My listings', href: '/account/my-listings' }]} width="narrow">
+        <EmptyState
+          icon={!product ? 'fa-box-open' : 'fa-lock'}
+          title={!product ? 'Listing not found' : 'You can only edit your own listings'}
+          action={<Link to="/account/my-listings" className="btn-primary">Back to my listings</Link>}
+        />
+      </AccountLayout>
     );
   }
   if (isServiceEdit) return <ServiceListingForm user={user} existing={service} />;
@@ -169,28 +175,20 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
 
   if (!CONFIG[roleForForm]) {
     return (
-      <div className="section">
-        <div className="container" style={{ maxWidth: 760 }}>
-          <nav aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-              <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-              <li className="breadcrumb-item active">Post Listing</li>
-            </ol>
-          </nav>
-          <div style={{ background: 'var(--accent-light)', border: '1px solid var(--accent)', borderRadius: 'var(--radius)', padding: 24, textAlign: 'center' }}>
-            <i className="fa-solid fa-circle-info" style={{ fontSize: 32, color: 'var(--accent)', marginBottom: 12, display: 'block' }}></i>
-            <h3 style={{ fontSize: 16, fontWeight: 800, marginBottom: 8 }}>You're registered as a Buyer</h3>
-            <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
-              Buyers post demands, not listings. Would you like to post a demand instead, or browse the shop?
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/demands/new" className="btn-primary btn-inline btn-sm"><i className="fa-solid fa-pen"></i> Post a Demand</Link>
-              <Link to="/shop" className="btn-outline btn-inline btn-sm"><i className="fa-solid fa-store"></i> Browse Shop</Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AccountLayout title="Post a listing" width="narrow">
+        <EmptyState
+          icon="fa-clipboard-list"
+          title="Buyers post demands, not listings"
+          action={(
+            <>
+              <Link to="/demands/new" className="btn-primary">Post a demand</Link>
+              <Link to="/shop" className="btn-outline">Browse the marketplace</Link>
+            </>
+          )}
+        >
+          Tell sellers what you need and they’ll respond with their listings.
+        </EmptyState>
+      </AccountLayout>
     );
   }
 
@@ -278,225 +276,182 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
     setSubmitting(false);
   }
 
-  const crumb = isEdit ? 'Edit Listing' : c.breadcrumb;
-
   return (
-    <div className="section">
-      <div className="container" style={{ maxWidth: 760 }}>
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to={isEdit ? '/account/my-listings' : '/account'}>{isEdit ? 'My Listings' : 'My Account'}</Link></li>
-            <li className="breadcrumb-item active">{crumb}</li>
-          </ol>
-        </nav>
+    <AccountLayout
+      title={isEdit ? c.editTitle : c.pageTitle}
+      description={isEdit ? `Update the details buyers see for “${existing!.name}”.` : c.subtitle}
+      crumbs={isEdit ? [{ label: 'My listings', href: '/account/my-listings' }] : undefined}
+      width="narrow"
+    >
+      <form onSubmit={handleSubmit} className="acct-form listing-form">
+        <h2>Photos and name</h2>
+        <p>Clear photos of the real item help buyers decide.</p>
+        <ListingImagePicker images={images} onChange={setImages} max={MAX_LISTING_IMAGES} label="Listing photos" />
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>{isEdit ? c.editTitle : c.pageTitle}</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>{isEdit ? `Update the details buyers see for "${existing!.name}".` : c.subtitle}</p>
+        <div className="form-group">
+          <label htmlFor="pl-name">{c.nameLabel}</label>
+          <input id="pl-name" type="text" placeholder={c.namePlaceholder} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
 
-        <form onSubmit={handleSubmit} className="listing-form" style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 32 }}>
-          <ListingImagePicker
-            images={images}
-            onChange={setImages}
-            max={MAX_LISTING_IMAGES}
-            label="Listing Photos"
-          />
-
+        {categoryLocked ? (
           <div className="form-group">
-            <label>{c.nameLabel} <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <input type="text" placeholder={c.namePlaceholder} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
+            <label htmlFor="pl-category">Category</label>
+            <input id="pl-category" type="text" value={existingCategoryName || '—'} disabled aria-describedby="pl-category-help" />
+            <p className="form-help" id="pl-category-help">The category can’t be changed after publishing. To list under another category, post a new listing.</p>
           </div>
+        ) : (
+          <CategoryPicker allowedSections={allowedSections} value={categoryId} onChange={setCategoryId} />
+        )}
 
-          {categoryLocked ? (
+        <hr className="acct-divider" />
+        <h2>Price and stock</h2>
+        <p>Buyers see the price per unit.</p>
+
+        {!isEdit && (
+          <label className="acct-check listing-negotiated" htmlFor="negotiated-check">
+            <input type="checkbox" id="negotiated-check" checked={negotiated} onChange={(e) => setNegotiated(e.target.checked)} />
+            <span>
+              <strong>Price on request</strong>
+              <span className="form-help">No fixed price: buyers ask you for a quote instead of buying directly.</span>
+            </span>
+          </label>
+        )}
+        {isEdit && negotiated && (
+          <p className="form-help">Price on request: buyers ask you for a quote. This can’t be switched to a fixed price after publishing.</p>
+        )}
+
+        <div className="acct-grid-2">
+          <div className="form-group">
+            <label htmlFor="pl-price">
+              {c.priceLabel}{negotiated && <span className="label-optional"> (optional guide price)</span>}
+            </label>
+            <input
+              id="pl-price" type="number" inputMode="decimal" min="0" placeholder={negotiated ? '' : 'e.g. 8500'}
+              required={!negotiated} value={price} onChange={(e) => setPrice(e.target.value)}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="pl-unit">Sold per</label>
+            <select id="pl-unit" value={effectiveUnit} onChange={(e) => setUnit(e.target.value)}>
+              {unitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="acct-grid-2">
+          <div className="form-group">
+            <label htmlFor="pl-qty">Quantity available</label>
+            <input id="pl-qty" type="number" inputMode="numeric" min="1" placeholder="e.g. 100" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+          </div>
+          {c.showSize && (
             <div className="form-group">
-              <label>Category</label>
-              <input type="text" value={existingCategoryName || '—'} disabled />
-              <small style={{ fontSize: 11, color: 'var(--muted)' }}>
-                The category can't be changed after publishing. To list under a different category, post a new listing.
-              </small>
+              <label htmlFor="pl-size">Size or package</label>
+              <input id="pl-size" type="text" placeholder="e.g. 50kg bag" maxLength={80} value={size} onChange={(e) => setSize(e.target.value)} />
             </div>
-          ) : (
-            <CategoryPicker allowedSections={allowedSections} value={categoryId} onChange={setCategoryId} />
           )}
+        </div>
+        <div className="form-group">
+          <label htmlFor="pl-discount">Discount (%) <span className="label-optional">(optional)</span></label>
+          <input id="pl-discount" type="number" inputMode="numeric" min="0" max="90" value={discount} onChange={(e) => setDiscount(e.target.value)} aria-describedby="pl-discount-help" />
+          <p className="form-help" id="pl-discount-help">Leave at 0 for no discount. Discounted items appear in Flash Deals.</p>
+        </div>
 
-          <div className="row g-3">
-            <div className="col-md-6">
+        {!isEdit && (
+          <details className="listing-more">
+            <summary>Bulk order rules <span className="label-optional">(optional)</span></summary>
+            <p className="form-help">For items sold in bulk with a minimum order, e.g. fingerlings sold 1,000 at a time. Leave blank for a simple listing.</p>
+            <div className="acct-grid-2">
               <div className="form-group">
-                <label>
-                  {c.priceLabel} {!negotiated && <span style={{ color: 'var(--danger)' }}>*</span>}
-                </label>
-                <input
-                  type="number" placeholder={negotiated ? 'Optional starting reference price' : 'e.g. 8500'} min="0"
-                  required={!negotiated} value={price} onChange={(e) => setPrice(e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-
-          {!isEdit && (
-            <div className="form-group" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-              <input
-                type="checkbox" id="negotiated-check" checked={negotiated}
-                onChange={(e) => setNegotiated(e.target.checked)}
-                style={{ width: 16, height: 16, marginTop: 3, flexShrink: 0 }}
-              />
-              <label htmlFor="negotiated-check" style={{ cursor: 'pointer', marginBottom: 0 }}>
-                This listing requires negotiation <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(no fixed price — buyers request a quote instead of buying directly)</span>
-              </label>
-            </div>
-          )}
-          {isEdit && negotiated && (
-            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: -4 }}>
-              <i className="fa-solid fa-comments-dollar"></i> Negotiated listing — buyers request a quote. This can't be switched to a fixed-price listing after publishing.
-            </p>
-          )}
-
-            <div className="row g-3">
-              <div className="col-md-6">
-                <div className="form-group">
-                  <label>Quantity Available</label>
-                  <input type="number" placeholder="e.g. 100" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                </div>
-              </div>
-              <div className="col-md-6">
-                <div className="form-group">
-                  <label>Unit</label>
-                  <select value={effectiveUnit} onChange={(e) => setUnit(e.target.value)}>
-                    {unitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-          {!isEdit && (
-          <div className="form-group">
-            <label>Order Rules <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span></label>
-            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: -4, marginBottom: 10 }}>
-              For products sold in bulk with a minimum order size (e.g. fingerlings sold 1,000 at a time) — leave blank for a simple listing.
-            </p>
-            <div className="row g-3">
-              <div className="col-md-3">
-                <select value={unitType} onChange={(e) => setUnitType(e.target.value)}>
-                  <option value="">No unit type</option>
+                <label htmlFor="pl-unittype">Unit type</label>
+                <select id="pl-unittype" value={unitType} onChange={(e) => setUnitType(e.target.value)}>
+                  <option value="">None</option>
                   {UNIT_TYPES.map((u: UnitType) => <option key={u} value={u}>{unitLabel(u)}</option>)}
                 </select>
               </div>
-              <div className="col-md-3">
-                <input type="number" placeholder="Min order" min="1" value={minOrderQuantity} onChange={(e) => setMinOrderQuantity(e.target.value)} />
+              <div className="form-group">
+                <label htmlFor="pl-step">Order in steps of</label>
+                <input id="pl-step" type="number" inputMode="numeric" min="1" value={incrementQuantity} onChange={(e) => setIncrementQuantity(e.target.value)} />
               </div>
-              <div className="col-md-3">
-                <input type="number" placeholder="Max order" min="1" value={maxOrderQuantity} onChange={(e) => setMaxOrderQuantity(e.target.value)} />
+              <div className="form-group">
+                <label htmlFor="pl-min">Minimum order</label>
+                <input id="pl-min" type="number" inputMode="numeric" min="1" value={minOrderQuantity} onChange={(e) => setMinOrderQuantity(e.target.value)} />
               </div>
-              <div className="col-md-3">
-                <input type="number" placeholder="Increment" min="1" value={incrementQuantity} onChange={(e) => setIncrementQuantity(e.target.value)} />
-              </div>
-            </div>
-          </div>
-          )}
-
-          {!isEdit && !negotiated && (
-          <div className="form-group">
-            <label>Price Tiers <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span></label>
-            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: -4, marginBottom: 10 }}>
-              Offer a lower price per unit at higher order quantities — each tier must be cheaper than the base price and the tier before it.
-            </p>
-            {priceTiers.map((tier, i) => (
-              <div className="row g-3" key={i} style={{ marginBottom: 8, alignItems: 'center' }}>
-                <div className="col-md-5">
-                  <input
-                    type="number" placeholder="At quantity" min="1"
-                    value={tier.minQuantity}
-                    onChange={(e) => updatePriceTierRow(i, 'minQuantity', e.target.value)}
-                  />
-                </div>
-                <div className="col-md-5">
-                  <input
-                    type="number" placeholder="Price per unit (₦)" min="0" step="0.01"
-                    value={tier.pricePerUnit}
-                    onChange={(e) => updatePriceTierRow(i, 'pricePerUnit', e.target.value)}
-                  />
-                </div>
-                <div className="col-md-2">
-                  <button type="button" className="btn-outline btn-inline btn-sm" onClick={() => removePriceTierRow(i)} style={{ width: '100%' }}>
-                    <i className="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-            ))}
-            <button type="button" className="btn-outline btn-inline btn-sm" onClick={addPriceTierRow}>
-              <i className="fa-solid fa-plus"></i> Add price tier
-            </button>
-          </div>
-          )}
-
-          {c.showSize && (
-            <div className="row g-3">
-              <div className="col-md-6">
-                <div className="form-group">
-                  <label>Size / Package</label>
-                  <input type="text" placeholder="e.g. 50kg bag" maxLength={80} value={size} onChange={(e) => setSize(e.target.value)} />
-                </div>
+              <div className="form-group">
+                <label htmlFor="pl-max">Maximum order</label>
+                <input id="pl-max" type="number" inputMode="numeric" min="1" value={maxOrderQuantity} onChange={(e) => setMaxOrderQuantity(e.target.value)} />
               </div>
             </div>
-          )}
-
-          <div className="row g-3">
-            <StateCitySelect
-              idPrefix="post-listing"
-              fieldClassName="form-group"
-              wrapperClassName="col-md-6"
-              initial={initialLocation}
-              required
-              cityLabel="City"
-              onChange={setLocation}
-            />
-          </div>
-
-            <div className="form-group">
-              <label>Discount % (optional)</label>
-              <input type="number" placeholder="e.g. 10 for 10% off" min="0" max="90" value={discount} onChange={(e) => setDiscount(e.target.value)} />
-              <small style={{ fontSize: 11, color: 'var(--muted)' }}>Leave at 0 for no discount. Discounted items appear in Flash Deals.</small>
-            </div>
-
-          <div className="form-group">
-            <label>{c.descLabel} <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <textarea rows={5} placeholder={c.descPlaceholder} required maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} />
-          </div>
-
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="submit" disabled={submitting} className="btn-primary" style={{ flex: 1 }}>
-              {submitting && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
-              {submitting
-                ? (isEdit ? 'Saving…' : 'Publishing…')
-                : (<><i className="fa-solid fa-check"></i> {isEdit ? 'Save Changes' : c.submitLabel}</>)}
-            </button>
-            <Link to={isEdit ? '/account/my-listings' : '/account'} className="btn-outline btn-inline" style={{ padding: '11px 24px' }}>Cancel</Link>
-          </div>
-        </form>
-
-        {!isEdit && (
-        <div style={{ marginTop: 20, background: 'var(--primary-light)', border: '1px solid #c8e6d4', borderRadius: 'var(--radius)', padding: 20 }}>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', marginBottom: 12 }}>
-            <i className="fa-solid fa-lightbulb"></i> Tips for a great listing
-          </h4>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {[
-              `Add up to ${MAX_LISTING_IMAGES} clear, well-lit photos of the actual item - different angles help buyers decide`,
-              'Pick the most specific category so buyers can find you in search and filters',
-              'Write a detailed, honest description to build trust',
-              'Price competitively — check similar listings in the shop',
-              'Respond quickly to messages to close more deals',
-            ].map((tip) => (
-              <li key={tip} style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <i className="fa-solid fa-check" style={{ color: 'var(--primary)', fontSize: 11 }}></i> {tip}
-              </li>
-            ))}
-          </ul>
-        </div>
+          </details>
         )}
-      </div>
-    </div>
+
+        {!isEdit && !negotiated && (
+          <details className="listing-more" open={priceTiers.length > 0}>
+            <summary>Bulk prices <span className="label-optional">(optional)</span></summary>
+            <p className="form-help">A lower price per unit for bigger orders. Each tier must be cheaper than the base price and the tier before it.</p>
+            {priceTiers.map((tier, i) => (
+              <fieldset className="listing-tier" key={i}>
+                <legend className="visually-hidden">Bulk price {i + 1}</legend>
+                <div className="form-group">
+                  <label htmlFor={`pl-tier-q-${i}`}>From quantity</label>
+                  <input id={`pl-tier-q-${i}`} type="number" inputMode="numeric" min="1" value={tier.minQuantity} onChange={(e) => updatePriceTierRow(i, 'minQuantity', e.target.value)} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor={`pl-tier-p-${i}`}>Price per unit (₦)</label>
+                  <input id={`pl-tier-p-${i}`} type="number" inputMode="decimal" min="0" step="0.01" value={tier.pricePerUnit} onChange={(e) => updatePriceTierRow(i, 'pricePerUnit', e.target.value)} />
+                </div>
+                <button type="button" className="btn-outline btn-sm acct-btn-danger listing-tier-remove" onClick={() => removePriceTierRow(i)}>
+                  Remove<span className="visually-hidden"> bulk price {i + 1}</span>
+                </button>
+              </fieldset>
+            ))}
+            <button type="button" className="btn-outline btn-sm" onClick={addPriceTierRow}>
+              <i className="fa-solid fa-plus" aria-hidden="true"></i> Add a bulk price
+            </button>
+          </details>
+        )}
+
+        <hr className="acct-divider" />
+        <h2>Location and description</h2>
+        <p>Where the item is, and what buyers should know.</p>
+        <div className="acct-grid-2">
+          <StateCitySelect
+            idPrefix="post-listing"
+            fieldClassName="form-group"
+            initial={initialLocation}
+            required
+            cityLabel="City"
+            onChange={setLocation}
+          />
+        </div>
+        <div className="form-group">
+          <label htmlFor="pl-desc">{c.descLabel}</label>
+          <textarea id="pl-desc" rows={5} placeholder={c.descPlaceholder} required maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+
+        <div className="acct-form-actions">
+          <button type="submit" disabled={submitting} className="btn-primary">
+            {submitting
+              ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> {isEdit ? 'Saving…' : 'Publishing…'}</>
+              : (isEdit ? 'Save changes' : c.submitLabel)}
+          </button>
+          <Link to={isEdit ? '/account/my-listings' : '/account'} className="btn-outline">Cancel</Link>
+        </div>
+      </form>
+
+      {!isEdit && (
+        <section className="ds-notice is-info listing-tips" aria-labelledby="listing-tips-title">
+          <i className="fa-solid fa-lightbulb ds-notice-icon" aria-hidden="true"></i>
+          <div className="ds-notice-body">
+            <h2 className="ds-notice-title" id="listing-tips-title">Tips for a good listing</h2>
+            <ul>
+              <li>Add up to {MAX_LISTING_IMAGES} clear, well-lit photos of the actual item, from different angles.</li>
+              <li>Pick the most specific category so buyers find you in search and filters.</li>
+              <li>Write an honest, detailed description.</li>
+              <li>Check similar listings in the shop before setting your price.</li>
+              <li>Reply to messages quickly to close more deals.</li>
+            </ul>
+          </div>
+        </section>
+      )}
+    </AccountLayout>
   );
 }

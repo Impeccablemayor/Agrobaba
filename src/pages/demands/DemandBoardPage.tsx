@@ -6,6 +6,10 @@ import { DEMAND_CATEGORY_ICONS } from '../../lib/constants';
 import { DemandCard } from '../../components/DemandCard';
 import { SearchSuggest } from '../../components/SearchSuggest';
 import { getSearchSuggestions, type SuggestGroup, type Suggestion } from '../../lib/search';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { CardGridSkeleton } from '../../components/ui/Skeleton';
 
 export default function DemandBoardPage() {
   const navigate = useNavigate();
@@ -22,6 +26,8 @@ export default function DemandBoardPage() {
     data: demands = [],
     isLoading,
     isFetching,
+    isError,
+    refetch,
   } = useDemands({ categoryId: categoryId === 'all' ? undefined : categoryId, search: submittedQuery });
 
   const categoryPills = useMemo(() => {
@@ -66,138 +72,109 @@ export default function DemandBoardPage() {
     return list;
   }, [demands, sort]);
 
+  const count = sortedDemands.length;
+  const hints = noResultsHints.flatMap((g) => g.items).slice(0, 6);
+  const filtered = categoryId !== 'all' || submittedQuery.trim() !== '';
+
   return (
-    <>
-      <div style={{ background: 'linear-gradient(135deg, #1B6B3A, #0d4a24)', padding: '40px 24px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(244,161,29,0.15)', border: '1px solid rgba(244,161,29,0.3)', color: '#F4A11D', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '5px 14px', borderRadius: 999, marginBottom: 16 }}>
-            <i className="fa-solid fa-clipboard-list"></i> Live Demand Board
+    <div className="section dm-page">
+      <div className="container">
+        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Demand Board' }]} />
+
+        <header className="dm-head">
+          <div className="dm-head-text">
+            <h1>Demand Board</h1>
+            <p>What buyers across Nigeria are looking for right now. Sellers respond with their own listings.</p>
           </div>
-          <h1 style={{ fontSize: 28, fontWeight: 900, color: '#fff', letterSpacing: '-0.04em', marginBottom: 10 }}>
-            What Buyers Need Right Now
-          </h1>
-          <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', marginBottom: 24, lineHeight: 1.7 }}>
-            Browse open demands from buyers across Nigeria. If you can supply it — respond directly and start a deal.
-          </p>
-          <Link to="/demands/new" className="banner-btn" style={{ background: 'rgba(244,161,29,0.9)', borderColor: 'var(--accent)', color: '#fff', fontSize: 13, padding: '10px 24px' }}>
-            <i className="fa-solid fa-pen"></i> Post Your Own Demand
+          <Link to="/demands/new" className="btn-primary">
+            <i className="fa-solid fa-plus" aria-hidden="true"></i> Post a demand
           </Link>
+        </header>
+
+        <ol className="dm-steps" aria-label="How the Demand Board works">
+          <li><span className="dm-step-n" aria-hidden="true">1</span><span><strong>Buyers post a demand:</strong> what they need, how much, their budget, location and deadline.</span></li>
+          <li><span className="dm-step-n" aria-hidden="true">2</span><span><strong>Sellers respond</strong> with one of their own listings and a message.</span></li>
+          <li><span className="dm-step-n" aria-hidden="true">3</span><span><strong>The buyer accepts</strong> the best response. It becomes an order, paid through Flutterwave.</span></li>
+        </ol>
+
+        <div className="dm-tools">
+          <div className="shop-search dm-search" role="search">
+            <SearchSuggest
+              value={inputValue}
+              onChange={handleSearch}
+              onSubmit={submitSearch}
+              onSelectResult={goToDemand}
+              scope="demands"
+              ariaLabel="Search demands"
+              placeholder="Search demands: crop, item or place"
+            />
+            {isFetching && !isLoading && (
+              <span className="shop-search-busy" aria-hidden="true"><i className="fa-solid fa-spinner fa-spin"></i></span>
+            )}
+          </div>
+          <div className="shop-sort">
+            <label htmlFor="dm-sort">Sort</label>
+            <select id="dm-sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option value="newest">Newest first</option>
+              <option value="budget-high">Budget: high to low</option>
+              <option value="budget-low">Budget: low to high</option>
+              <option value="responses">Most responses</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      <div className="section">
-        <div className="container">
-          <nav aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-              <li className="breadcrumb-item active">Demand Board</li>
-            </ol>
-          </nav>
-
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
-            <div className="search-wrap" style={{ flex: 1, minWidth: 240, position: 'relative' }}>
-              <i className="fa-solid fa-magnifying-glass"></i>
-              <SearchSuggest
-                value={inputValue}
-                onChange={handleSearch}
-                onSubmit={submitSearch}
-                onSelectResult={goToDemand}
-                scope="demands"
-                placeholder="Search demands by title, category, location..."
-              />
-              {isFetching && (
-                <i className="fa-solid fa-spinner fa-spin" style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}></i>
-              )}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Sort:</label>
-              <select
-                value={sort} onChange={(e) => setSort(e.target.value)}
-                style={{ border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '9px 12px', fontSize: 12, outline: 'none', cursor: 'pointer' }}
-              >
-                <option value="newest">Newest First</option>
-                <option value="budget-high">Budget: High to Low</option>
-                <option value="budget-low">Budget: Low to High</option>
-                <option value="responses">Most Responses</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="filter-pills">
-            {categoryPills.map((p) => (
-              <button
-                key={p.key}
-                className={`filter-pill ${categoryId === p.key ? 'active' : ''}`}
-                onClick={() => setCategoryId(p.key)}
-              >
-                <i className={`fa-solid ${p.icon}`}></i> {p.label}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>
-              {isFetching && !isLoading ? 'Updating demands…' : `${sortedDemands.length} demand${sortedDemands.length !== 1 ? 's' : ''} posted`}
-            </p>
-            <Link to="/demands/new" className="btn-primary btn-inline btn-sm">
-              <i className="fa-solid fa-plus"></i> Post a Demand
-            </Link>
-          </div>
-
-          {isLoading ? (
-            <div className="empty-cart" style={{ gridColumn: '1/-1' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ color: 'var(--primary)' }}></i>
-              <p>Loading demands…</p>
-            </div>
-          ) : sortedDemands.length === 0 ? (
-            <div className="empty-cart" style={{ gridColumn: '1/-1' }}>
-              <i className="fa-solid fa-clipboard-list"></i>
-              <p>No demands found. Try a different search or category.</p>
-              {noResultsHints.some((g) => g.items.length > 0) && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, margin: '12px 0' }}>
-                  {noResultsHints.flatMap((g) => g.items).slice(0, 6).map((item) => (
-                    <button key={item.value} onClick={() => submitSearch(item.label)} className="filter-pill">
-                      <i className="fa-solid fa-magnifying-glass"></i> {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <Link to="/demands/new" className="btn-primary btn-inline btn-sm">
-                <i className="fa-solid fa-plus"></i> Post a Demand
-              </Link>
-            </div>
-          ) : (
-            <div className="demand-grid">
-              {sortedDemands.map((d) => (
-                <DemandCard
-                  key={d.id}
-                  demand={d}
-                />
-              ))}
-            </div>
-          )}
+        <div className="shop-subcats dm-cats" role="group" aria-label="Filter by category">
+          {categoryPills.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className={`shop-subcat${categoryId === p.key ? ' is-active' : ''}`}
+              aria-pressed={categoryId === p.key}
+              onClick={() => setCategoryId(p.key)}
+            >
+              <i className={`fa-solid ${p.icon}`} aria-hidden="true"></i> {p.label}
+            </button>
+          ))}
         </div>
-      </div>
 
-      <div style={{ background: 'var(--bg-soft)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '32px 24px', marginTop: 16 }}>
-        <div className="container">
-          <div className="how-respond-grid">
-            {[
-              ['fa-magnifying-glass', '1. Browse Demands', 'Find demands that match what you supply. Filter by category, budget or location.'],
-              ['fa-reply', '2. Send Your Offer', 'Click Respond, enter your price and message. A chat thread opens between you and the buyer.'],
-              ['fa-handshake', '3. Close the Deal', 'Negotiate via chat. Agree on terms. Buyer pays into escrow. You deliver. Funds released.'],
-            ].map(([icon, title, text]) => (
-              <div key={title}>
-                <div style={{ width: 48, height: 48, background: 'var(--primary-light)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                  <i className={`fa-solid ${icon}`} style={{ color: 'var(--primary)', fontSize: 18 }}></i>
+        <p className="shop-count dm-count" aria-live="polite">
+          {isLoading ? 'Loading demands…' : isFetching ? 'Updating demands…' : `${count} demand${count !== 1 ? 's' : ''}${submittedQuery.trim() ? ` for “${submittedQuery.trim()}”` : ''}`}
+        </p>
+
+        {isLoading ? (
+          <CardGridSkeleton count={6} label="Loading demands…" />
+        ) : isError ? (
+          <ErrorState title="Demands couldn’t load" message="The server may still be waking up. Check your connection and try again." onRetry={() => void refetch()} />
+        ) : count === 0 ? (
+          <EmptyState
+            icon="fa-clipboard-list"
+            title={filtered ? 'No demands match' : 'No open demands yet'}
+            action={(
+              <div className="shop-empty-actions">
+                {hints.length > 0 && (
+                  <div className="shop-hints" role="group" aria-label="Suggested searches">
+                    {hints.map((item) => (
+                      <button key={item.value} type="button" className="shop-hint" onClick={() => submitSearch(item.label)}>
+                        <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="shop-empty-buttons">
+                  {filtered && <button type="button" className="btn-outline" onClick={() => { setCategoryId('all'); submitSearch(''); }}>Show all demands</button>}
+                  <Link to="/demands/new" className="btn-primary">Post a demand</Link>
                 </div>
-                <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{title}</h4>
-                <p style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.6 }}>{text}</p>
               </div>
-            ))}
+            )}
+          >
+            {filtered ? 'Try another word or category.' : 'Be the first: tell sellers what you need and let them come to you.'}
+          </EmptyState>
+        ) : (
+          <div className="demand-grid">
+            {sortedDemands.map((d) => <DemandCard key={d.id} demand={d} />)}
           </div>
-        </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

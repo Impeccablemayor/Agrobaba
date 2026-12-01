@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
+import { ModalFrame } from '../../components/ui/ModalFrame';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminProducts, useAdminProductDetail } from '../../hooks/queries/useAdmin';
 import { useCategories } from '../../hooks/queries/useCategories';
@@ -69,7 +72,11 @@ export default function AdminProductsPage() {
   };
 
   const { data: pageData, isLoading, refetch } = useAdminProducts(queryParams);
-  const { data: activeDetail, isLoading: detailLoading } = useAdminProductDetail(selectedProductId);
+  const { data: rawDetail, isLoading: detailLoading, refetch: refetchDetail } = useAdminProductDetail(selectedProductId);
+  // Only treat the response as product details when it has the expected shape. A failed or malformed
+  // response (e.g. the server breaking off mid-reply) shows an error in the drawer instead of crashing the page.
+  const activeDetail = rawDetail && typeof rawDetail === 'object' && rawDetail.product ? rawDetail : null;
+  const detailFailed = Boolean(selectedProductId) && !detailLoading && !activeDetail;
 
   const products = pageData?.content || [];
   const totalElements = pageData?.totalElements || 0;
@@ -194,14 +201,14 @@ export default function AdminProductsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>
-            Product & Goods Management
+            Products
           </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             Inspect, moderate, suspend, or remove marketplace product listings across all sellers.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             <strong>{totalElements.toLocaleString()}</strong> total listings
           </span>
         </div>
@@ -212,7 +219,7 @@ export default function AdminProductsPage() {
         <div className="admin-filters-row" style={{ marginBottom: 12 }}>
           {/* Text & ID Search */}
           <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <input
+            <input aria-label="Search product name, ID, seller handle/email"
               type="text"
               placeholder="Search by product name, ID, seller handle/email…"
               value={search}
@@ -224,34 +231,34 @@ export default function AdminProductsPage() {
             />
             <i
               className="fa-solid fa-magnifying-glass"
-              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}
+              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }}
             ></i>
           </div>
 
           {/* Status Filter */}
-          <select
+          <select aria-label="Filter by status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
               setPage(0);
             }}
           >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active Listings</option>
-            <option value="INACTIVE">Suspended / Inactive</option>
-            <option value="ARCHIVED">Deleted / Archived</option>
+            <option value="">All statuses</option>
+            <option value="ACTIVE">Active listings</option>
+            <option value="INACTIVE">Suspended / inactive</option>
+            <option value="ARCHIVED">Deleted / archived</option>
             <option value="DRAFT">Drafts</option>
           </select>
 
           {/* Category Filter */}
-          <select
+          <select aria-label="Filter by category"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
               setPage(0);
             }}
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.name}>
                 {c.name}
@@ -260,17 +267,17 @@ export default function AdminProductsPage() {
           </select>
 
           {/* Sort Selector */}
-          <select
+          <select aria-label="Sort"
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
               setPage(0);
             }}
           >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="price_desc">Highest Price First</option>
-            <option value="price_asc">Lowest Price First</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="price_desc">Highest price first</option>
+            <option value="price_asc">Lowest price first</option>
             <option value="name_asc">Name (A-Z)</option>
           </select>
 
@@ -296,8 +303,8 @@ export default function AdminProductsPage() {
         {/* Extended Date & Seller filters */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontSize: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--muted)' }}>Seller ID:</span>
-            <input
+            <span style={{ color: 'var(--text-secondary)' }}>Seller ID:</span>
+            <input aria-label="Seller ID"
               type="text"
               placeholder="e.g. 42"
               value={sellerId}
@@ -309,8 +316,8 @@ export default function AdminProductsPage() {
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--muted)' }}>Created From:</span>
-            <input
+            <span style={{ color: 'var(--text-secondary)' }}>Created from:</span>
+            <input aria-label="Created from"
               type="date"
               value={startDate}
               onChange={(e) => {
@@ -321,8 +328,8 @@ export default function AdminProductsPage() {
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--muted)' }}>To:</span>
-            <input
+            <span style={{ color: 'var(--text-secondary)' }}>To:</span>
+            <input aria-label="To date"
               type="date"
               value={endDate}
               onChange={(e) => {
@@ -340,18 +347,18 @@ export default function AdminProductsPage() {
         <PageLoadingSpinner message="Loading marketplace products…" />
       ) : products.length === 0 ? (
         <div className="admin-panel" style={{ textAlign: 'center', padding: '48px 20px' }}>
-          <i className="fa-solid fa-boxes-stacked" style={{ fontSize: 32, color: 'var(--muted)', marginBottom: 12, display: 'block' }}></i>
+          <i className="fa-solid fa-boxes-stacked" style={{ fontSize: 32, color: 'var(--text-secondary)', marginBottom: 12, display: 'block' }}></i>
           <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>No product listings found</h3>
-          <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>
             No products match the specified filters. Try selecting a different category or status, or clearing search.
           </p>
           <button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
-            Clear Filters
+            Clear filters
           </button>
         </div>
       ) : (
         <div className="admin-panel" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="admin-table-wrap" style={{ border: 'none' }}>
+          <TableScroll style={{ border: 'none' }}>
             <table className="admin-table">
               <thead>
                 <tr>
@@ -360,7 +367,7 @@ export default function AdminProductsPage() {
                   <th>Category</th>
                   <th>Seller</th>
                   <th>Price</th>
-                  <th>Stock / Qty</th>
+                  <th>Stock / qty</th>
                   <th>Status</th>
                   <th>Created</th>
                   <th>Reports</th>
@@ -397,7 +404,7 @@ export default function AdminProductsPage() {
                       }}
                       style={{ cursor: 'pointer', opacity: isDeleted ? 0.7 : 1 }}
                     >
-                      <td style={{ fontWeight: 600, color: 'var(--muted)', fontSize: 12 }}>
+                      <td style={{ fontWeight: 600, color: 'var(--text-secondary)', fontSize: 12 }}>
                         #{p.id}
                       </td>
 
@@ -428,15 +435,16 @@ export default function AdminProductsPage() {
                                 }}
                               />
                             ) : (
-                              <i className="fa-solid fa-image" style={{ color: 'var(--muted)', fontSize: 16 }}></i>
+                              <i className="fa-solid fa-image" style={{ color: 'var(--text-secondary)', fontSize: 16 }}></i>
                             )}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-heading)' }}>
+                            {/* A real button so keyboard and screen-reader users can open the details too (the row click is mouse-only). */}
+                            <button type="button" className="admin-row-title" aria-label={`View details of ${p.name}`}>
                               {p.name}
-                            </div>
-                            <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-                              {p.listingType ? p.listingType.replace('_', ' ') : 'Product Sale'}
+                            </button>
+                            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                              {p.listingType ? p.listingType.replace('_', ' ') : 'Product sale'}
                               {p.location ? ` • ${p.location}` : ''}
                             </div>
                           </div>
@@ -451,7 +459,7 @@ export default function AdminProductsPage() {
                             padding: '2px 8px',
                             background: 'var(--bg-soft)',
                             borderRadius: 4,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: 500,
                           }}
                         >
@@ -482,24 +490,24 @@ export default function AdminProductsPage() {
                               {p.sellerVerified && (
                                 <i
                                   className="fa-solid fa-circle-check"
-                                  title="Identity Verified"
-                                  style={{ color: '#10b981', fontSize: 11 }}
+                                  title="Identity verified"
+                                  style={{ color: '#10b981', fontSize: 12 }}
                                 ></i>
                               )}
                               {p.sellerBusinessVerified && (
                                 <i
                                   className="fa-solid fa-briefcase"
                                   title="CAC Business Verified"
-                                  style={{ color: '#3b82f6', fontSize: 11 }}
+                                  style={{ color: '#3b82f6', fontSize: 12 }}
                                 ></i>
                               )}
                             </Link>
-                            <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                               {p.sellerPublicHandle ? `@${p.sellerPublicHandle}` : p.sellerEmail || `ID: ${p.sellerId}`}
                             </div>
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--muted)', fontSize: 12 }}>Unknown</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Unknown</span>
                         )}
                       </td>
 
@@ -525,7 +533,7 @@ export default function AdminProductsPage() {
                             background: statusBg,
                             color: statusColor,
                             fontWeight: 700,
-                            fontSize: 11,
+                            fontSize: 12,
                             padding: '3px 8px',
                             borderRadius: 4,
                             textTransform: 'uppercase',
@@ -541,7 +549,7 @@ export default function AdminProductsPage() {
                           {timeAgo(p.createdAt)}
                         </div>
                         {p.updatedAt && p.updatedAt !== p.createdAt && (
-                          <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                             upd {timeAgo(p.updatedAt)}
                           </div>
                         )}
@@ -551,7 +559,7 @@ export default function AdminProductsPage() {
                       <td>
                         <span
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: 600,
                             color: p.reportsCount > 0 ? 'var(--danger)' : 'var(--muted)',
                           }}
@@ -572,7 +580,7 @@ export default function AdminProductsPage() {
                         <ActionMenu
                           items={[
                             {
-                              label: 'View Full Details',
+                              label: 'View full details',
                               icon: 'fa-eye',
                               onClick: () => {
                                 setSelectedProductId(p.id);
@@ -582,14 +590,14 @@ export default function AdminProductsPage() {
                             ...(!isDeleted
                               ? [
                                   {
-                                    label: 'Edit Product',
+                                    label: 'Edit product',
                                     icon: 'fa-pen-to-square',
                                     onClick: () => handleOpenEdit(p),
                                   },
                                   ...(p.status === 'ACTIVE'
                                     ? [
                                         {
-                                          label: 'Suspend / Hide Listing',
+                                          label: 'Suspend / hide listing',
                                           icon: 'fa-ban',
                                           onClick: () => {
                                             setProductToSuspend(p);
@@ -599,13 +607,13 @@ export default function AdminProductsPage() {
                                       ]
                                     : [
                                         {
-                                          label: 'Restore / Reactivate Listing',
+                                          label: 'Restore / reactivate listing',
                                           icon: 'fa-circle-check',
                                           onClick: () => setProductToRestore(p),
                                         },
                                       ]),
                                   {
-                                    label: 'Delete Product',
+                                    label: 'Delete product',
                                     icon: 'fa-trash-can',
                                     danger: true,
                                     onClick: () => {
@@ -623,7 +631,7 @@ export default function AdminProductsPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
@@ -638,7 +646,7 @@ export default function AdminProductsPage() {
                 fontSize: 12.5,
               }}
             >
-              <div style={{ color: 'var(--muted)' }}>
+              <div style={{ color: 'var(--text-secondary)' }}>
                 Showing page {page + 1} of {totalPages} ({totalElements.toLocaleString()} products)
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
@@ -666,28 +674,8 @@ export default function AdminProductsPage() {
 
       {/* Product Detail Drawer */}
       {selectedProductId && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            background: 'rgba(0,0,0,0.5)',
-          }}
-          onClick={() => setSelectedProductId(null)}
-        >
+        <ModalFrame onClose={() => setSelectedProductId(null)} width={680} variant="drawer">
           <div
-            style={{
-              width: '100%',
-              maxWidth: 680,
-              background: 'var(--bg-card)',
-              height: '100%',
-              overflowY: 'auto',
-              boxShadow: 'var(--shadow-xl)',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
@@ -705,11 +693,11 @@ export default function AdminProductsPage() {
               }}
             >
               <div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
                   Listing Details #{selectedProductId}
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>
-                  {activeDetail?.product.name || 'Loading Product…'}
+                  {activeDetail?.product.name || (detailFailed ? 'Listing details' : 'Loading listing…')}
                 </h3>
               </div>
               <button
@@ -723,7 +711,11 @@ export default function AdminProductsPage() {
             </div>
 
             {/* Drawer Body */}
-            {detailLoading || !activeDetail ? (
+            {detailFailed ? (
+              <div style={{ padding: 20 }}>
+                <ErrorState title="Listing details couldn’t load" message="The server didn’t return this listing’s details. Nothing has been changed." onRetry={() => void refetchDetail()} />
+              </div>
+            ) : detailLoading || !activeDetail ? (
               <div style={{ padding: 40 }}>
                 <PageLoadingSpinner message="Loading complete listing details…" />
               </div>
@@ -786,7 +778,7 @@ export default function AdminProductsPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: 'var(--muted)',
+                      color: 'var(--text-secondary)',
                       border: '1px dashed var(--border-mid)',
                     }}
                   >
@@ -811,7 +803,7 @@ export default function AdminProductsPage() {
                       <strong>Reason:</strong> {activeDetail.product.suspendedReason || 'Administrative suspension'}
                     </div>
                     {activeDetail.product.suspendedBy && (
-                      <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
                         Suspended by {activeDetail.product.suspendedBy} on {formatDate(activeDetail.product.suspendedAt)}
                       </div>
                     )}
@@ -834,7 +826,7 @@ export default function AdminProductsPage() {
                       <strong>Reason:</strong> {activeDetail.product.deleteReason || 'Administrative deletion'}
                     </div>
                     {activeDetail.product.deletedBy && (
-                      <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
                         Deleted by {activeDetail.product.deletedBy} on {formatDate(activeDetail.product.deletedAt)}
                       </div>
                     )}
@@ -845,13 +837,13 @@ export default function AdminProductsPage() {
                 <div className="admin-panel" style={{ padding: '16px', margin: 0 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 14 }}>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>PRICE</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>PRICE</div>
                       <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--primary)' }}>
                         {formatPrice(activeDetail.product.price)}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>AVAILABLE STOCK</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>AVAILABLE STOCK</div>
                       <div style={{ fontSize: 15, fontWeight: 700 }}>
                         {activeDetail.product.quantity !== null && activeDetail.product.quantity !== undefined
                           ? `${activeDetail.product.quantity.toLocaleString()} ${activeDetail.product.unit || 'units'}`
@@ -859,11 +851,11 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>CATEGORY</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>CATEGORY</div>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>{activeDetail.product.category}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>LOCATION</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>LOCATION</div>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>{activeDetail.product.location || 'Nigeria'}</div>
                     </div>
                   </div>
@@ -871,16 +863,16 @@ export default function AdminProductsPage() {
                   {/* Quantity Rules & Tiers */}
                   {(activeDetail.minOrderQuantity || activeDetail.maxOrderQuantity || (activeDetail.priceTiers && activeDetail.priceTiers.length > 0)) && (
                     <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-mid)', fontSize: 12 }}>
-                      <div style={{ fontWeight: 600, marginBottom: 6 }}>Order Restrictions & Tiers:</div>
-                      <div style={{ display: 'flex', gap: 16, color: 'var(--muted)', flexWrap: 'wrap' }}>
+                      <div style={{ fontWeight: 600, marginBottom: 6 }}>Order restrictions & tiers:</div>
+                      <div style={{ display: 'flex', gap: 16, color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                         {activeDetail.minOrderQuantity && <span>Min Order: {activeDetail.minOrderQuantity}</span>}
                         {activeDetail.maxOrderQuantity && <span>Max Order: {activeDetail.maxOrderQuantity}</span>}
                         {activeDetail.incrementQuantity && <span>Increment: {activeDetail.incrementQuantity}</span>}
-                        {activeDetail.negotiated && <span style={{ color: 'var(--primary)' }}>Price Negotiable</span>}
+                        {activeDetail.negotiated && <span style={{ color: 'var(--primary)' }}>Price negotiable</span>}
                       </div>
                       {activeDetail.priceTiers && activeDetail.priceTiers.length > 0 && (
                         <div style={{ marginTop: 8 }}>
-                          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>Bulk Pricing Tiers:</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>Bulk pricing tiers:</div>
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                             {activeDetail.priceTiers.map((tier, i) => (
                               <span
@@ -889,7 +881,7 @@ export default function AdminProductsPage() {
                                   padding: '2px 8px',
                                   background: 'var(--bg-soft)',
                                   borderRadius: 4,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                 }}
                               >
                                 {tier.minQuantity}{tier.maxQuantity ? ` - ${tier.maxQuantity}` : '+'} units: <strong>{formatPrice(tier.unitPrice)}</strong>
@@ -905,7 +897,7 @@ export default function AdminProductsPage() {
                 {/* Seller Profile Card (With Link to Seller Admin Profile) */}
                 <div className="admin-panel" style={{ padding: '16px', margin: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
                       SELLER INFORMATION
                     </div>
                     {activeDetail.product.sellerId && (
@@ -948,7 +940,7 @@ export default function AdminProductsPage() {
                         {activeDetail.product.sellerVerified && (
                           <span
                             style={{
-                              fontSize: 10,
+                              fontSize: 12,
                               background: 'rgba(16, 185, 129, 0.1)',
                               color: '#059669',
                               padding: '1px 6px',
@@ -962,7 +954,7 @@ export default function AdminProductsPage() {
                         {activeDetail.product.sellerBusinessVerified && (
                           <span
                             style={{
-                              fontSize: 10,
+                              fontSize: 12,
                               background: 'rgba(59, 130, 246, 0.1)',
                               color: '#2563eb',
                               padding: '1px 6px',
@@ -974,7 +966,7 @@ export default function AdminProductsPage() {
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                         {activeDetail.product.sellerEmail}
                         {activeDetail.product.sellerPublicHandle ? ` • @${activeDetail.product.sellerPublicHandle}` : ''}
                         {activeDetail.product.sellerRole ? ` • ${activeDetail.product.sellerRole}` : ''}
@@ -985,7 +977,7 @@ export default function AdminProductsPage() {
 
                 {/* Description */}
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 6 }}>
                     DESCRIPTION
                   </div>
                   <div
@@ -1006,12 +998,12 @@ export default function AdminProductsPage() {
                 {/* Tags if available */}
                 {activeDetail.tags && activeDetail.tags.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 6 }}>
                       TAGS & KEYWORDS
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {activeDetail.tags.map((t, i) => (
-                        <span key={i} style={{ padding: '2px 8px', background: 'var(--bg-soft)', borderRadius: 4, fontSize: 11 }}>
+                        <span key={i} style={{ padding: '2px 8px', background: 'var(--bg-soft)', borderRadius: 4, fontSize: 12 }}>
                           #{t}
                         </span>
                       ))}
@@ -1021,23 +1013,23 @@ export default function AdminProductsPage() {
 
                 {/* Related Orders */}
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 8 }}>
                     RECENT PURCHASES & ORDERS ({activeDetail.relatedOrders.length})
                   </div>
                   {activeDetail.relatedOrders.length === 0 ? (
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)', padding: '12px', background: 'var(--bg-soft)', borderRadius: 6 }}>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', padding: '12px', background: 'var(--bg-soft)', borderRadius: 6 }}>
                       No order items associated with this product yet.
                     </div>
                   ) : (
-                    <div className="admin-table-wrap" style={{ border: '1px solid var(--border-mid)', borderRadius: 6 }}>
+                    <TableScroll style={{ border: '1px solid var(--border-mid)', borderRadius: 6 }}>
                       <table className="admin-table" style={{ fontSize: 12 }}>
                         <thead>
                           <tr>
                             <th>Invoice</th>
                             <th>Buyer</th>
                             <th>Qty</th>
-                            <th>Line Total</th>
-                            <th>Order Status</th>
+                            <th>Line total</th>
+                            <th>Order status</th>
                             <th>Date</th>
                           </tr>
                         </thead>
@@ -1049,26 +1041,26 @@ export default function AdminProductsPage() {
                               <td>{ord.quantity}</td>
                               <td style={{ fontWeight: 600 }}>{formatPrice(ord.total)}</td>
                               <td>
-                                <span className="admin-chip" style={{ fontSize: 10 }}>
+                                <span className="admin-chip" style={{ fontSize: 12 }}>
                                   {ord.status || 'COMPLETED'}
                                 </span>
                               </td>
-                              <td style={{ color: 'var(--muted)' }}>{ord.createdAt ? timeAgo(ord.createdAt) : '—'}</td>
+                              <td style={{ color: 'var(--text-secondary)' }}>{ord.createdAt ? timeAgo(ord.createdAt) : '—'}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </TableScroll>
                   )}
                 </div>
 
                 {/* Moderation History Audit Log */}
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 8 }}>
                     MODERATION HISTORY & AUDIT LOGS
                   </div>
                   {activeDetail.moderationHistory.length === 0 ? (
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)', padding: '12px', background: 'var(--bg-soft)', borderRadius: 6 }}>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', padding: '12px', background: 'var(--bg-soft)', borderRadius: 6 }}>
                       No prior moderation actions recorded for this product.
                     </div>
                   ) : (
@@ -1086,10 +1078,10 @@ export default function AdminProductsPage() {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
                             <strong style={{ color: 'var(--text-heading)' }}>{m.event}</strong>
-                            <span style={{ color: 'var(--muted)', fontSize: 11 }}>{timeAgo(m.createdAt)}</span>
+                            <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{timeAgo(m.createdAt)}</span>
                           </div>
                           <div style={{ color: 'var(--text-body)', marginBottom: 2 }}>{m.detail}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>By: {m.actor}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>By: {m.actor}</div>
                         </div>
                       ))}
                     </div>
@@ -1097,7 +1089,7 @@ export default function AdminProductsPage() {
                 </div>
 
                 {/* Timestamps */}
-                <div style={{ fontSize: 11.5, color: 'var(--muted)', borderTop: '1px solid var(--border-mid)', paddingTop: 12 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)', borderTop: '1px solid var(--border-mid)', paddingTop: 12 }}>
                   <div>Created: {formatDate(activeDetail.product.createdAt)}</div>
                   {activeDetail.product.updatedAt && (
                     <div>Last Modified: {formatDate(activeDetail.product.updatedAt)}</div>
@@ -1168,33 +1160,13 @@ export default function AdminProductsPage() {
               </div>
             )}
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* Edit Product Modal */}
       {editingProduct && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(0,0,0,0.5)',
-            padding: 16,
-          }}
-          onClick={() => setEditingProduct(null)}
-        >
+        <ModalFrame onClose={() => setEditingProduct(null)} width={540}>
           <div
-            style={{
-              width: '100%',
-              maxWidth: 540,
-              background: 'var(--bg-card)',
-              borderRadius: 8,
-              boxShadow: 'var(--shadow-xl)',
-              overflow: 'hidden',
-            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-mid)' }}>
@@ -1207,7 +1179,7 @@ export default function AdminProductsPage() {
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                   Product Name *
                 </label>
-                <input
+                <input aria-label="Product name"
                   type="text"
                   value={editForm.name}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
@@ -1219,7 +1191,7 @@ export default function AdminProductsPage() {
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                   Category
                 </label>
-                <select
+                <select aria-label="Category"
                   value={editForm.categoryId}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, categoryId: e.target.value }))}
                   style={{ width: '100%' }}
@@ -1238,7 +1210,7 @@ export default function AdminProductsPage() {
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                     Price (NGN ₦)
                   </label>
-                  <input
+                  <input aria-label="Price (₦)"
                     type="number"
                     step="0.01"
                     min="0"
@@ -1249,9 +1221,9 @@ export default function AdminProductsPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                    Available Quantity
+                    Available quantity
                   </label>
-                  <input
+                  <input aria-label="Available quantity"
                     type="number"
                     min="0"
                     value={editForm.quantity}
@@ -1266,7 +1238,7 @@ export default function AdminProductsPage() {
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                     Unit (e.g. kg, bag, ton)
                   </label>
-                  <input
+                  <input aria-label="Unit"
                     type="text"
                     value={editForm.unit}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, unit: e.target.value }))}
@@ -1277,7 +1249,7 @@ export default function AdminProductsPage() {
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                     Location
                   </label>
-                  <input
+                  <input aria-label="Location"
                     type="text"
                     value={editForm.location}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, location: e.target.value }))}
@@ -1290,13 +1262,13 @@ export default function AdminProductsPage() {
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                   Status
                 </label>
-                <select
+                <select aria-label="Status"
                   value={editForm.status}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, status: e.target.value }))}
                   style={{ width: '100%' }}
                 >
-                  <option value="ACTIVE">ACTIVE (Published on marketplace)</option>
-                  <option value="INACTIVE">INACTIVE (Hidden / Suspended)</option>
+                  <option value="ACTIVE">ACTIVE (published on marketplace)</option>
+                  <option value="INACTIVE">INACTIVE (hidden / suspended)</option>
                   <option value="DRAFT">DRAFT</option>
                 </select>
               </div>
@@ -1341,33 +1313,13 @@ export default function AdminProductsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* Suspend Product Modal */}
       {productToSuspend && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(0,0,0,0.5)',
-            padding: 16,
-          }}
-          onClick={() => setProductToSuspend(null)}
-        >
+        <ModalFrame onClose={() => setProductToSuspend(null)} width={480}>
           <div
-            style={{
-              width: '100%',
-              maxWidth: 480,
-              background: 'var(--bg-card)',
-              borderRadius: 8,
-              boxShadow: 'var(--shadow-xl)',
-              overflow: 'hidden',
-            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-mid)' }}>
@@ -1422,13 +1374,13 @@ export default function AdminProductsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* Restore Product Dialog */}
       <ConfirmDialog
         open={Boolean(productToRestore)}
-        title="Restore Product Listing"
+        title="Restore product listing"
         message={`Are you sure you want to restore "${productToRestore?.name}"? The listing will be reactivated and become publicly discoverable in the marketplace.`}
         confirmLabel="Restore Listing"
         onConfirm={handleConfirmRestore}
@@ -1437,28 +1389,8 @@ export default function AdminProductsPage() {
 
       {/* Delete Product Modal */}
       {productToDelete && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(0,0,0,0.5)',
-            padding: 16,
-          }}
-          onClick={() => setProductToDelete(null)}
-        >
+        <ModalFrame onClose={() => setProductToDelete(null)} width={480}>
           <div
-            style={{
-              width: '100%',
-              maxWidth: 480,
-              background: 'var(--bg-card)',
-              borderRadius: 8,
-              boxShadow: 'var(--shadow-xl)',
-              overflow: 'hidden',
-            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-mid)' }}>
@@ -1473,13 +1405,13 @@ export default function AdminProductsPage() {
               <div
                 style={{
                   fontSize: 12,
-                  color: 'var(--muted)',
+                  color: 'var(--text-secondary)',
                   background: 'var(--bg-soft)',
                   padding: '10px 12px',
                   borderRadius: 6,
                 }}
               >
-                <strong>Preservation Guarantee:</strong> The listing will be archived and removed from public search and discovery.
+                <strong>Preservation guarantee:</strong> The listing will be archived and removed from public search and discovery.
                 Historical order items, customer receipts, and financial records referencing this product remain intact and uncorrupted.
               </div>
               <div>
@@ -1522,7 +1454,7 @@ export default function AdminProductsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

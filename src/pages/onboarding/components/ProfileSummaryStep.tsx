@@ -151,7 +151,7 @@ export function ProfileSummaryStep({
 
   return (
     <div>
-      <h2 className="onboard-heading">You're all set</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>You're all set</h1>
       <p className="onboard-subheading">
         Here's what we'll use to personalize your experience. You can change any of this anytime from your
         profile.

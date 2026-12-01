@@ -5,23 +5,36 @@ import { useMyProducts } from '../../hooks/queries/useProducts';
 import { useDeleteProduct } from '../../hooks/mutations/useProductMutations';
 import { formatPrice } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/constants';
-import { Breadcrumb } from '../../components/Breadcrumb';
+import { listingTypeLabel } from '../../lib/listingLabels';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { OptimizedImage } from '../../components/common/OptimizedImage';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { StatGrid } from '../../components/ui/StatGrid';
+import { FilterTabs } from '../../components/ui/FilterTabs';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
+import { StatusBadge, type StatusTone } from '../../components/ui/StatusBadge';
 import type { Role } from '../../types';
 
-const LABELS: Record<Role, { title: string; sub: string; add: string; crumb: string }> = {
-  farmer: { title: 'My Produce Listings', sub: 'Manage all the produce you have listed.', add: 'Post New Produce', crumb: 'My Listings' },
-  'agro-dealer': { title: 'My Product Listings', sub: 'Manage all your agro inputs and products.', add: 'Post New Product', crumb: 'My Listings' },
-  'service-provider': { title: 'My Services', sub: 'Manage all the services you offer.', add: 'Post New Service', crumb: 'My Services' },
-  buyer: { title: 'My Listings', sub: 'You are registered as a buyer.', add: 'Switch to Selling', crumb: 'My Listings' },
-  admin: { title: 'My Listings', sub: 'Admin accounts do not have listings.', add: 'Post New Listing', crumb: 'My Listings' },
+const LABELS: Record<Role, { title: string; sub: string; add: string }> = {
+  farmer: { title: 'My listings', sub: 'Produce, livestock and other items you sell.', add: 'Post produce' },
+  'agro-dealer': { title: 'My listings', sub: 'Inputs, equipment and other products you sell.', add: 'Post a product' },
+  'service-provider': { title: 'My services', sub: 'The services you offer.', add: 'Post a service' },
+  buyer: { title: 'My listings', sub: 'You are registered as a buyer.', add: '' },
+  admin: { title: 'My listings', sub: 'Listings posted from this admin account.', add: 'Post a listing' },
 };
+
+const LISTING_STATUS: Record<string, [string, StatusTone]> = {
+  active: ['Live', 'success'],
+  inactive: ['Hidden', 'neutral'],
+  draft: ['Draft', 'pending'],
+};
+
+type Filter = 'all' | 'active' | 'discount';
 
 export default function MyListingsPage() {
   const { user } = useAuth();
-  const [status, setStatus] = useState<'all' | 'active' | 'discount'>('all');
+  const [status, setStatus] = useState<Filter>('all');
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
 
   const { data: products = [], isLoading: loading } = useMyProducts();
@@ -32,18 +45,15 @@ export default function MyListingsPage() {
 
   if (user.role === 'buyer') {
     return (
-      <div className="section">
-        <div className="container">
-          <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'My Account', href: '/account' }, { label: l.crumb }]} />
-          <div className="empty-cart">
-            <i className="fa-solid fa-box-open"></i>
-            <p>As a buyer, you post demands instead of listings.</p>
-            <Link to="/demands/new" className="btn-primary btn-inline btn-sm">
-              <i className="fa-solid fa-pen"></i> Post a Demand Instead
-            </Link>
-          </div>
-        </div>
-      </div>
+      <AccountLayout title={l.title}>
+        <EmptyState
+          icon="fa-clipboard-list"
+          title="Buyers post demands instead of listings"
+          action={<Link to="/demands/new" className="btn-primary">Post a demand</Link>}
+        >
+          Tell sellers what you need and they’ll respond with their listings.
+        </EmptyState>
+      </AccountLayout>
     );
   }
 
@@ -53,13 +63,6 @@ export default function MyListingsPage() {
   const active = allProducts.filter((p) => p.status === 'active').length;
   const discounted = allProducts.filter((p) => p.discount > 0).length;
   const totalSold = allProducts.reduce((s, p) => s + (p.sold || 0), 0);
-
-  const stats = [
-    { icon: 'fa-list', label: 'Total Listings', value: allProducts.length, color: 'var(--primary)' },
-    { icon: 'fa-circle-check', label: 'Active', value: active, color: 'var(--success)' },
-    { icon: 'fa-tag', label: 'On Discount', value: discounted, color: 'var(--accent)' },
-    { icon: 'fa-fire', label: 'Total Sold', value: totalSold, color: 'var(--danger)' },
-  ];
 
   let filteredProducts = allProducts;
   if (status === 'active') filteredProducts = filteredProducts.filter((p) => p.status === 'active');
@@ -73,119 +76,97 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="section">
-      <div className="container">
-        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'My Account', href: '/account' }, { label: l.crumb }]} />
+    <AccountLayout
+      title={l.title}
+      description={l.sub}
+      actions={<Link to="/account/post-listing" className="btn-primary"><i className="fa-solid fa-plus" aria-hidden="true"></i> {l.add}</Link>}
+    >
+      {loading ? (
+        <RowsSkeleton rows={4} label="Loading your listings…" />
+      ) : (
+        <>
+          <StatGrid
+            label="Listing figures"
+            stats={[
+              { icon: 'fa-list', label: 'All listings', value: allProducts.length },
+              { icon: 'fa-circle-check', label: 'Live', value: active, tone: 'good' },
+              { icon: 'fa-tag', label: 'On discount', value: discounted },
+              { icon: 'fa-chart-line', label: 'Sold so far', value: totalSold },
+            ]}
+          />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>{l.title}</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>{l.sub}</p>
-          </div>
-          <Link to="/account/post-listing" className="btn-primary btn-inline">
-            <i className="fa-solid fa-plus"></i> {l.add}
-          </Link>
-        </div>
-
-        {loading ? (
-          <PageLoadingSpinner message="Loading your listings…" />
-        ) : (
-          <>
-          <div className="stats-grid" style={{ marginBottom: 28 }}>
-          {stats.map((s) => (
-            <div className="stat-card" key={s.label}>
-              <div className="stat-icon"><i className={`fa-solid ${s.icon}`} style={{ color: s.color }}></i></div>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          ))}
-          </div>
-
-          <div className="shop-tabs">
-            {(['all', 'active', 'discount'] as const).map((s) => (
-              <button key={s} className={`shop-tab ${status === s ? 'active' : ''}`} onClick={() => setStatus(s)}>
-                {s === 'all' ? 'All Listings' : s === 'active' ? 'Active' : 'On Discount'}
-              </button>
-            ))}
-          </div>
+          <FilterTabs
+            label="Show listings"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: 'all', label: 'All', count: allProducts.length },
+              { value: 'active', label: 'Live', count: active },
+              { value: 'discount', label: 'On discount', count: discounted },
+            ]}
+          />
 
           {filteredProducts.length === 0 ? (
-            <div className="empty-cart">
-              <i className="fa-solid fa-box-open"></i>
-              <p>{status === 'all' ? "You haven't posted any listings yet." : `No ${status === 'discount' ? 'discounted' : status} listings found.`}</p>
-              {status === 'all' && (
-                <Link to="/account/post-listing" className="btn-primary btn-inline btn-sm">
-                  <i className="fa-solid fa-plus"></i> Post Your First Listing
-                </Link>
-              )}
-            </div>
+            <EmptyState
+              icon="fa-box-open"
+              title={status === 'all' ? 'No listings yet' : status === 'active' ? 'No live listings' : 'No listings on discount'}
+              action={status === 'all'
+                ? <Link to="/account/post-listing" className="btn-primary">{l.add}</Link>
+                : <button type="button" className="btn-outline" onClick={() => setStatus('all')}>Show all listings</button>}
+            >
+              {status === 'all' ? 'Post your first listing so buyers can find it in the shop.' : 'Try another filter.'}
+            </EmptyState>
           ) : (
-            <div className="grid-4">
+            <ul className="ds-records">
               {filteredProducts.map((p) => {
                 const icon = CATEGORY_ICONS[p.category] || CATEGORY_ICONS.default;
+                const viewHref = p.type === 'service' ? `/shop/service/${p.id}` : `/shop/product/${p.id}`;
+                const st = LISTING_STATUS[p.status] ?? [p.status, 'neutral'];
+                const unit = p.unit || '';
                 return (
-                  <div className="card product-card my-listing-card" key={p.id}>
-                    <div className="card-img">
-                      {p.discount > 0 && <div className="disc-tag">{p.discount}% OFF</div>}
-                      {p.image ? (
-                        <OptimizedImage
-                          src={p.image}
-                          alt={p.name}
-                          targetWidth={400}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          fallbackIcon={icon}
-                          fallbackText={p.category}
-                        />
-                      ) : (
-                        <div className="card-img-inner">
-                          <i className={`fa-solid ${icon}`}></i>
-                          <span className="cat-label">{p.category}</span>
-                        </div>
-                      )}
+                  <li key={p.id} className="ds-record acct-listing">
+                    <div className="acct-listing-img" aria-hidden="true">
+                      {p.image ? <OptimizedImage src={p.image} alt="" targetWidth={160} fallbackIcon={icon} /> : <i className={`fa-solid ${icon}`}></i>}
                     </div>
-                    <div className="card-body">
-                      <div className="card-name" title={p.name}>{p.name}</div>
-                      <div className="card-price">{p.negotiated ? 'Negotiable' : formatPrice(p.price ?? 0)}</div>
-                      <div className="card-seller" style={{ marginTop: 8 }}>
-                        <i className="fa-solid fa-box"></i> {p.quantity} {p.unit} &middot; {p.sold || 0} sold
-                      </div>
-                      <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-                        <Link
-                          to={p.type === 'service' ? `/shop/service/${p.id}` : `/shop/product/${p.id}`}
-                          className="btn-outline btn-sm btn-inline" style={{ flex: 1, minWidth: 0, padding: '6px 4px', textAlign: 'center', justifyContent: 'center' }}
-                        >
-                          <i className="fa-solid fa-eye"></i> View
-                        </Link>
-                        <Link
-                          to={`/account/listings/${p.id}/edit`}
-                          className="btn-outline btn-sm btn-inline" style={{ flex: 1, minWidth: 0, padding: '6px 4px', textAlign: 'center', justifyContent: 'center' }}
-                        >
-                          <i className="fa-solid fa-pen"></i> Edit
-                        </Link>
-                        <button onClick={() => setPendingDelete({ id: p.id, name: p.name })} className="btn-danger btn-sm btn-inline" style={{ flex: 1, minWidth: 0, padding: '6px 4px', width: 'auto', justifyContent: 'center' }}>
-                          <i className="fa-solid fa-trash"></i> Remove
-                        </button>
+                    <div className="ds-record-main">
+                      <p className="ds-record-title"><Link to={viewHref}>{p.name}</Link></p>
+                      <p className="ds-record-sub">
+                        {p.negotiated ? 'Price on request' : `${formatPrice(p.price ?? 0)}${unit ? ` per ${unit}` : ''}`}
+                        {' · '}{listingTypeLabel(p)}
+                      </p>
+                      <div className="ds-record-chips">
+                        <StatusBadge tone={st[1]} label={st[0]} />
+                        {p.discount > 0 && <span className="chip chip-pending">{p.discount}% off</span>}
+                        <span className="chip chip-neutral">
+                          {p.type === 'service' ? `${(p.sold || 0).toLocaleString()} booked` : `${p.quantity.toLocaleString()} ${unit} in stock · ${(p.sold || 0).toLocaleString()} sold`}
+                        </span>
                       </div>
                     </div>
-                  </div>
+                    <div className="ds-record-actions">
+                      <Link to={viewHref} className="btn-outline btn-sm">View<span className="visually-hidden"> {p.name}</span></Link>
+                      <Link to={`/account/listings/${p.id}/edit`} className="btn-outline btn-sm"><i className="fa-solid fa-pen" aria-hidden="true"></i> Edit<span className="visually-hidden"> {p.name}</span></Link>
+                      <button type="button" onClick={() => setPendingDelete({ id: p.id, name: p.name })} className="btn-outline btn-sm acct-btn-danger">
+                        Remove<span className="visually-hidden"> {p.name}</span>
+                      </button>
+                    </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-          </>
-        )}
-      </div>
+        </>
+      )}
 
       <ConfirmDialog
         open={!!pendingDelete}
         title="Remove this listing?"
         message={`"${pendingDelete?.name}" will be taken off the marketplace and buyers will no longer see it. Existing orders, quotes and bookings for it are kept.`}
-        confirmLabel="Remove Listing"
+        confirmLabel="Remove listing"
         destructive
         busy={deleteProductMutation.isPending}
         onConfirm={handleDelete}
         onCancel={() => setPendingDelete(null)}
       />
-    </div>
+    </AccountLayout>
   );
 }

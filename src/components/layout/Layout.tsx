@@ -16,7 +16,7 @@ export function Layout() {
 
   if (isAuthPage) {
     return (
-      <div style={{ minHeight: '100dvh', backgroundColor: '#0d2917', width: '100%' }}>
+      <div className="au-shell">
         {phase === 'degraded' && (
           <div className="server-unavailable-banner" role="alert">
             <span>
@@ -28,13 +28,16 @@ export function Layout() {
             </button>
           </div>
         )}
-        <Outlet />
+        <main id="main-content" tabIndex={-1}>
+          <Outlet />
+        </main>
       </div>
     );
   }
 
   return (
     <div className="app-layout-wrapper">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       {phase === 'degraded' && (
         <div className="server-unavailable-banner" role="alert">
           <span>
@@ -50,7 +53,7 @@ export function Layout() {
       <Navbar />
       {showCategoryBar && <CategoryBar />}
 
-      <main className="main-content-area">
+      <main className="main-content-area" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
 

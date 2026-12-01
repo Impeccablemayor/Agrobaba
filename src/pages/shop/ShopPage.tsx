@@ -1,16 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useCategories } from '../../hooks/queries/useCategories';
 import { useProducts } from '../../hooks/queries/useProducts';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ProductCard } from '../../components/ProductCard';
 import { SearchSuggest } from '../../components/SearchSuggest';
 import { CategorySidebar } from '../../components/CategorySidebar';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { CardGridSkeleton } from '../../components/ui/Skeleton';
+import { getChildren, getSections } from '../../lib/categories';
+import { formatPrice } from '../../lib/format';
 import { getSearchSuggestions, type SuggestGroup, type Suggestion } from '../../lib/search';
-import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import {
   DEFAULT_MARKETPLACE_FILTERS, filterMarketplaceProducts, hasActiveMarketplaceFilters, type MarketplaceFilters,
 } from '../../lib/marketplaceFilters';
+import type { Category } from '../../types';
 
 function priceOrNull(value: string): number | null {
   if (value.trim() === '') return null;
@@ -18,11 +27,30 @@ function priceOrNull(value: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+const SORT_OPTIONS: [string, string][] = [
+  ['newest', 'Newest first'],
+  ['price-low', 'Price: low to high'],
+  ['price-high', 'Price: high to low'],
+  ['rating', 'Highest rated'],
+  ['popular', 'Most popular'],
+];
+
+const LISTING_TYPE_LABELS: Record<MarketplaceFilters['listingType'], string> = {
+  all: 'Products and services', product: 'Products only', service: 'Services only',
+};
+const SELLER_ROLE_LABELS: Record<MarketplaceFilters['sellerRole'], string> = {
+  all: 'All sellers', farmer: 'Farmers', 'agro-dealer': 'Agro-dealers', 'service-provider': 'Service providers',
+};
+
+/** One removable refinement shown above the results ("Oyo ×"). */
+interface ActiveChip { key: string; label: string; onRemove: () => void }
+
 export default function ShopPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlSearch = searchParams.get('search') || '';
   const urlCategoryId = searchParams.get('categoryId') || 'all';
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const [sectionId, setSectionId] = useState('all');
   const [categoryId, setCategoryId] = useState('all');
@@ -33,7 +61,8 @@ export default function ShopPage() {
   const [filters, setFilters] = useState<MarketplaceFilters>(DEFAULT_MARKETPLACE_FILTERS);
   const [minPriceInput, setMinPriceInput] = useState('');
   const [maxPriceInput, setMaxPriceInput] = useState('');
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const { data: states = [] } = useQuery({
     queryKey: ['locations', 'states'],
     queryFn: () => api.get<{ id: number; name: string }[]>('/api/states'),
@@ -73,6 +102,11 @@ export default function ShopPage() {
       setSubmittedQuery(urlSearch);
     }
   }, [urlSearch, submittedQuery]);
+
+  // The phone filter sheet has no place on a desktop layout (filters sit in the sidebar there).
+  useEffect(() => {
+    if (isDesktop) setSheetOpen(false);
+  }, [isDesktop]);
 
   const activeCategoryId = categoryId !== 'all' ? categoryId : (sectionId !== 'all' ? sectionId : undefined);
 
@@ -174,157 +208,391 @@ export default function ShopPage() {
     });
   }
 
+  const sections = getSections(categories);
+  const section = sectionId !== 'all' ? categories.find((c) => c.id === sectionId) : undefined;
+  const subcategory = categoryId !== 'all' ? categories.find((c) => c.id === categoryId) : undefined;
+  const sectionChildren = section ? getChildren(categories, section.id) : [];
+
+  // Removable chips for everything that narrows the results (search is shown in the search box).
+  const chips: ActiveChip[] = [];
+  if (section) chips.push({ key: 'section', label: section.name, onRemove: () => handleSelectSection('all') });
+  if (subcategory) chips.push({ key: 'category', label: subcategory.name, onRemove: () => handleSelectSection(sectionId) });
+  if (filters.listingType !== 'all') chips.push({ key: 'type', label: LISTING_TYPE_LABELS[filters.listingType], onRemove: () => updateFilter('listingType', 'all') });
+  if (filters.sellerRole !== 'all') chips.push({ key: 'role', label: SELLER_ROLE_LABELS[filters.sellerRole], onRemove: () => updateFilter('sellerRole', 'all') });
+  if (filters.state) chips.push({ key: 'state', label: filters.state, onRemove: () => updateFilter('state', '') });
+  if (effectiveFilters.minPrice != null) chips.push({ key: 'min', label: `From ${formatPrice(effectiveFilters.minPrice)}`, onRemove: () => setMinPriceInput('') });
+  if (effectiveFilters.maxPrice != null) chips.push({ key: 'max', label: `Up to ${formatPrice(effectiveFilters.maxPrice)}`, onRemove: () => setMaxPriceInput('') });
+  if (filters.verifiedOnly) chips.push({ key: 'verified', label: 'Verified sellers', onRemove: () => updateFilter('verifiedOnly', false) });
+
+  const resultCount = sortedProducts.length;
+  const countText = isLoading
+    ? 'Loading listings…'
+    : isFetching
+      ? 'Updating listings…'
+      : `${resultCount} listing${resultCount !== 1 ? 's' : ''}${submittedQuery.trim() ? ` for “${submittedQuery.trim()}”` : ''}`;
+
+  const filterFields = (idPrefix: string, withCategory: boolean) => (
+    <FilterFields
+      idPrefix={idPrefix}
+      filters={filters}
+      updateFilter={updateFilter}
+      states={states}
+      minPriceInput={minPriceInput}
+      maxPriceInput={maxPriceInput}
+      onMinPrice={setMinPriceInput}
+      onMaxPrice={setMaxPriceInput}
+      category={withCategory ? (
+        <CategoryFields
+          idPrefix={idPrefix}
+          sections={sections}
+          sectionId={sectionId}
+          categoryId={categoryId}
+          sectionChildren={sectionChildren}
+          onSelectSection={handleSelectSection}
+          onSelectCategory={handleSelectCategory}
+        />
+      ) : null}
+    />
+  );
+
+  let results: ReactNode;
+  if (isLoading) {
+    results = <CardGridSkeleton count={6} label="Loading listings…" />;
+  } else if (isError || (resultCount === 0 && isUnfilteredView)) {
+    results = (
+      <ErrorState
+        title="Listings couldn’t load"
+        message="The server may still be waking up, which can take up to a minute. Check your connection and try again."
+        onRetry={() => void refetch()}
+      />
+    );
+  } else if (resultCount === 0) {
+    const hints = noResultsHints.flatMap((g) => g.items).slice(0, 6);
+    results = (
+      <EmptyState
+        icon="fa-magnifying-glass"
+        title={submittedQuery.trim() ? `No listings match “${submittedQuery.trim()}”` : 'No listings match these filters'}
+        action={(
+          <div className="shop-empty-actions">
+            {hints.length > 0 && (
+              <div className="shop-hints" role="group" aria-label="Suggested searches">
+                {hints.map((item) => (
+                  <button key={item.value} type="button" className="shop-hint" onClick={() => submitSearch(item.label)}>
+                    <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="shop-empty-buttons">
+              <button type="button" onClick={resetFilters} className="btn-outline">Clear search and filters</button>
+              <Link to="/demands/new" className="btn-secondary">Post a buyer demand</Link>
+            </div>
+          </div>
+        )}
+      >
+        Try another spelling or a wider category. Still can’t find it? Post a demand and let sellers come to you.
+      </EmptyState>
+    );
+  } else {
+    results = (
+      <div className="shop-grid">
+        {sortedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
+      </div>
+    );
+  }
+
   return (
-    <div className="section">
+    <div className="section shop-page">
       <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item active">Shop</li>
-          </ol>
-        </nav>
+        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop' }]} />
 
-        <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>
-            Shop Agricultural Products
-          </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
-            Browse quality listings from verified farmers, dealers and service providers across Nigeria.
-          </p>
-        </div>
+        <header className="shop-head">
+          <h1>{subcategory?.name || section?.name || 'Shop agricultural products'}</h1>
+          <p>Listings from farmers, agro-dealers and service providers across Nigeria.</p>
+        </header>
 
-        <div className="shop-layout">
-          <CategorySidebar
-            categories={categories}
-            sectionId={sectionId}
-            categoryId={categoryId}
-            onSelectSection={handleSelectSection}
-            onSelectCategory={handleSelectCategory}
-          />
+        <div className="shop-layout-v2">
+          {isDesktop && (
+            <aside className="shop-aside" aria-label="Categories and filters">
+              <CategorySidebar
+                categories={categories}
+                sectionId={sectionId}
+                categoryId={categoryId}
+                onSelectSection={handleSelectSection}
+                onSelectCategory={handleSelectCategory}
+              />
+              <section className="shop-aside-filters" aria-labelledby="shop-filters-title">
+                <div className="shop-aside-head">
+                  <h2 id="shop-filters-title">Filters</h2>
+                  {filtersActive && (
+                    <button type="button" className="btn-link" onClick={clearRefinements}>Clear</button>
+                  )}
+                </div>
+                {filterFields('shop-f', false)}
+              </section>
+            </aside>
+          )}
 
-          <div className="shop-content">
-            <div className="shop-search" style={{ position: 'relative', display: 'flex' }}>
+          <div className="shop-main">
+            <div className="shop-search" role="search">
               <SearchSuggest
                 value={inputValue}
                 onChange={handleSearch}
                 onSubmit={submitSearch}
                 onSelectResult={goToProduct}
                 scope="products"
-                placeholder="🔍 Search by name, category, location, seller..."
+                ariaLabel="Search listings"
+                placeholder="Search crops, inputs, services…"
               />
-              {isFetching && (
-                <i className="fa-solid fa-spinner fa-spin" style={{ position: 'absolute', right: 14, top: 14, color: 'var(--muted)' }}></i>
+              {isFetching && !isLoading && (
+                <span className="shop-search-busy" aria-hidden="true"><i className="fa-solid fa-spinner fa-spin"></i></span>
               )}
             </div>
 
-            <div className="marketplace-filter-toggle-row">
-              <button
-                type="button" className={`btn-outline btn-sm btn-inline${filtersActive ? ' is-active' : ''}`}
-                onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="marketplace-filters"
-              >
-                <i className="fa-solid fa-sliders"></i> Filters{filtersActive ? ' (on)' : ''}
-              </button>
-              {filtersActive && (
-                <button type="button" className="btn-outline btn-sm btn-inline" onClick={clearRefinements}>
-                  <i className="fa-solid fa-xmark"></i> Clear filters
-                </button>
-              )}
-            </div>
-
-            {filtersOpen && (
-              <div className="marketplace-filters" id="marketplace-filters" aria-label="Marketplace filters">
-                <label><span>Listing type</span>
-                  <select value={filters.listingType} onChange={(e) => updateFilter('listingType', e.target.value as MarketplaceFilters['listingType'])}>
-                    <option value="all">Products and services</option>
-                    <option value="product">Products only</option>
-                    <option value="service">Services only</option>
-                  </select>
-                </label>
-                <label><span>Listed by</span>
-                  <select value={filters.sellerRole} onChange={(e) => updateFilter('sellerRole', e.target.value as MarketplaceFilters['sellerRole'])}>
-                    <option value="all">All sellers</option>
-                    <option value="farmer">Farmers</option>
-                    <option value="agro-dealer">Agro-dealers</option>
-                    <option value="service-provider">Service providers</option>
-                  </select>
-                </label>
-                <label><span>State / FCT</span>
-                  <select value={filters.state} onChange={(e) => updateFilter('state', e.target.value)}>
-                    <option value="">Anywhere in Nigeria</option>
-                    {states.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
-                  </select>
-                </label>
-                <label><span>Min price (₦)</span>
-                  <input type="number" min="0" inputMode="numeric" placeholder="Any" value={minPriceInput} onChange={(e) => setMinPriceInput(e.target.value)} />
-                </label>
-                <label><span>Max price (₦)</span>
-                  <input type="number" min="0" inputMode="numeric" placeholder="Any" value={maxPriceInput} onChange={(e) => setMaxPriceInput(e.target.value)} />
-                </label>
-                <label className="marketplace-filter-check">
-                  <input type="checkbox" checked={filters.verifiedOnly} onChange={(e) => updateFilter('verifiedOnly', e.target.checked)} />
-                  <span>Verified sellers only</span>
-                </label>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 8, flexWrap: 'wrap' }}>
-              <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>
-                {isFetching && !isLoading ? 'Updating listings…' : `${sortedProducts.length} listing${sortedProducts.length !== 1 ? 's' : ''} found`}
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <label style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Sort by:</label>
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  style={{ border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', fontSize: 12, outline: 'none', cursor: 'pointer' }}
+            {!isDesktop && sectionChildren.length > 0 && section && (
+              <div className="shop-subcats" role="group" aria-label={`Narrow ${section.name}`}>
+                <button
+                  type="button"
+                  className={`shop-subcat${categoryId === 'all' ? ' is-active' : ''}`}
+                  aria-pressed={categoryId === 'all'}
+                  onClick={() => handleSelectSection(section.id)}
                 >
-                  <option value="newest">Newest First</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="popular">Most Popular</option>
-                </select>
+                  All {section.name}
+                </button>
+                {sectionChildren.map((child) => (
+                  <button
+                    key={child.id}
+                    type="button"
+                    className={`shop-subcat${categoryId === child.id ? ' is-active' : ''}`}
+                    aria-pressed={categoryId === child.id}
+                    onClick={() => handleSelectCategory(section.id, child.id)}
+                  >
+                    {child.name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="shop-toolbar">
+              <p className="shop-count" aria-live="polite">{countText}</p>
+              <div className="shop-toolbar-actions">
+                {!isDesktop && (
+                  <button
+                    ref={filterButtonRef}
+                    type="button"
+                    className={`btn-outline btn-sm shop-filter-btn${chips.length ? ' is-active' : ''}`}
+                    aria-haspopup="dialog"
+                    aria-expanded={sheetOpen}
+                    onClick={() => setSheetOpen(true)}
+                  >
+                    <i className="fa-solid fa-sliders" aria-hidden="true"></i> Filters
+                    {chips.length > 0 && <span className="shop-filter-count" aria-label={`${chips.length} active`}>{chips.length}</span>}
+                  </button>
+                )}
+                <div className="shop-sort">
+                  <label htmlFor="shop-sort">Sort</label>
+                  <select id="shop-sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+                    {SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
               </div>
             </div>
 
-            {isLoading ? (
-              <div className="empty-cart" style={{ margin: '24px 0' }} aria-live="polite" aria-busy="true">
-                <i className="fa-solid fa-spinner fa-spin" style={{ color: 'var(--primary)' }}></i>
-                <p>Loading listings… this can take a moment when the server is waking up.</p>
-              </div>
-            ) : isError || (sortedProducts.length === 0 && isUnfilteredView) ? (
-              <div className="empty-cart" style={{ margin: '24px 0' }}>
-                <i className="fa-solid fa-triangle-exclamation"></i>
-                <p>We couldn't load listings right now — the server may still be waking up.</p>
-                <button onClick={() => void refetch()} className="btn-primary btn-inline btn-sm">
-                  <i className="fa-solid fa-rotate"></i> Try Again
-                </button>
-              </div>
-            ) : sortedProducts.length === 0 ? (
-              <div className="empty-cart" style={{ margin: '24px 0' }}>
-                <i className="fa-solid fa-store-slash"></i>
-                <p>No listings found. Try a different search or category.</p>
-                {noResultsHints.some((g) => g.items.length > 0) && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, margin: '12px 0' }}>
-                    {noResultsHints.flatMap((g) => g.items).slice(0, 6).map((item) => (
-                      <button key={item.value} onClick={() => submitSearch(item.label)} className="filter-pill">
-                        <i className="fa-solid fa-magnifying-glass"></i> {item.label}
-                      </button>
-                    ))}
-                  </div>
+            {chips.length > 0 && (
+              <ul className="shop-active" aria-label="Active filters">
+                {chips.map((chip) => (
+                  <li key={chip.key}>
+                    <button type="button" className="shop-active-chip" onClick={chip.onRemove} aria-label={`Remove filter: ${chip.label}`}>
+                      {chip.label} <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                ))}
+                {chips.length > 1 && (
+                  <li><button type="button" className="btn-link shop-clear-all" onClick={resetFilters}>Clear all</button></li>
                 )}
-                <button onClick={resetFilters} className="btn-secondary btn-inline btn-sm">
-                  <i className="fa-solid fa-rotate"></i> Clear filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid-3">
-                {sortedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
-              </div>
+              </ul>
             )}
+
+            {results}
           </div>
         </div>
       </div>
+
+      {sheetOpen && !isDesktop && (
+        <FilterSheet
+          resultCount={resultCount}
+          loading={isLoading || isFetching}
+          onClose={() => setSheetOpen(false)}
+          onClear={resetFilters}
+          returnFocusRef={filterButtonRef}
+        >
+          {filterFields('shop-sheet', true)}
+        </FilterSheet>
+      )}
     </div>
+  );
+}
+
+function CategoryFields({
+  idPrefix, sections, sectionId, categoryId, sectionChildren, onSelectSection, onSelectCategory,
+}: {
+  idPrefix: string;
+  sections: Category[];
+  sectionId: string;
+  categoryId: string;
+  sectionChildren: Category[];
+  onSelectSection: (id: string) => void;
+  onSelectCategory: (sectionId: string, categoryId: string) => void;
+}) {
+  return (
+    <>
+      <div className="form-group">
+        <label htmlFor={`${idPrefix}-section`}>Category</label>
+        <select id={`${idPrefix}-section`} value={sectionId} onChange={(e) => onSelectSection(e.target.value)}>
+          <option value="all">All categories</option>
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </div>
+      {sectionId !== 'all' && sectionChildren.length > 0 && (
+        <div className="form-group">
+          <label htmlFor={`${idPrefix}-category`}>Type</label>
+          <select
+            id={`${idPrefix}-category`}
+            value={categoryId}
+            onChange={(e) => (e.target.value === 'all' ? onSelectSection(sectionId) : onSelectCategory(sectionId, e.target.value))}
+          >
+            <option value="all">All types</option>
+            {sectionChildren.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+      )}
+    </>
+  );
+}
+
+function FilterFields({
+  idPrefix, filters, updateFilter, states, minPriceInput, maxPriceInput, onMinPrice, onMaxPrice, category,
+}: {
+  idPrefix: string;
+  filters: MarketplaceFilters;
+  updateFilter: <K extends keyof MarketplaceFilters>(key: K, value: MarketplaceFilters[K]) => void;
+  states: { id: number; name: string }[];
+  minPriceInput: string;
+  maxPriceInput: string;
+  onMinPrice: (value: string) => void;
+  onMaxPrice: (value: string) => void;
+  category: ReactNode;
+}) {
+  return (
+    <div className="shop-filter-fields">
+      {category}
+      <div className="form-group">
+        <label htmlFor={`${idPrefix}-type`}>Listing type</label>
+        <select id={`${idPrefix}-type`} value={filters.listingType} onChange={(e) => updateFilter('listingType', e.target.value as MarketplaceFilters['listingType'])}>
+          {Object.entries(LISTING_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+      <div className="form-group">
+        <label htmlFor={`${idPrefix}-role`}>Listed by</label>
+        <select id={`${idPrefix}-role`} value={filters.sellerRole} onChange={(e) => updateFilter('sellerRole', e.target.value as MarketplaceFilters['sellerRole'])}>
+          {Object.entries(SELLER_ROLE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+      <div className="form-group">
+        <label htmlFor={`${idPrefix}-state`}>Seller’s state</label>
+        <select id={`${idPrefix}-state`} value={filters.state} onChange={(e) => updateFilter('state', e.target.value)}>
+          <option value="">Anywhere in Nigeria</option>
+          {states.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+        </select>
+      </div>
+      <fieldset className="shop-price">
+        <legend>Price (₦)</legend>
+        <div className="shop-price-row">
+          <div>
+            <label htmlFor={`${idPrefix}-min`}>Minimum</label>
+            <input id={`${idPrefix}-min`} type="number" min="0" inputMode="numeric" placeholder="Any" value={minPriceInput} onChange={(e) => onMinPrice(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor={`${idPrefix}-max`}>Maximum</label>
+            <input id={`${idPrefix}-max`} type="number" min="0" inputMode="numeric" placeholder="Any" value={maxPriceInput} onChange={(e) => onMaxPrice(e.target.value)} />
+          </div>
+        </div>
+        <p className="form-help">Listings with a negotiable price are hidden while a price is set.</p>
+      </fieldset>
+      <label className="shop-check" htmlFor={`${idPrefix}-verified`}>
+        <input id={`${idPrefix}-verified`} type="checkbox" checked={filters.verifiedOnly} onChange={(e) => updateFilter('verifiedOnly', e.target.checked)} />
+        <span>Verified sellers only</span>
+      </label>
+    </div>
+  );
+}
+
+/** Phone/tablet filters: a bottom sheet dialog. Escape or the backdrop closes it, focus stays
+ *  inside while open and returns to the Filters button afterwards. Filters apply as you change them. */
+function FilterSheet({
+  resultCount, loading, onClose, onClear, returnFocusRef, children,
+}: {
+  resultCount: number;
+  loading: boolean;
+  onClose: () => void;
+  onClear: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
+  children: ReactNode;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Latest onClose without re-running the open/close effect (which moves focus) on every render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
+
+  useEffect(() => {
+    const returnTo = returnFocusRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    panelRef.current?.querySelector<HTMLElement>('.shop-sheet-close')?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), select, input, a[href], [tabindex]:not([tabindex="-1"])',
+      ));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      returnTo?.focus();
+    };
+  }, [returnFocusRef]);
+
+  return createPortal(
+    <div className="shop-sheet-root">
+      <div className="shop-sheet-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="shop-sheet" role="dialog" aria-modal="true" aria-labelledby="shop-sheet-title" ref={panelRef}>
+        <div className="shop-sheet-head">
+          <h2 id="shop-sheet-title">Filters</h2>
+          <button type="button" className="shop-sheet-close" onClick={onClose} aria-label="Close filters">
+            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div className="shop-sheet-body">{children}</div>
+        <div className="shop-sheet-foot">
+          <button type="button" className="btn-outline" onClick={onClear}>Clear all</button>
+          <button type="button" className="btn-primary" onClick={onClose}>
+            {loading ? 'Show results' : `Show ${resultCount} listing${resultCount !== 1 ? 's' : ''}`}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

@@ -7,7 +7,15 @@ import { sellerPayoutHint } from '../../lib/bankAccounts';
 import { financialStatusLabel } from '../../lib/orders';
 import { useUpdateOrderStatus } from '../../hooks/mutations/useOrderMutations';
 import { formatDate, formatPrice } from '../../lib/format';
-import { PageLoadingSpinner } from '../../components/LoadingSpinner';
+import { AccountLayout } from '../../components/account/AccountLayout';
+import { StatGrid, type Stat } from '../../components/ui/StatGrid';
+import { FilterTabs } from '../../components/ui/FilterTabs';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { RowsSkeleton } from '../../components/ui/Skeleton';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Dialog } from '../../components/ui/Dialog';
+import { Notice } from '../../components/ui/Notice';
+import { orderStatus, shipmentStatus } from '../../lib/statusLabels';
 import { CancelOrderButton } from '../../components/CancelOrderButton';
 import { SellerPartActions } from '../../components/SellerPartActions';
 import {
@@ -86,30 +94,17 @@ export default function MySalesPage() {
 
   if (user.role === 'buyer') {
     return (
-      <div className="section">
-        <div className="container">
-          <nav aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-              <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-              <li className="breadcrumb-item active">My Sales</li>
-            </ol>
-          </nav>
-          <div className="empty-cart">
-            <i className="fa-solid fa-coins"></i>
-            <p>As a buyer, you don't have sales. Check your orders instead.</p>
-            <Link to="/account/my-orders" className="btn-primary btn-inline btn-sm">
-              <i className="fa-solid fa-box"></i> View My Orders
-            </Link>
-          </div>
-        </div>
-      </div>
+      <AccountLayout title="My sales">
+        <EmptyState icon="fa-coins" title="Buyers don’t have sales" action={<Link to="/account/my-orders" className="btn-primary">Go to my orders</Link>}>
+          Your purchases are in My orders.
+        </EmptyState>
+      </AccountLayout>
     );
   }
 
   const isServiceProvider = user.role === 'service-provider';
-  const title = isServiceProvider ? 'My Earnings' : 'My Sales';
-  const subtitle = isServiceProvider ? 'Track bookings and earnings from your services.' : 'Manage orders customers have placed for your listings.';
+  const title = isServiceProvider ? 'My earnings' : 'My sales';
+  const subtitle = isServiceProvider ? 'Bookings and earnings from your services.' : 'Orders buyers placed for your listings, what to send, and your money.';
 
   const earningByOrder = new Map((earnings?.orders ?? []).map((e) => [String(e.orderId), e]));
   /** This seller's items on the order - an order value, not earnings. */
@@ -125,21 +120,25 @@ export default function MySalesPage() {
   const delivered = sales.filter((o) => o.status === 'delivered').length;
 
   // Batch 8: each kind of money on its own, never one generic "earnings" number.
-  const stats = [
-    { icon: 'fa-chart-line', label: 'Total sales (paid orders)', value: money(earnings?.totalSales), color: 'var(--primary)' },
-    { icon: 'fa-hourglass-half', label: 'Pending payment (not earnings yet)', value: money(earnings?.awaitingPayment), color: 'var(--muted)' },
-    { icon: 'fa-lock', label: 'Held (until received and inspected)', value: money(earnings?.held), color: 'var(--accent)' },
-    { icon: 'fa-naira-sign', label: 'Available for payout', value: money(earnings?.availableForPayout), color: 'var(--success)' },
-    { icon: 'fa-paper-plane', label: 'Payout on its way', value: money(earnings?.payoutProcessing), color: 'var(--primary)' },
-    { icon: 'fa-money-bill-transfer', label: 'Paid out', value: money(earnings?.paidOut), color: 'var(--primary)' },
-    { icon: 'fa-triangle-exclamation', label: `Failed payouts${earnings?.failedPayoutCount ? ` (${earnings.failedPayoutCount}, we'll retry)` : ''}`,
-      value: money(earnings?.failedPayouts), color: (earnings?.failedPayouts ?? 0) > 0 ? 'var(--danger)' : 'var(--muted)' },
-    { icon: 'fa-rotate-left', label: 'Refund deductions', value: money(earnings?.refundDeductions), color: 'var(--muted)' },
+  const failed = earnings?.failedPayouts ?? 0;
+  const keyStats: Stat[] = [
+    { icon: 'fa-naira-sign', label: 'Available for payout', value: money(earnings?.availableForPayout), tone: 'good' },
+    { icon: 'fa-lock', label: 'Held', hint: 'until received and inspected', value: money(earnings?.held), tone: 'wait' },
+    { icon: 'fa-chart-line', label: 'Total sales', hint: 'paid orders', value: money(earnings?.totalSales) },
+    { icon: 'fa-truck', label: 'To fulfil', value: toFulfill },
+  ];
+  const moreStats: Stat[] = [
+    { icon: 'fa-hourglass-half', label: 'Pending payment', hint: 'not earnings yet', value: money(earnings?.awaitingPayment), tone: 'muted' },
+    { icon: 'fa-paper-plane', label: 'Payout on its way', value: money(earnings?.payoutProcessing) },
+    { icon: 'fa-money-bill-transfer', label: 'Paid out', value: money(earnings?.paidOut) },
+    { icon: 'fa-triangle-exclamation', label: 'Failed payouts',
+      hint: earnings?.failedPayoutCount ? `${earnings.failedPayoutCount}, we’ll retry` : undefined,
+      value: money(earnings?.failedPayouts), tone: failed > 0 ? 'bad' : 'muted' },
+    { icon: 'fa-rotate-left', label: 'Refund deductions', value: money(earnings?.refundDeductions), tone: 'muted' },
     ...((earnings?.recoveryObligations ?? 0) > 0
-      ? [{ icon: 'fa-scale-unbalanced', label: 'Owed back to AgroBaba', value: money(earnings?.recoveryObligations), color: 'var(--danger)' }] : []),
-    { icon: 'fa-cart-shopping', label: 'Paid orders', value: earnings ? earnings.paidOrderCount : '—', color: 'var(--primary)' },
-    { icon: 'fa-truck', label: 'To fulfil', value: toFulfill, color: 'var(--accent)' },
-    { icon: 'fa-circle-check', label: 'Delivered', value: delivered, color: 'var(--success)' },
+      ? [{ icon: 'fa-scale-unbalanced', label: 'Owed back to AgroBaba', value: money(earnings?.recoveryObligations), tone: 'bad' as const }] : []),
+    { icon: 'fa-cart-shopping', label: 'Paid orders', value: earnings ? earnings.paidOrderCount : '—' },
+    { icon: 'fa-circle-check', label: 'Delivered', value: delivered },
   ];
 
   let filtered = sales;
@@ -238,544 +237,403 @@ export default function MySalesPage() {
     setSelectedShipment(null);
   }
 
+  const field = (id: string) => ({ id, name: id });
+
   return (
-    <div className="section">
-      <div className="container">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item"><Link to="/">Home</Link></li>
-            <li className="breadcrumb-item"><Link to="/account">My Account</Link></li>
-            <li className="breadcrumb-item active">{title}</li>
-          </ol>
-        </nav>
+    <AccountLayout
+      title={title}
+      description={subtitle}
+      actions={!isServiceProvider && (
+        <button type="button" onClick={() => setProfileModalOpen(true)} className="btn-outline">
+          <i className="fa-solid fa-truck-ramp-box" aria-hidden="true"></i> Delivery settings
+        </button>
+      )}
+    >
+      {payoutAccount && !payoutAccount.readiness.ready && (
+        <Notice tone="warning" icon="fa-building-columns" title="AgroBaba can’t pay you yet"
+          action={<Link to="/account/payout-account" className="btn-secondary btn-sm">Set up payout account</Link>}>
+          {sellerPayoutHint(payoutAccount.readiness)}
+        </Notice>
+      )}
 
-        {payoutAccount && !payoutAccount.readiness.ready && (
-          <div role="note" style={{ background: 'var(--accent-light)', border: '1px solid var(--accent)', borderRadius: 'var(--radius)', padding: 12, marginBottom: 16, fontSize: 13 }}>
-            <i className="fa-solid fa-building-columns" style={{ marginRight: 6 }}></i>
-            <strong>AgroBaba can&apos;t pay you yet.</strong> {sellerPayoutHint(payoutAccount.readiness)}{' '}
-            <Link to="/account/payout-account">Set up your payout account</Link>
-          </div>
-        )}
+      {deliveryNotSetUp && !isServiceProvider && (
+        <Notice tone="warning" icon="fa-truck-ramp-box" title="Delivery isn’t set up"
+          action={<button type="button" className="btn-secondary btn-sm" onClick={() => setProfileModalOpen(true)}>Set up delivery</button>}>
+          Until you do, you deliver only within your own state, and buyers elsewhere must choose AgroBaba delivery.
+        </Notice>
+      )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
-          <div>
-            <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>{title}</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>{subtitle}</p>
-          </div>
-          {!isServiceProvider && (
-            <button
-              onClick={() => setProfileModalOpen(true)}
-              className="btn-outline btn-inline btn-sm"
-              style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-            >
-              <i className="fa-solid fa-truck-ramp-box" style={{ color: 'var(--primary)' }}></i>
-              Delivery Settings
-            </button>
-          )}
-        </div>
+      {loading ? (
+        <RowsSkeleton rows={4} label="Loading your sales…" />
+      ) : (
+        <>
+          <StatGrid stats={keyStats} label="Money and orders at a glance" />
+          <details className="sales-more">
+            <summary>All money figures</summary>
+            <StatGrid stats={moreStats} label="Money breakdown" />
+          </details>
+          <Notice tone="info" icon="fa-shield-halved" title="How your money works">
+            <p>
+              Money counts only after the buyer’s payment is verified. AgroBaba holds it until the buyer confirms delivery
+              and the payment has settled, then it becomes available for payout and is sent to your bank account.
+              {earnings && <> Amounts are after AgroBaba’s {earnings.platformFeePercent}% commission on the sale.</>} Unpaid orders are not earnings.
+            </p>
+            {earnings && (earnings.refunded > 0 || earnings.underReview > 0) && (
+              <p>
+                {earnings.refunded > 0 && <>Refunded so far: <strong>{formatPrice(earnings.refunded)}</strong>. </>}
+                {earnings.underReview > 0 && <>Under review by AgroBaba: <strong>{formatPrice(earnings.underReview)}</strong>.</>}
+              </p>
+            )}
+            {!earnings && <p>Money figures are unavailable right now. Try again shortly.</p>}
+          </Notice>
 
-        {deliveryNotSetUp && !isServiceProvider && (
-          <div role="note" style={{ margin: '0 0 14px', padding: '10px 12px', borderRadius: 8, background: 'var(--warning-soft)', border: '1px solid #e0a800', fontSize: 12.5 }}>
-            <i className="fa-solid fa-truck-ramp-box" style={{ color: '#a06000', marginRight: 6 }}></i>
-            You haven&apos;t set up delivery yet. Until you do, you deliver only within your own state and buyers
-            elsewhere must choose AgroBaba delivery.{' '}
-            <button type="button" className="btn-link" onClick={() => setProfileModalOpen(true)} style={{ background: 'none', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
-              Set up delivery
-            </button>
-          </div>
-        )}
+          <section className="acct-section" aria-labelledby="sales-list">
+            <h2 id="sales-list">Orders for your listings</h2>
+            <FilterTabs
+              label="Show orders"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: 'all', label: 'All', count: sales.length },
+                { value: 'delivered', label: 'Delivered', count: delivered },
+              ]}
+            />
 
-        {loading ? (
-          <PageLoadingSpinner message="Loading your sales…" />
-        ) : (
-          <>
-          <div className="stats-grid" style={{ marginBottom: 12 }}>
-          {stats.map((s) => (
-            <div className="stat-card" key={s.label}>
-              <div className="stat-icon"><i className={`fa-solid ${s.icon}`} style={{ color: s.color }}></i></div>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          ))}
-          </div>
-          <p className="earnings-note">
-            <i className="fa-solid fa-shield-halved"></i>{' '}
-            Money counts only after the buyer&apos;s payment is verified. AgroBaba holds it until the buyer
-            confirms delivery and the payment has settled into AgroBaba&apos;s account, then it becomes
-            available for payout and is sent to your bank account.
-            {earnings && <> Amounts shown are after AgroBaba&apos;s {earnings.platformFeePercent}% platform fee.</>} Unpaid orders are not earnings.
-            {earnings && earnings.refunded > 0 && <> Refunded so far: <strong>{formatPrice(earnings.refunded)}</strong>.</>}
-            {earnings && earnings.underReview > 0 && <> Under review by AgroBaba: <strong>{formatPrice(earnings.underReview)}</strong>.</>}
-            {!earnings && ' (Earnings are temporarily unavailable.)'}
-          </p>
+            {filtered.length === 0 ? (
+              <EmptyState
+                icon="fa-coins"
+                title={filter === 'all' ? 'No orders yet' : 'No delivered orders yet'}
+                action={filter === 'all' ? <Link to="/account/post-listing" className="btn-primary">Post a listing</Link> : undefined}
+              >
+                {filter === 'all' ? 'When buyers order your listings, they show here.' : 'Orders show here once they’re delivered.'}
+              </EmptyState>
+            ) : (
+              <ul className="ds-records">
+                {filtered.map((order) => {
+                  const vo = order.vendorOrders?.[0];
+                  const earning = earningByOrder.get(order.id);
+                  const stage = vo?.fulfilmentStage ? describeStage(vo, 'seller') : null;
+                  const st = orderStatus(order.status);
+                  const statusId = `sale-status-${order.id}`;
+                  return (
+                    <li key={order.id} className="ds-record">
+                      <div className="ds-record-top">
+                        <div className="ds-record-main">
+                          <p className="ds-record-title"><span className="ds-record-ref">{vo?.vendorOrderNumber ?? order.invoiceNumber}</span></p>
+                          <p className="ds-record-sub">{formatDate(order.createdAt)}</p>
+                        </div>
+                        <p className="ds-record-amount">
+                          {formatPrice(myOrderValue(order))}
+                          <small>your items</small>
+                        </p>
+                      </div>
 
-          <div className="shop-tabs">
-            {(['all', 'delivered'] as const).map((f) => (
-              <button key={f} className={`shop-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                {f === 'all' ? 'All Sales' : 'Delivered'}
-              </button>
-            ))}
-          </div>
+                      <div className="ds-record-chips">
+                        <StatusBadge tone={st.tone} label={st.label} />
+                        {earning && (
+                          <span className={`financial-chip fs-${earning.financialStatus.toLowerCase()}`}>{financialStatusLabel(earning)}</span>
+                        )}
+                      </div>
 
-          {filtered.length === 0 ? (
-            <div className="empty-cart">
-              <i className="fa-solid fa-coins"></i>
-              <p>{filter === 'all' ? "No sales yet. Once buyers order your listings, they'll appear here." : `No ${filter} sales found.`}</p>
-              {filter === 'all' && (
-                <Link to="/account/post-listing" className="btn-primary btn-inline btn-sm">
-                  <i className="fa-solid fa-plus"></i> Post a Listing
-                </Link>
-              )}
-            </div>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="orders-table">
-                <thead>
-                  <tr>
-                    <th>#</th><th>Buyer</th><th>Invoice</th><th>Your Amount</th><th>Date</th><th>Fulfillment</th><th>Shipment</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((order, i) => (
-                    <tr key={order.id}>
-                      <td>#{i + 1}</td>
-                      <td>
-                        {/* The server only sends buyer details once the payment is verified. */}
-                        <div style={{ fontWeight: 600 }}>{order.buyerName || 'Buyer'}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{order.buyerAddress || 'Buyer and delivery details appear once payment is confirmed'}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                      {stage?.label && (
+                        <p className="ds-record-note"><strong>{stage.label}</strong>{stage.detail ? ` · ${stage.detail}` : ''}</p>
+                      )}
+
+                      {/* The server only sends buyer details once the payment is verified. */}
+                      <div className="sales-buyer">
+                        <p className="sales-buyer-name">
+                          <i className="fa-solid fa-user" aria-hidden="true"></i> {order.buyerName || 'Buyer'}
+                        </p>
+                        <p className="ds-record-sub">{order.buyerAddress || 'Buyer and delivery details appear once the payment is confirmed.'}</p>
+                        <p className="ds-record-sub">
                           {myDeliveryPaid(order) > 0
                             ? <>Delivery fee paid online: {formatPrice(myDeliveryPaid(order))}</>
                             : 'Delivery fee: paid on delivery'}
-                        </div>
-                      </td>
-                      <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{order.vendorOrders?.[0]?.vendorOrderNumber ?? order.invoiceNumber}</td>
-                      <td>
-                        <div style={{ fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(myOrderValue(order))}</div>
-                        {earningByOrder.get(order.id) && (
-                          <span className={`financial-chip fs-${earningByOrder.get(order.id)!.financialStatus.toLowerCase()}`}>
-                            {financialStatusLabel(earningByOrder.get(order.id)!)}
-                          </span>
+                        </p>
+                      </div>
+
+                      <div className="ds-record-actions sales-actions">
+                        {order.status !== 'cancelled' && order.status !== 'delivered' && (
+                          <div className="sales-status">
+                            <label htmlFor={statusId}>Order status</label>
+                            <select
+                              id={statusId}
+                              value={order.status}
+                              onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                            >
+                              <option value="pending" disabled>Pending</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="shipped">Shipped</option>
+                              <option value="delivered">Delivered</option>
+                            </select>
+                          </div>
                         )}
-                        {order.vendorOrders?.[0]?.fulfilmentStage && (() => {
-                          const d = describeStage(order.vendorOrders[0], 'seller');
-                          return d.label ? (
-                            <div style={{ fontSize: 11, marginTop: 4, maxWidth: 260 }}>
-                              <strong>{d.label}</strong>{d.detail ? <span style={{ color: 'var(--text-secondary)' }}> — {d.detail}</span> : null}
-                            </div>
-                          ) : null;
-                        })()}
-                      </td>
-                      <td>{formatDate(order.createdAt)}</td>
-                      <td>
-                        {order.status === 'cancelled' ? (
-                          <span style={{ fontSize: 11, color: 'var(--muted)' }}>Cancelled</span>
-                        ) : order.status === 'delivered' ? (
-                          <span className="status-delivered">Delivered</span>
-                        ) : (
-                          <select
-                            value={order.status}
-                            onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                            style={{ border: '1.5px solid var(--border-mid)', borderRadius: 6, padding: '4px 8px', fontSize: 12, cursor: 'pointer' }}
-                          >
-                            <option value="pending" disabled>Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="delivered">Delivered</option>
-                          </select>
-                        )}
+                        <button type="button" onClick={() => handleOpenShipmentModal(order)} className="btn-outline btn-sm">
+                          <i className="fa-solid fa-truck-fast" aria-hidden="true"></i> Delivery and shipping
+                        </button>
+                        <SellerPartActions order={order} />
                         {/* A seller may cancel only an unpaid order that contains nothing but their
                             own items (e.g. out of stock); mixed orders go to the buyer/support. */}
                         {order.status === 'pending' && order.paymentStatus !== 'SUCCESS'
                           && order.items.every((it) => String(it.sellerId) === String(user!.id)) && (
-                          <div style={{ marginTop: 6 }}>
-                            <CancelOrderButton orderId={order.id} invoiceNumber={order.invoiceNumber} compact />
-                          </div>
+                          <CancelOrderButton orderId={order.id} invoiceNumber={order.invoiceNumber} compact />
                         )}
-                      </td>
-                      <td>
-                        <button
-                          onClick={() => handleOpenShipmentModal(order)}
-                          className="btn-outline btn-sm btn-inline"
-                          style={{ padding: '4px 8px', fontSize: 11 }}
-                        >
-                          <i className="fa-solid fa-truck-fast"></i> Logistics
-                        </button>
-                        <SellerPartActions order={order} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+
+      {/* Delivery settings */}
+      <Dialog
+        open={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        busy={profileLoading}
+        title="Delivery settings"
+        description="Where you deliver, what you charge, and where transporters collect from."
+        footer={(
+          <>
+            <button type="button" onClick={() => setProfileModalOpen(false)} className="btn-outline" disabled={profileLoading}>Cancel</button>
+            <button type="button" onClick={handleSaveProfile} disabled={profileLoading} className="btn-primary">
+              {profileLoading ? 'Saving…' : 'Save delivery settings'}
+            </button>
           </>
         )}
-      </div>
-
-      {/* MODAL: Seller Delivery Settings Profile */}
-      {profileModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 12, maxWidth: 540, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 24, boxShadow: 'var(--shadow-lg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
-                <i className="fa-solid fa-truck-ramp-box" style={{ color: 'var(--primary)', marginRight: 8 }}></i>
-                Seller Delivery Settings
-              </h3>
-              <button onClick={() => setProfileModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--muted)' }}>
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 16 }}>
-              Configure your delivery rates, coverage areas, warehouse pickup location, and expected delivery timeframes.
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={profileForm.providesDelivery ?? true}
-                  onChange={(e) => setProfileForm({ ...profileForm, providesDelivery: e.target.checked })}
-                />
-                I offer direct seller-managed delivery for my listings
-              </label>
-
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Coverage Scope</label>
-                <select
-                  value={profileForm.deliveryCoverage || 'LOCAL_ONLY'}
-                  onChange={(e) => setProfileForm({ ...profileForm, deliveryCoverage: e.target.value as any })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                >
-                  <option value="LOCAL_ONLY">Local City / State Only</option>
-                  <option value="SELECT_STATES">Select Covered States</option>
-                  <option value="NATIONWIDE">Nationwide Delivery</option>
-                </select>
-              </div>
-
-              {profileForm.deliveryCoverage === 'SELECT_STATES' && (
-                <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Covered States (Comma separated)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Lagos, Ogun, Oyo, Osun"
-                    value={profileForm.coveredStates || ''}
-                    onChange={(e) => setProfileForm({ ...profileForm, coveredStates: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                  />
-                </div>
-              )}
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Base Delivery Fee (NGN)</label>
-                  <input
-                    type="number"
-                    placeholder="e.g. 2500"
-                    value={profileForm.baseFee ?? ''}
-                    onChange={(e) => setProfileForm({ ...profileForm, baseFee: Number(e.target.value) })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Free Delivery Threshold (NGN)</label>
-                  <input
-                    type="number"
-                    placeholder="e.g. 50000"
-                    value={profileForm.freeDeliveryThreshold ?? ''}
-                    onChange={(e) => setProfileForm({ ...profileForm, freeDeliveryThreshold: e.target.value ? Number(e.target.value) : undefined })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Est. Days (Min)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={profileForm.estimatedDaysMin ?? 1}
-                    onChange={(e) => setProfileForm({ ...profileForm, estimatedDaysMin: Number(e.target.value) })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Est. Days (Max)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={profileForm.estimatedDaysMax ?? 3}
-                    onChange={(e) => setProfileForm({ ...profileForm, estimatedDaysMax: Number(e.target.value) })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Farm / Warehouse Pickup Address</label>
-                <textarea
-                  placeholder="Full physical address where transporters can collect packed goods..."
-                  value={profileForm.pickupAddress || ''}
-                  onChange={(e) => setProfileForm({ ...profileForm, pickupAddress: e.target.value })}
-                  rows={2}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Operational Delivery Notes</label>
-                <textarea
-                  placeholder="e.g. Orders placed after 2pm dispatch next morning; cold-chain insulated packaging used..."
-                  value={profileForm.notes || ''}
-                  onChange={(e) => setProfileForm({ ...profileForm, notes: e.target.value })}
-                  rows={2}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              <button onClick={() => setProfileModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleSaveProfile} disabled={profileLoading} className="btn-primary btn-sm">
-                {profileLoading ? 'Saving…' : 'Save Delivery Settings'}
-              </button>
-            </div>
+      >
+        <label className="acct-check sales-provides" htmlFor="dp-provides">
+          <input
+            id="dp-provides" type="checkbox"
+            checked={profileForm.providesDelivery ?? true}
+            onChange={(e) => setProfileForm({ ...profileForm, providesDelivery: e.target.checked })}
+          />
+          <span>I deliver orders for my listings myself</span>
+        </label>
+        <div className="form-group">
+          <label htmlFor="dp-coverage">Where you deliver</label>
+          <select
+            {...field('dp-coverage')}
+            value={profileForm.deliveryCoverage || 'LOCAL_ONLY'}
+            onChange={(e) => setProfileForm({ ...profileForm, deliveryCoverage: e.target.value as SellerDeliveryProfile['deliveryCoverage'] })}
+          >
+            <option value="LOCAL_ONLY">My own state only</option>
+            <option value="SELECT_STATES">States I choose</option>
+            <option value="NATIONWIDE">Nationwide</option>
+          </select>
+        </div>
+        {profileForm.deliveryCoverage === 'SELECT_STATES' && (
+          <div className="form-group">
+            <label htmlFor="dp-states">States you deliver to</label>
+            <input
+              {...field('dp-states')} type="text" placeholder="e.g. Lagos, Ogun, Oyo, Osun" aria-describedby="dp-states-help"
+              value={profileForm.coveredStates || ''}
+              onChange={(e) => setProfileForm({ ...profileForm, coveredStates: e.target.value })}
+            />
+            <p className="form-help" id="dp-states-help">Separate states with commas.</p>
+          </div>
+        )}
+        <div className="acct-grid-2">
+          <div className="form-group">
+            <label htmlFor="dp-fee">Delivery fee (₦)</label>
+            <input
+              {...field('dp-fee')} type="number" min="0" inputMode="numeric"
+              value={profileForm.baseFee ?? ''}
+              onChange={(e) => setProfileForm({ ...profileForm, baseFee: Number(e.target.value) })}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="dp-free">Free delivery from (₦) <span className="label-optional">(optional)</span></label>
+            <input
+              {...field('dp-free')} type="number" min="0" inputMode="numeric"
+              value={profileForm.freeDeliveryThreshold ?? ''}
+              onChange={(e) => setProfileForm({ ...profileForm, freeDeliveryThreshold: e.target.value ? Number(e.target.value) : undefined })}
+            />
           </div>
         </div>
-      )}
-
-      {/* MODAL: Order Shipments View & Fulfillment */}
-      {activeOrderForShipment && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 12, maxWidth: 640, width: '100%', maxHeight: '85vh', overflowY: 'auto', padding: 24, boxShadow: 'var(--shadow-lg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div>
-                <h3 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 4px 0' }}>
-                  Logistics & Fulfillment: #{activeOrderForShipment.invoiceNumber}
-                </h3>
-                <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  Buyer: <strong>{activeOrderForShipment.buyerName || 'Buyer'}</strong> • {activeOrderForShipment.buyerAddress || 'Details appear once payment is confirmed'}
-                </span>
-              </div>
-              <button onClick={() => setActiveOrderForShipment(null)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--muted)' }}>
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-
-            {loadingShipments ? (
-              <div style={{ textAlign: 'center', padding: '30px 0', color: 'var(--muted)' }}>Loading shipment details…</div>
-            ) : orderShipments.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '30px 0', color: 'var(--muted)' }}>No shipment record generated for this order yet.</div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {orderShipments.map((shp) => (
-                  <div key={shp.id} style={{ border: '1px solid var(--border-light)', borderRadius: 10, padding: 16, background: 'var(--bg)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <div>
-                        <div style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 13, color: 'var(--primary)' }}>
-                          {shp.trackingNumber}
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                          Mode: <strong>{shp.fulfillmentType === 'AGROBABA_MANAGED' ? 'AgroBaba Coordinated' : 'Seller Managed'}</strong>
-                        </div>
-                      </div>
-                      <span style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: '4px 10px',
-                        borderRadius: 6,
-                        background: shp.status === 'DELIVERED' ? '#dcfce7' : '#dbeafe',
-                        color: shp.status === 'DELIVERED' ? '#166534' : '#1e40af'
-                      }}>
-                        {shp.status.replace(/_/g, ' ')}
-                      </span>
-                    </div>
-
-                    {shp.transporterName && (
-                      <div style={{ background: '#f8fafc', padding: '8px 12px', borderRadius: 6, fontSize: 12, marginBottom: 10 }}>
-                        <i className="fa-solid fa-truck" style={{ color: 'var(--primary)', marginRight: 6 }}></i>
-                        Assigned Transporter: <strong>{shp.transporterName}</strong> ({shp.transporterPhone})
-                      </div>
-                    )}
-
-                    {shp.status !== 'DELIVERED' && (
-                      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                        {shp.status === 'AWAITING_SELLER_PREPARATION' && (
-                          <button
-                            onClick={() => { setSelectedShipment(shp); setNextStatus('READY_FOR_PICKUP'); setAdvanceModalOpen(true); }}
-                            className="btn-primary btn-sm btn-inline"
-                            style={{ fontSize: 11 }}
-                          >
-                            <i className="fa-solid fa-box-check"></i> Mark Ready for Pickup
-                          </button>
-                        )}
-
-                        {shp.fulfillmentType === 'SELLER_MANAGED' && shp.status === 'READY_FOR_PICKUP' && (
-                          <button
-                            onClick={() => { setSelectedShipment(shp); setNextStatus('IN_TRANSIT'); setAdvanceModalOpen(true); }}
-                            className="btn-outline btn-sm btn-inline"
-                            style={{ fontSize: 11 }}
-                          >
-                            <i className="fa-solid fa-truck-fast"></i> Mark Dispatched / In Transit
-                          </button>
-                        )}
-
-                        <button
-                          onClick={() => { setSelectedShipment(shp); setNextStatus('DELIVERED'); setAdvanceModalOpen(true); }}
-                          className="btn-outline btn-sm btn-inline"
-                          style={{ fontSize: 11, color: '#16a34a', borderColor: '#86efac' }}
-                        >
-                          <i className="fa-solid fa-signature"></i> Confirm Delivery with OTP/Receipt
-                        </button>
-
-                        <button
-                          onClick={() => { setSelectedShipment(shp); setNextStatus('DELIVERY_EXCEPTION'); setAdvanceModalOpen(true); }}
-                          className="btn-outline btn-sm btn-inline"
-                          style={{ fontSize: 11, color: '#b91c1c', borderColor: '#fca5a5' }}
-                        >
-                          <i className="fa-solid fa-triangle-exclamation"></i> Log Exception
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Timeline Events */}
-                    {shp.events && shp.events.length > 0 && (
-                      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 6 }}>
-                          Timeline Events:
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          {shp.events.slice(-4).reverse().map((e, idx) => (
-                            <div key={idx} style={{ fontSize: 11, color: 'var(--text)' }}>
-                              <span style={{ color: 'var(--muted)', marginRight: 6 }}>{formatDate(e.createdAt)}:</span>
-                              <strong>{e.title}</strong> {e.description ? `— ${e.description}` : ''}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className="acct-grid-2">
+          <div className="form-group">
+            <label htmlFor="dp-min">Delivery time from (days)</label>
+            <input
+              {...field('dp-min')} type="number" min="1" inputMode="numeric"
+              value={profileForm.estimatedDaysMin ?? 1}
+              onChange={(e) => setProfileForm({ ...profileForm, estimatedDaysMin: Number(e.target.value) })}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="dp-max">to (days)</label>
+            <input
+              {...field('dp-max')} type="number" min="1" inputMode="numeric"
+              value={profileForm.estimatedDaysMax ?? 3}
+              onChange={(e) => setProfileForm({ ...profileForm, estimatedDaysMax: Number(e.target.value) })}
+            />
           </div>
         </div>
-      )}
-
-      {/* MODAL: Advance Status & POD Input */}
-      {advanceModalOpen && selectedShipment && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div style={{ background: 'var(--surface)', borderRadius: 12, maxWidth: 480, width: '100%', padding: 24, boxShadow: 'var(--shadow-lg)' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 16px 0' }}>
-              Update Shipment: {selectedShipment.trackingNumber}
-            </h3>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Target Status</label>
-                <select
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value as ShipmentStatus)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                >
-                  <option value="READY_FOR_PICKUP">Ready for Pickup</option>
-                  <option value="IN_TRANSIT">In Transit / Dispatched</option>
-                  <option value="DELIVERED">Delivered (Requires Proof)</option>
-                  <option value="DELIVERY_EXCEPTION">Delivery Exception / Delay</option>
-                </select>
-              </div>
-
-              {nextStatus === 'IN_TRANSIT' && selectedShipment.fulfillmentType !== 'AGROBABA_MANAGED' && (
-                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 8, border: '1px solid var(--border-light)', display: 'grid', gap: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>Who is delivering it?</div>
-                  <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: 0 }}>
-                    Required. Add the rider, driver or courier (or &quot;Myself&quot;), and a phone number or tracking reference.
-                  </p>
-                  <input aria-label="Carrier name" type="text" maxLength={120} placeholder="e.g. Musa (rider) / GIG Logistics / Myself"
-                    value={carrierName} onChange={(e) => setCarrierName(e.target.value)}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }} />
-                  <input aria-label="Carrier phone" type="tel" maxLength={30} placeholder="Phone number"
-                    value={carrierPhone} onChange={(e) => setCarrierPhone(e.target.value)}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }} />
-                  <input aria-label="Tracking reference" type="text" maxLength={120} placeholder="Tracking / waybill number (optional if phone given)"
-                    value={trackingRef} onChange={(e) => setTrackingRef(e.target.value)}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }} />
-                </div>
-              )}
-
-              {nextStatus === 'DELIVERED' && (
-                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 8, border: '1px solid var(--border-light)' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)', marginBottom: 8 }}>
-                    Proof of Delivery Verification
-                  </div>
-                  <p style={{ fontSize: 11, color: 'var(--text-secondary)', marginBottom: 10 }}>
-                    Enter either the 6-digit Delivery OTP given by the buyer upon receipt, OR provide a signed delivery receipt image URL.
-                  </p>
-
-                  <div style={{ marginBottom: 10 }}>
-                    <label style={{ fontSize: 11, fontWeight: 700, display: 'block', marginBottom: 3 }}>
-                      Buyer 6-Digit Delivery OTP
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      placeholder="e.g. 583921"
-                      value={deliveryOtpInput}
-                      onChange={(e) => setDeliveryOtpInput(e.target.value)}
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 14, letterSpacing: '0.1em', fontWeight: 700 }}
-                    />
-                  </div>
-
-                  <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--muted)', margin: '6px 0' }}>— OR —</div>
-
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, display: 'block', marginBottom: 3 }}>
-                      Signed Waybill / Receipt Image URL
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="https://.../signed-receipt.jpg"
-                      value={receiptUrlInput}
-                      onChange={(e) => setReceiptUrlInput(e.target.value)}
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 12 }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Location (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Ibadan Depot / Mile 12 Market"
-                  value={statusLocation}
-                  onChange={(e) => setStatusLocation(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>Notes / Description</label>
-                <textarea
-                  placeholder="Operational details, packaging confirmation, driver contact..."
-                  value={statusNote}
-                  onChange={(e) => setStatusNote(e.target.value)}
-                  rows={2}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-mid)', fontSize: 13 }}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              <button onClick={() => setAdvanceModalOpen(false)} className="btn-outline btn-sm">Cancel</button>
-              <button onClick={handleAdvanceShipmentStatus} disabled={submittingStatus} className="btn-primary btn-sm">
-                {submittingStatus ? 'Saving…' : 'Confirm Update'}
-              </button>
-            </div>
-          </div>
+        <div className="form-group">
+          <label htmlFor="dp-pickup">Pickup address <span className="label-optional">(farm or warehouse)</span></label>
+          <textarea
+            {...field('dp-pickup')} rows={2} placeholder="Where transporters can collect packed goods"
+            value={profileForm.pickupAddress || ''}
+            onChange={(e) => setProfileForm({ ...profileForm, pickupAddress: e.target.value })}
+          />
         </div>
-      )}
-    </div>
+        <div className="form-group">
+          <label htmlFor="dp-notes">Delivery notes <span className="label-optional">(optional)</span></label>
+          <textarea
+            {...field('dp-notes')} rows={2} placeholder="e.g. Orders after 2 pm are sent the next morning"
+            value={profileForm.notes || ''}
+            onChange={(e) => setProfileForm({ ...profileForm, notes: e.target.value })}
+          />
+        </div>
+      </Dialog>
+
+      {/* Delivery and shipping for one order */}
+      <Dialog
+        open={Boolean(activeOrderForShipment) && !advanceModalOpen}
+        onClose={() => setActiveOrderForShipment(null)}
+        size="lg"
+        title={activeOrderForShipment ? <>Delivery for <span className="ds-record-ref">{activeOrderForShipment.vendorOrders?.[0]?.vendorOrderNumber ?? activeOrderForShipment.invoiceNumber}</span></> : ''}
+        description={activeOrderForShipment
+          ? <>Buyer: <strong>{activeOrderForShipment.buyerName || 'Buyer'}</strong> · {activeOrderForShipment.buyerAddress || 'Details appear once the payment is confirmed'}</>
+          : undefined}
+      >
+        {loadingShipments ? (
+          <p className="ds-record-sub">Loading delivery details…</p>
+        ) : orderShipments.length === 0 ? (
+          <p className="ds-record-sub">No package has been created for this order yet.</p>
+        ) : (
+          orderShipments.map((shp) => {
+            const ss = shipmentStatus(shp.status);
+            return (
+              <div key={shp.id} className="ds-panel">
+                <div className="ds-record-top">
+                  <div className="ds-record-main">
+                    <p className="ds-record-title"><span className="ds-record-ref">{shp.trackingNumber}</span></p>
+                    <p className="ds-record-sub">{shp.fulfillmentType === 'AGROBABA_MANAGED' ? 'AgroBaba delivers' : 'You deliver'}</p>
+                  </div>
+                  <StatusBadge tone={ss.tone} label={ss.label} />
+                </div>
+
+                {shp.transporterName && (
+                  <p className="ds-record-note"><i className="fa-solid fa-truck" aria-hidden="true"></i> Transporter: <strong>{shp.transporterName}</strong> ({shp.transporterPhone})</p>
+                )}
+
+                {shp.status !== 'DELIVERED' && (
+                  <div className="ds-record-actions">
+                    {shp.status === 'AWAITING_SELLER_PREPARATION' && (
+                      <button type="button" className="btn-primary btn-sm"
+                        onClick={() => { setSelectedShipment(shp); setNextStatus('READY_FOR_PICKUP'); setAdvanceModalOpen(true); }}>
+                        Mark ready for pickup
+                      </button>
+                    )}
+                    {shp.fulfillmentType === 'SELLER_MANAGED' && shp.status === 'READY_FOR_PICKUP' && (
+                      <button type="button" className="btn-primary btn-sm"
+                        onClick={() => { setSelectedShipment(shp); setNextStatus('IN_TRANSIT'); setAdvanceModalOpen(true); }}>
+                        Mark as sent
+                      </button>
+                    )}
+                    <button type="button" className="btn-outline btn-sm"
+                      onClick={() => { setSelectedShipment(shp); setNextStatus('DELIVERED'); setAdvanceModalOpen(true); }}>
+                      Record delivery
+                    </button>
+                    <button type="button" className="btn-outline btn-sm acct-btn-danger"
+                      onClick={() => { setSelectedShipment(shp); setNextStatus('DELIVERY_EXCEPTION'); setAdvanceModalOpen(true); }}>
+                      Report a delivery problem
+                    </button>
+                  </div>
+                )}
+
+                {shp.events && shp.events.length > 0 && (
+                  <ol className="ds-timeline" aria-label="Recent progress">
+                    {shp.events.slice(-4).reverse().map((e, idx) => (
+                      <li key={idx}><time dateTime={e.createdAt}>{formatDate(e.createdAt)}</time><strong>{e.title}</strong>{e.description ? ` · ${e.description}` : ''}</li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            );
+          })
+        )}
+      </Dialog>
+
+      {/* Update one package */}
+      <Dialog
+        open={advanceModalOpen && Boolean(selectedShipment)}
+        onClose={() => setAdvanceModalOpen(false)}
+        busy={submittingStatus}
+        title={selectedShipment ? <>Update package <span className="ds-record-ref">{selectedShipment.trackingNumber}</span></> : ''}
+        footer={(
+          <>
+            <button type="button" onClick={() => setAdvanceModalOpen(false)} className="btn-outline" disabled={submittingStatus}>Cancel</button>
+            <button type="button" onClick={handleAdvanceShipmentStatus} disabled={submittingStatus} className="btn-primary">
+              {submittingStatus ? 'Saving…' : 'Save update'}
+            </button>
+          </>
+        )}
+      >
+        <div className="form-group">
+          <label htmlFor="sh-status">New status</label>
+          <select {...field('sh-status')} value={nextStatus} onChange={(e) => setNextStatus(e.target.value as ShipmentStatus)}>
+            <option value="READY_FOR_PICKUP">Ready for pickup</option>
+            <option value="IN_TRANSIT">Sent (on the way)</option>
+            <option value="DELIVERED">Delivered (needs proof)</option>
+            <option value="DELIVERY_EXCEPTION">Delivery problem or delay</option>
+          </select>
+        </div>
+
+        {nextStatus === 'IN_TRANSIT' && selectedShipment?.fulfillmentType !== 'AGROBABA_MANAGED' && (
+          <fieldset className="ds-panel sales-fieldset">
+            <legend>Who is delivering it?</legend>
+            <p className="form-help">Required: the rider, driver or courier (or “Myself”), plus a phone number or tracking reference.</p>
+            <div className="form-group">
+              <label htmlFor="sh-carrier">Name</label>
+              <input {...field('sh-carrier')} type="text" maxLength={120} placeholder="e.g. Musa (rider), GIG Logistics, Myself"
+                value={carrierName} onChange={(e) => setCarrierName(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label htmlFor="sh-phone">Phone number</label>
+              <input {...field('sh-phone')} type="tel" inputMode="tel" maxLength={30}
+                value={carrierPhone} onChange={(e) => setCarrierPhone(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label htmlFor="sh-ref">Tracking or waybill number <span className="label-optional">(if no phone)</span></label>
+              <input {...field('sh-ref')} type="text" maxLength={120}
+                value={trackingRef} onChange={(e) => setTrackingRef(e.target.value)} />
+            </div>
+          </fieldset>
+        )}
+
+        {nextStatus === 'DELIVERED' && (
+          <fieldset className="ds-panel sales-fieldset">
+            <legend>Proof of delivery</legend>
+            <p className="form-help">Enter the buyer’s 6-digit delivery code, or a link to a photo of the signed receipt.</p>
+            <div className="form-group">
+              <label htmlFor="sh-otp">Buyer’s delivery code</label>
+              <input {...field('sh-otp')} type="text" inputMode="numeric" maxLength={6} autoComplete="one-time-code" className="sales-otp"
+                value={deliveryOtpInput} onChange={(e) => setDeliveryOtpInput(e.target.value)} />
+            </div>
+            <p className="sales-or" aria-hidden="true">or</p>
+            <div className="form-group">
+              <label htmlFor="sh-receipt">Signed receipt photo link</label>
+              <input {...field('sh-receipt')} type="url" placeholder="https://…"
+                value={receiptUrlInput} onChange={(e) => setReceiptUrlInput(e.target.value)} />
+            </div>
+          </fieldset>
+        )}
+
+        <div className="form-group">
+          <label htmlFor="sh-location">Location <span className="label-optional">(optional)</span></label>
+          <input {...field('sh-location')} type="text" placeholder="e.g. Ibadan depot, Mile 12 market"
+            value={statusLocation} onChange={(e) => setStatusLocation(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label htmlFor="sh-note">Note <span className="label-optional">(optional)</span></label>
+          <textarea {...field('sh-note')} rows={2} placeholder="Packaging, driver details, anything the buyer should know"
+            value={statusNote} onChange={(e) => setStatusNote(e.target.value)} />
+        </div>
+      </Dialog>
+    </AccountLayout>
   );
 }

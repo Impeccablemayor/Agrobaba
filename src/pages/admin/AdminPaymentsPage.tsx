@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import {
@@ -21,10 +22,10 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'SUCCESS', label: 'Paid' },
   { key: 'PENDING', label: 'Pending' },
-  { key: 'INITIATED', label: 'Checkout Open' },
+  { key: 'INITIATED', label: 'Checkout open' },
   { key: 'FAILED', label: 'Failed' },
   { key: 'ABANDONED', label: 'Abandoned' },
-  { key: 'REVIEW', label: 'Needs Review' },
+  { key: 'REVIEW', label: 'Needs review' },
 ];
 
 const PAGE_SIZE = 20;
@@ -112,7 +113,7 @@ export default function AdminPaymentsPage() {
     <div>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Payments</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Every payment on Agrobaba (via Flutterwave), with verification and refunds.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Every payment on AgroBaba (via Flutterwave), with verification and refunds.</p>
       </div>
 
       {analytics && (
@@ -151,7 +152,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       <div className="admin-filters-row">
-        <input
+        <input aria-label="Search payment reference or invoice"
           type="text"
           placeholder="Search payment reference or invoice…"
           value={searchInput}
@@ -176,7 +177,7 @@ export default function AdminPaymentsPage() {
         </div>
       ) : (
         <>
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead>
                 <tr><th>Invoice</th><th>Reference</th><th>Buyer</th><th>Amount</th><th>Status</th><th>Channel</th><th>Date</th></tr>
@@ -184,8 +185,8 @@ export default function AdminPaymentsPage() {
               <tbody>
                 {filtered.map((p) => (
                   <tr key={p.id} onClick={() => setSelectedId(p.id)}>
-                    <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{p.invoiceNumber}</td>
-                    <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{p.reference || '—'}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{p.invoiceNumber}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{p.reference || '—'}</td>
                     <td style={{ fontWeight: 600 }}>{p.buyerName || `#${p.buyerId}`}</td>
                     <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{formatPrice(p.amountNaira)}</td>
                     <td>
@@ -204,7 +205,7 @@ export default function AdminPaymentsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           {pageData && pageData.totalPages > 1 && (
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14, alignItems: 'center' }}>
@@ -215,7 +216,7 @@ export default function AdminPaymentsPage() {
               >
                 <i className="fa-solid fa-chevron-left"></i> Prev
               </button>
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                 Page {page} of {pageData.totalPages}
               </span>
               <button
@@ -240,7 +241,7 @@ export default function AdminPaymentsPage() {
                 <div className="admin-drawer-hdr">
                   <div>
                     <h3 style={{ fontSize: 16, fontWeight: 800 }}>{detail.payment.invoiceNumber}</h3>
-                    <p style={{ fontSize: 12, color: 'var(--muted)' }}>{formatDate(detail.payment.createdAt)}</p>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{formatDate(detail.payment.createdAt)}</p>
                   </div>
                   <button className="admin-drawer-close" onClick={() => setSelectedId(null)}><i className="fa-solid fa-xmark"></i></button>
                 </div>
@@ -248,26 +249,26 @@ export default function AdminPaymentsPage() {
                 <div className="admin-drawer-section">
                   <h4>Payment</h4>
                   <p style={{ fontSize: 18, fontWeight: 900, color: 'var(--primary)' }}>{formatPrice(detail.payment.amountNaira)}</p>
-                  <p style={{ fontSize: 12, color: 'var(--muted)' }}>Reference: <code>{detail.payment.reference || '—'}</code></p>
-                  <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Reference: <code>{detail.payment.reference || '—'}</code></p>
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Status: <span className={`chip ${STATUS_CHIP[detail.payment.status] || ''}`} style={{ textTransform: 'capitalize' }}>{detail.payment.status.toLowerCase().replace('_', ' ')}</span>
                     {detail.payment.requiresReview && <span className="chip chip-danger">Needs review</span>}
                   </p>
-                  <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Gateway: <strong style={{ textTransform: 'capitalize' }}>{detail.payment.provider || 'flutterwave'}</strong>
                   </p>
                   {detail.payment.providerTransactionId && (
-                    <p style={{ fontSize: 12, color: 'var(--muted)' }}>Provider tx: <code>{detail.payment.providerTransactionId}</code></p>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Provider tx: <code>{detail.payment.providerTransactionId}</code></p>
                   )}
-                  {detail.payment.paidAt && <p style={{ fontSize: 12, color: 'var(--muted)' }}>Paid {formatDate(detail.payment.paidAt)}</p>}
+                  {detail.payment.paidAt && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Paid {formatDate(detail.payment.paidAt)}</p>}
                   {detail.payment.gatewayFee != null && (
-                    <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                       Flutterwave fee: {formatPrice(detail.payment.gatewayFee)}
                       {detail.payment.expectedSettlementAmount != null && <> · expected settlement {formatPrice(detail.payment.expectedSettlementAmount)}</>}
                     </p>
                   )}
                   {detail.payment.settlementStatus && (
-                    <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                       Settlement:{' '}
                       {detail.payment.settlementStatus === 'SETTLED'
                         ? <><span className="chip chip-success">Settled</span> {detail.payment.settledAt ? formatDate(detail.payment.settledAt) : ''} · <code>{detail.payment.settlementReference}</code></>
@@ -278,11 +279,11 @@ export default function AdminPaymentsPage() {
 
                 <div className="admin-drawer-section">
                   <h4>Attempts</h4>
-                  {detail.attempts.length === 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>No checkout started.</p>}
+                  {detail.attempts.length === 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No checkout started.</p>}
                   {detail.attempts.map((a) => (
                     <div key={a.id} style={{ fontSize: 12, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <span>
-                        <code style={{ fontSize: 11 }}>{a.reference}</code>
+                        <code style={{ fontSize: 12 }}>{a.reference}</code>
                       </span>
                       <span className="chip" style={{ textTransform: 'capitalize' }}>{a.status.toLowerCase()}</span>
                     </div>
@@ -291,7 +292,7 @@ export default function AdminPaymentsPage() {
 
                 <div className="admin-drawer-section">
                   <h4>Refunds</h4>
-                  {detail.refunds.length === 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>No refunds issued.</p>}
+                  {detail.refunds.length === 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No refunds issued.</p>}
                   {detail.refunds.map((r) => (
                     <div key={r.id} style={{ fontSize: 12, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <span>-{formatPrice(r.amountNaira)} {r.reason ? `· ${r.reason}` : ''}</span>
@@ -302,7 +303,7 @@ export default function AdminPaymentsPage() {
 
                 <div className="admin-drawer-section">
                   <h4>Issues</h4>
-                  {detail.issues.length === 0 && <p style={{ fontSize: 12, color: 'var(--muted)' }}>No issues recorded.</p>}
+                  {detail.issues.length === 0 && <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No issues recorded.</p>}
                   {detail.issues.map((issue) => (
                     <div key={issue.id} style={{ fontSize: 12, marginBottom: 8 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -311,7 +312,7 @@ export default function AdminPaymentsPage() {
                           {issue.resolved ? 'Resolved' : 'Open'}
                         </span>
                       </div>
-                      <p style={{ color: 'var(--muted)', margin: '4px 0 6px' }}>{issue.message}</p>
+                      <p style={{ color: 'var(--text-secondary)', margin: '4px 0 6px' }}>{issue.message}</p>
                       {!issue.resolved && (
                         <button
                           className="btn-outline btn-sm btn-inline"
@@ -347,14 +348,14 @@ export default function AdminPaymentsPage() {
             <div className="admin-drawer-hdr">
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 800 }}>Issue refund</h3>
-                <p style={{ fontSize: 12, color: 'var(--muted)' }}>Up to {formatPrice(maxRefundable)} can still be refunded.</p>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Up to {formatPrice(maxRefundable)} can still be refunded.</p>
               </div>
               <button className="admin-drawer-close" onClick={() => setRefundOpen(false)}><i className="fa-solid fa-xmark"></i></button>
             </div>
             <div className="admin-drawer-section" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div className="field">
                 <label>Amount (₦) <span className="req">*</span></label>
-                <input
+                <input aria-label="Amount (₦)"
                   type="number"
                   min={0.01}
                   max={maxRefundable}

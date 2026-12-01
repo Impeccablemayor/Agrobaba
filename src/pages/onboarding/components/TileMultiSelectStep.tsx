@@ -16,7 +16,7 @@ interface TileMultiSelectStepProps {
 export function TileMultiSelectStep({ title, subtitle, options, selected, onChange, showIcons }: TileMultiSelectStepProps) {
   return (
     <div>
-      <h2 className="onboard-heading">{title}</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>{title}</h1>
       <p className="onboard-subheading">{subtitle}</p>
       <TileMultiSelect options={options} selected={selected} onChange={onChange} showIcons={showIcons} />
     </div>

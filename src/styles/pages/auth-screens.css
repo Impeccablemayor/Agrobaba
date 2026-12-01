@@ -1,0 +1,143 @@
+/* Auth routes render without the site header/footer (Layout.tsx), inside <main>. */
+.au-shell { min-height: 100dvh; width: 100%; background: var(--warm-white); }
+.au-shell > main:focus { outline: none; }
+/* ==========================================================================
+   Sign in, sign up and account recovery (redesign Batch 6).
+   Phones: warm-white page, white form card, logo on top. Wide screens: the brand panel (field photo
+   under the deep brand green) beside the form. Tokens only; no third-party greens.
+   ========================================================================== */
+.au-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 12px 40px;
+  background: var(--warm-white);
+}
+@media (min-width: 900px) {
+  .au-page {
+    align-items: center;
+    padding: 40px 24px;
+    background:
+      linear-gradient(160deg, rgba(20, 77, 42, 0.92), rgba(20, 77, 42, 0.97)),
+      url('/agri-auth-bg.jpg') center / cover no-repeat;
+  }
+}
+
+/* Split: panel + form */
+.au-split {
+  width: 100%;
+  max-width: 1040px;
+  display: grid;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+@media (min-width: 900px) { .au-split { grid-template-columns: 1fr 1.05fr; border-color: transparent; box-shadow: var(--shadow-xl); } }
+.au-panel { display: none; }
+@media (min-width: 900px) {
+  .au-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 40px 36px;
+    color: #fff;
+    background:
+      linear-gradient(165deg, rgba(27, 107, 58, 0.9), rgba(20, 77, 42, 0.96)),
+      url('/agri-auth-bg.jpg') center / cover no-repeat;
+  }
+}
+.au-panel-logo { align-self: flex-start; display: inline-flex; padding: 8px 14px; background: #fff; border-radius: var(--radius-md); }
+.au-panel-logo img { height: 44px; width: auto; display: block; }
+.au-panel-logo:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent); }
+.au-panel-title { margin: 12px 0 0; font-size: var(--fs-2xl); font-weight: 800; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.au-panel-text { margin: 0; font-size: var(--fs-base); color: #E6F1EA; line-height: 1.55; }
+.au-points { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.au-points li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: var(--fs-md); line-height: 1.5; color: #fff; }
+.au-points i { width: 22px; height: 22px; border-radius: var(--radius-full); background: var(--accent); color: var(--text); display: grid; place-items: center; font-size: 11px; margin-top: 1px; }
+
+.au-form { padding: 24px 18px 28px; min-width: 0; }
+@media (min-width: 480px) { .au-form { padding: 32px 28px; } }
+@media (min-width: 900px) { .au-form { padding: 40px 40px 36px; } }
+.au-mobile-logo { display: inline-flex; margin-bottom: 18px; }
+.au-mobile-logo img { height: 40px; width: auto; display: block; }
+@media (min-width: 900px) { .au-mobile-logo { display: none; } }
+
+.au-title { margin: 0 0 4px; font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.015em; color: var(--text); line-height: 1.2; }
+.au-subtitle { margin: 0 0 20px; font-size: var(--fs-base); color: var(--text-secondary); line-height: 1.5; }
+.au-form .ds-notice { margin-bottom: 16px; }
+.au-form .form-group { margin-bottom: 16px; }
+.au-submit { min-height: 52px; font-size: var(--fs-base); justify-content: center; margin-top: 4px; }
+.au-footer { margin: 20px 0 0; text-align: center; font-size: var(--fs-md); color: var(--text-secondary); }
+.au-footer a, .au-link-small { color: var(--primary-dark); font-weight: 700; }
+.au-link-small { font-size: var(--fs-md); display: inline-flex; align-items: center; min-height: 32px; }
+.au-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.au-label-row label { margin-bottom: 6px; }
+
+.au-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--text-secondary); font-size: var(--fs-md); }
+.au-divider::before, .au-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Password with show/hide */
+.au-password { position: relative; }
+.au-password input { padding-right: 52px; }
+.au-password-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: var(--tap-min); height: var(--tap-min); border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 17px;
+}
+.au-password-toggle:hover { color: var(--text); background: var(--bg-soft); }
+.au-password-toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Role picker (radio cards) */
+.au-roles { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.au-roles legend { padding: 0; margin-bottom: 8px; font-size: var(--fs-md); font-weight: 700; color: var(--text); }
+.au-roles .role-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 359px) { .au-roles .role-options-grid { grid-template-columns: 1fr; } }
+.au-roles .role-option {
+  display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px; cursor: pointer;
+  border: 1.5px solid var(--border-field); border-radius: var(--radius-md); background: var(--bg);
+}
+.au-roles .role-option:hover { border-color: var(--primary); }
+.au-roles .role-option.active { border-color: var(--primary); background: var(--primary-light); box-shadow: inset 0 0 0 1px var(--primary); }
+.au-roles .role-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.au-roles .role-option-head { display: flex; align-items: center; gap: 8px; }
+.au-roles .role-icon-box { width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--earth-light); color: var(--earth-brown); display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+.au-roles .role-option.active .role-icon-box { background: var(--primary); color: #fff; }
+.au-roles .role-title { font-weight: 700; font-size: var(--fs-md); color: var(--text); }
+.au-roles .role-check { margin-left: auto; color: var(--primary); visibility: hidden; }
+.au-roles .role-option.active .role-check { visibility: visible; }
+.au-roles .role-blurb { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.4; }
+.au-terms { margin: 4px 0 18px; font-size: var(--fs-md); color: var(--text-secondary); }
+
+/* Single cards (recovery, verification, admin) */
+.au-card {
+  width: 100%; max-width: 440px; margin-top: 8px; padding: 28px 22px 26px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center;
+}
+@media (min-width: 480px) { .au-card { padding: 36px 32px 30px; } }
+@media (min-width: 900px) { .au-card { margin-top: 0; box-shadow: var(--shadow-xl); border-color: transparent; } }
+.au-card form, .au-card .form-group { text-align: left; }
+.au-card-logo { display: inline-flex; margin-bottom: 18px; }
+.au-card-logo img { height: 36px; width: auto; display: block; }
+.au-card-icon { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: var(--radius-full); display: grid; place-items: center; font-size: 24px; background: var(--earth-light); color: var(--earth-brown); }
+.au-card-icon.is-success { background: var(--success-light); color: var(--success); }
+.au-card-icon.is-danger { background: var(--danger-light); color: var(--danger); }
+.au-card .ds-notice { text-align: left; }
+.au-message { margin: 0 0 20px; font-size: var(--fs-base); color: var(--text-secondary); line-height: 1.6; }
+.au-card > .btn-primary, .au-card > .btn-outline { justify-content: center; }
+
+/* One-time code */
+.au-otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.au-otp .otp-box {
+  width: 100%; min-width: 0; height: 56px; padding: 0; text-align: center;
+  font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--border-field); border-radius: var(--radius-sm); background: var(--bg);
+}
+.au-otp .otp-box:focus { border-color: var(--primary); box-shadow: var(--focus-ring); outline: none; }
+.au-otp .otp-box[aria-invalid="true"] { border-color: var(--danger); }
+.au-otp-error { margin: -4px 0 12px; text-align: center; }
+.au-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.au-resend { min-height: 40px; padding: 0 4px; font-size: var(--fs-md); }
+.au-resend:disabled { color: var(--text-secondary); text-decoration: none; cursor: default; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsBadge } from '../../contexts/NotificationsContext';
 import { getMyNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../../lib/notifications';
-import { timeAgo } from '../../lib/format';
+import { badgeCount, timeAgo } from '../../lib/format';
 import type { Notification } from '../../types';
 
 const TYPE_ICONS: Record<string, string> = {
@@ -68,11 +68,11 @@ export function NotificationBell() {
         type="button"
         className="nav-action-icon"
         title="Notifications"
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${badgeCount(unreadCount)} unread` : 'Notifications'}
         onClick={toggleOpen}
       >
         <i className="fa-regular fa-bell"></i>
-        {unreadCount > 0 && <span className="nav-counter-badge">{unreadCount}</span>}
+        {unreadCount > 0 && <span className="nav-counter-badge" aria-hidden="true">{badgeCount(unreadCount)}</span>}
       </button>
 
       {open && (

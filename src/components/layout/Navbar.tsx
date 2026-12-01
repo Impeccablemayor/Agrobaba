@@ -7,6 +7,7 @@ import { NotificationBell } from './NotificationBell';
 import { SearchSuggest } from '../SearchSuggest';
 import { ConfirmDialog } from '../ConfirmDialog';
 import type { Suggestion } from '../../lib/search';
+import { badgeCount } from '../../lib/format';
 
 export function Navbar() {
   const { user, phase, logout } = useAuth();
@@ -63,7 +64,7 @@ export function Navbar() {
 
   const isSupplier = user && user.role !== 'buyer' && user.role !== 'admin';
   const postListingHref = isSupplier ? '/account/post-listing' : '/demands/new';
-  const postListingLabel = isSupplier ? 'Post Listing' : 'Post Demand';
+  const postListingLabel = isSupplier ? 'Post listing' : 'Post demand';
 
   const userInitial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U';
   const firstName = user?.name ? user.name.split(' ')[0] : 'Account';
@@ -84,7 +85,7 @@ export function Navbar() {
           </button>
 
           {/* Logo */}
-          <Link className="navbar-brand" to="/" aria-label="Agrobaba Home">
+          <Link className="navbar-brand" to="/" aria-label="AgroBaba home">
             <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" />
           </Link>
 
@@ -159,18 +160,19 @@ export function Navbar() {
             ) : !user ? (
               <div className="guest-actions">
                 <Link to="/login" className="btn-nav-login">
-                  Sign In
+                  Sign in
                 </Link>
                 <Link to="/register" className="btn-nav-join">
-                  Join Free
+                  Join free
                 </Link>
               </div>
             ) : (
               <div className="user-nav-actions">
                 {/* Messages */}
-                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label="Messages">
+                {/* Accessible name includes the visible count (WCAG 2.5.3 label in name). */}
+                <Link to="/messages" className="nav-action-icon" title="Messages" aria-label={unreadCount > 0 ? `Messages, ${badgeCount(unreadCount)} unread` : 'Messages'}>
                   <i className="fa-regular fa-comment-dots"></i>
-                  {unreadCount > 0 && <span className="nav-counter-badge">{unreadCount}</span>}
+                  {unreadCount > 0 && <span className="nav-counter-badge" aria-hidden="true">{badgeCount(unreadCount)}</span>}
                 </Link>
 
                 {/* Notifications */}
@@ -179,9 +181,9 @@ export function Navbar() {
                 </div>
 
                 {/* Cart */}
-                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label="Shopping Cart">
+                <Link to="/cart" className="nav-action-icon" title="Cart" aria-label={count > 0 ? `Shopping cart, ${badgeCount(count)} items` : 'Shopping cart'}>
                   <i className="fa-solid fa-cart-shopping"></i>
-                  {count > 0 && <span className="nav-counter-badge">{count}</span>}
+                  {count > 0 && <span className="nav-counter-badge" aria-hidden="true">{badgeCount(count)}</span>}
                 </Link>
 
                 {/* User Dropdown */}
@@ -211,43 +213,43 @@ export function Navbar() {
                       <div className="user-dropdown-divider"></div>
 
                       <Link to="/account" className="user-dropdown-item" role="menuitem">
-                        <i className="fa-regular fa-user"></i> My Account
+                        <i className="fa-regular fa-user"></i> My account
                       </Link>
 
                       <Link to="/account/my-orders" className="user-dropdown-item" role="menuitem">
-                        <i className="fa-solid fa-box"></i> My Orders
+                        <i className="fa-solid fa-box"></i> My orders
                       </Link>
 
                       {isSupplier ? (
                         <>
                           <Link to="/account/my-listings" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-list-check"></i> My Listings
+                            <i className="fa-solid fa-list-check"></i> My listings
                           </Link>
                           <Link to="/account/my-sales" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-coins"></i> My Sales & Invoices
+                            <i className="fa-solid fa-coins"></i> My sales
                           </Link>
                           <Link to="/account/post-listing" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-circle-plus"></i> Post New Listing
+                            <i className="fa-solid fa-circle-plus"></i> Post a listing
                           </Link>
                         </>
                       ) : (
                         <>
                           <Link to="/demands/mine" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-clipboard-list"></i> My Demands
+                            <i className="fa-solid fa-clipboard-list"></i> My demands
                           </Link>
                           <Link to="/demands/new" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-pen-to-square"></i> Post a Demand
+                            <i className="fa-solid fa-pen-to-square"></i> Post a demand
                           </Link>
                         </>
                       )}
 
                       <Link to="/account/my-bookings" className="user-dropdown-item" role="menuitem">
-                        <i className="fa-solid fa-calendar-check"></i> My Bookings
+                        <i className="fa-solid fa-calendar-check"></i> My bookings
                       </Link>
 
                       {user.role === 'admin' && (
                         <Link to="/admin" className="user-dropdown-item admin-link" role="menuitem">
-                          <i className="fa-solid fa-gauge-high"></i> Admin Console
+                          <i className="fa-solid fa-gauge-high"></i> Admin console
                         </Link>
                       )}
 
@@ -262,7 +264,7 @@ export function Navbar() {
                         }}
                         role="menuitem"
                       >
-                        <i className="fa-solid fa-right-from-bracket"></i> Log Out
+                        <i className="fa-solid fa-right-from-bracket"></i> Log out
                       </button>
                     </div>
                   )}
@@ -303,7 +305,7 @@ export function Navbar() {
         <div className="mobile-drawer-backdrop" onClick={() => setMobileMenuOpen(false)}>
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-header">
-              <Link className="navbar-brand" to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Agrobaba Home">
+              <Link className="navbar-brand" to="/" onClick={() => setMobileMenuOpen(false)} aria-label="AgroBaba home">
                 <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" />
               </Link>
               <button
@@ -328,10 +330,10 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="drawer-guest-box">
-                  <p>Join thousands of verified farmers and buyers across Nigeria.</p>
+                  <p>Buy and sell farm produce, inputs and services across Nigeria.</p>
                   <div className="drawer-guest-btns">
-                    <Link to="/login" className="btn-primary btn-sm">Sign In</Link>
-                    <Link to="/register" className="btn-outline btn-sm">Join Free</Link>
+                    <Link to="/login" className="btn-primary btn-sm">Sign in</Link>
+                    <Link to="/register" className="btn-outline btn-sm">Join free</Link>
                   </div>
                 </div>
               )}
@@ -341,35 +343,35 @@ export function Navbar() {
             <nav className="mobile-drawer-nav">
               <div className="drawer-nav-section-title">Marketplace</div>
               <Link to="/shop" className="drawer-nav-link">
-                <i className="fa-solid fa-store"></i> All Products & Produce
+                <i className="fa-solid fa-store"></i> Marketplace
               </Link>
               <Link to="/demands" className="drawer-nav-link">
-                <i className="fa-solid fa-clipboard-list"></i> Buyer Demand Board
+                <i className="fa-solid fa-clipboard-list"></i> Demand Board
               </Link>
               <Link to="/services" className="drawer-nav-link">
-                <i className="fa-solid fa-hand-holding-medical"></i> Agricultural Services
+                <i className="fa-solid fa-hand-holding-medical"></i> Agricultural services
               </Link>
 
               {user && (
                 <>
-                  <div className="drawer-nav-section-title">My Activity</div>
+                  <div className="drawer-nav-section-title">My activity</div>
                   <Link to="/account/my-orders" className="drawer-nav-link">
-                    <i className="fa-solid fa-box"></i> My Orders
+                    <i className="fa-solid fa-box"></i> My orders
                   </Link>
                   <Link to="/messages" className="drawer-nav-link">
                     <i className="fa-regular fa-comments"></i> Messages {unreadCount > 0 && `(${unreadCount})`}
                   </Link>
                   <Link to="/cart" className="drawer-nav-link">
-                    <i className="fa-solid fa-cart-shopping"></i> Shopping Cart {count > 0 && `(${count})`}
+                    <i className="fa-solid fa-cart-shopping"></i> Cart {count > 0 && `(${count})`}
                   </Link>
 
                   {isSupplier ? (
                     <>
                       <Link to="/account/my-listings" className="drawer-nav-link">
-                        <i className="fa-solid fa-list-check"></i> My Listings
+                        <i className="fa-solid fa-list-check"></i> My listings
                       </Link>
                       <Link to="/account/post-listing" className="drawer-nav-link highlight">
-                        <i className="fa-solid fa-plus-circle"></i> Post New Listing
+                        <i className="fa-solid fa-plus-circle"></i> Post a listing
                       </Link>
                       <Link to="/account/my-sales" className="drawer-nav-link">
                         <i className="fa-solid fa-coins"></i> My Sales
@@ -378,32 +380,32 @@ export function Navbar() {
                   ) : (
                     <>
                       <Link to="/demands/mine" className="drawer-nav-link">
-                        <i className="fa-solid fa-list-ol"></i> My Demands
+                        <i className="fa-solid fa-list-ol"></i> My demands
                       </Link>
                       <Link to="/demands/new" className="drawer-nav-link highlight">
-                        <i className="fa-solid fa-pen-to-square"></i> Post a Demand
+                        <i className="fa-solid fa-pen-to-square"></i> Post a demand
                       </Link>
                     </>
                   )}
 
                   <Link to="/account" className="drawer-nav-link">
-                    <i className="fa-regular fa-user"></i> Account Settings
+                    <i className="fa-regular fa-user"></i> My account
                   </Link>
 
                   {user.role === 'admin' && (
                     <Link to="/admin" className="drawer-nav-link admin">
-                      <i className="fa-solid fa-gauge"></i> Admin Console
+                      <i className="fa-solid fa-gauge"></i> Admin console
                     </Link>
                   )}
                 </>
               )}
 
-              <div className="drawer-nav-section-title">About & Support</div>
+              <div className="drawer-nav-section-title">About and support</div>
               <Link to="/about" className="drawer-nav-link">
                 <i className="fa-solid fa-circle-info"></i> About AgroBaba
               </Link>
               <Link to="/contact" className="drawer-nav-link">
-                <i className="fa-solid fa-headset"></i> Help & Contact
+                <i className="fa-solid fa-headset"></i> Help and contact
               </Link>
 
               {user && (
@@ -415,7 +417,7 @@ export function Navbar() {
                     setLogoutOpen(true);
                   }}
                 >
-                  <i className="fa-solid fa-right-from-bracket"></i> Log Out
+                  <i className="fa-solid fa-right-from-bracket"></i> Log out
                 </button>
               )}
             </nav>
@@ -449,7 +451,7 @@ export function Navbar() {
           className={`bottom-nav-item ${location.pathname.startsWith('/account') || location.pathname === '/login' ? 'active' : ''}`}
         >
           <i className="fa-regular fa-circle-user"></i>
-          <span>{user ? 'Account' : 'Sign In'}</span>
+          <span>{user ? 'Account' : 'Sign in'}</span>
         </Link>
       </nav>
 

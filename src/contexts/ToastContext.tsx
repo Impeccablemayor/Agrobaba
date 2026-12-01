@@ -43,14 +43,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast: emitToast }}>
       {children}
-      <div className="app-toast-container">
+      <div className="app-toast-container" role="region" aria-label="Notifications" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={`app-toast ${t.type}`}
+            role={t.type === 'error' ? 'alert' : undefined}
             style={t.leaving ? { opacity: 0, transform: 'translateX(120px)', transition: 'all 0.3s ease' } : undefined}
           >
-            <i className={`fa-solid ${ICONS[t.type]}`}></i>
+            <i className={`fa-solid ${ICONS[t.type]}`} aria-hidden="true"></i>
             <p>{t.message}</p>
           </div>
         ))}

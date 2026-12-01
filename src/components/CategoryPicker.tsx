@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useId } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CATEGORIES_QUERY_KEY, useCategories } from '../hooks/queries/useCategories';
 import { createCategory, getChildren, getSections } from '../lib/categories';
@@ -13,6 +13,7 @@ interface CategoryPickerProps {
 }
 
 export function CategoryPicker({ allowedSections, value, onChange }: CategoryPickerProps) {
+  const pickerId = useId();
   const queryClient = useQueryClient();
   const categoriesQ = useCategories();
   const categories = useMemo(() => categoriesQ.data ?? [], [categoriesQ.data]);
@@ -200,8 +201,8 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
         {/* SECTION DROPDOWN */}
         <div className="col-md-4">
           <div className="form-group">
-            <label>Section <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <select required value={sectionId} onChange={(e) => handleSection(e.target.value)}>
+            <label htmlFor={`${pickerId}-section`}>Section <span style={{ color: 'var(--danger)' }}>*</span></label>
+            <select id={`${pickerId}-section`} required value={sectionId} onChange={(e) => handleSection(e.target.value)}>
               <option value="">Select a section…</option>
               {sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
@@ -212,7 +213,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
         <div className="col-md-4">
           <div className="form-group">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label style={{ marginBottom: 0 }}>Category</label>
+              <label htmlFor={`${pickerId}-category`} style={{ marginBottom: 0 }}>Category</label>
               {sectionId && !isAddingCategory && (
                 <button
                   type="button"
@@ -221,8 +222,9 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     background: 'none',
                     border: 'none',
                     color: 'var(--primary)',
-                    fontSize: 11,
-                    fontWeight: 600,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    minHeight: 32,
                     cursor: 'pointer',
                     padding: 0,
                     textDecoration: 'underline',
@@ -262,7 +264,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     {savingCategory ? (
                       <><i className="fa-solid fa-spinner fa-spin"></i> Saving…</>
                     ) : (
-                      <><i className="fa-solid fa-plus"></i> Add & Select</>
+                      <><i className="fa-solid fa-plus"></i> Add and select</>
                     )}
                   </button>
                   <button
@@ -280,6 +282,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
               </div>
             ) : (
               <select
+                id={`${pickerId}-category`}
                 value={categoryId}
                 onChange={(e) => handleCategory(e.target.value)}
                 disabled={!sectionId}
@@ -301,7 +304,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
         <div className="col-md-4">
           <div className="form-group">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label style={{ marginBottom: 0 }}>Subcategory</label>
+              <label htmlFor={`${pickerId}-subcategory`} style={{ marginBottom: 0 }}>Subcategory</label>
               {categoryId && !isAddingSubcategory && (
                 <button
                   type="button"
@@ -310,8 +313,9 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     background: 'none',
                     border: 'none',
                     color: 'var(--primary)',
-                    fontSize: 11,
-                    fontWeight: 600,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    minHeight: 32,
                     cursor: 'pointer',
                     padding: 0,
                     textDecoration: 'underline',
@@ -351,7 +355,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
                     {savingSubcategory ? (
                       <><i className="fa-solid fa-spinner fa-spin"></i> Saving…</>
                     ) : (
-                      <><i className="fa-solid fa-plus"></i> Add & Select</>
+                      <><i className="fa-solid fa-plus"></i> Add and select</>
                     )}
                   </button>
                   <button
@@ -369,6 +373,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
               </div>
             ) : (
               <select
+                id={`${pickerId}-subcategory`}
                 value={subcategoryId}
                 onChange={(e) => handleSubcategory(e.target.value)}
                 disabled={!categoryId}
@@ -392,7 +397,7 @@ export function CategoryPicker({ allowedSections, value, onChange }: CategoryPic
           </div>
         </div>
       </div>
-      <p style={{ fontSize: 11, color: 'var(--muted)', margin: '-6px 0 14px' }}>
+      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '-6px 0 14px' }}>
         Choose a Section first, then a Category, then a Subcategory — or click &ldquo;+ Add new&rdquo; if your option isn't listed.
       </p>
     </div>

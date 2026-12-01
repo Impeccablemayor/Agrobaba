@@ -912,14 +912,14 @@ button.nav-action-icon {
 }
 
 .cat-pill.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.25);
+  background: var(--primary-light);
+  border-color: rgba(var(--primary-rgb), 0.45);
+  color: var(--primary-dark);
+  font-weight: 700;
 }
 
 .cat-pill.active i {
-  color: #fff;
+  color: var(--primary);
 }
 
 .cat-scroll-btn {

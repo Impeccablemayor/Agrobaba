@@ -22,26 +22,27 @@ export function NeedsSelector({ categories, selected, onChange, otherValues, onO
 
   return (
     <div>
-      <h2 className="onboard-heading">What do you usually buy?</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>What do you usually buy?</h1>
       <p className="onboard-subheading">Select everything that applies.</p>
-      <div className="onboard-tilegrid">
+      <div className="onboard-tilegrid" role="group">
         {sections.map((s) => {
           const isSelected = selected.includes(s.code);
           return (
-            <div
+            <button
+              type="button"
               key={s.id}
               className={`onboard-tile ${isSelected ? 'selected' : ''}`}
+              aria-pressed={isSelected}
               onClick={() => toggle(s.code)}
             >
-              <span className="onboard-tile-check"><i className="fa-solid fa-check"></i></span>
-              <span className="onboard-tile-icon"><i className={`fa-solid ${iconForCode(s.code)}`}></i></span>
+              <span className="onboard-tile-check" aria-hidden="true"><i className="fa-solid fa-check"></i></span>
+              <span className="onboard-tile-icon" aria-hidden="true"><i className={`fa-solid ${iconForCode(s.code)}`}></i></span>
               <span className="onboard-tile-label">{s.name}</span>
-            </div>
+            </button>
           );
         })}
       </div>
-      <label className="onboard-other-label">Anything else? Add it here</label>
-      <OtherFreeTextInput values={otherValues} onChange={onOtherChange} />
+      <OtherFreeTextInput label="Anything else? Add it here" values={otherValues} onChange={onOtherChange} />
     </div>
   );
 }

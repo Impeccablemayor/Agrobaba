@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { clearInspectionPolicy, getInspectionPolicies, setInspectionPolicy, type InspectionPolicyRow } from '../../lib/fulfilment';
@@ -17,7 +18,7 @@ export default function AdminInspectionPage() {
     <div>
       <div style={{ marginBottom: 16 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Inspection periods</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, maxWidth: 640 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, maxWidth: 640 }}>
           How long a buyer has to check goods after receiving them before the seller is paid. Set it on a main
           category (e.g. Fish) to cover everything under it, or on a sub-category to override. Applies to orders
           received after the change.
@@ -30,12 +31,12 @@ export default function AdminInspectionPage() {
       {isLoading ? <PageLoadingSpinner message="Loading categories…" />
         : isError ? <div className="empty-cart"><i className="fa-solid fa-triangle-exclamation"></i><p>Unable to load inspection periods.</p></div>
         : (
-          <div className="admin-table-wrap">
+          <TableScroll>
             <table className="admin-table">
               <thead><tr><th>Category</th><th>Inspection</th><th>Set here</th></tr></thead>
               <tbody>{rows.map((r) => <PolicyRowView key={r.categoryId} r={r} />)}</tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
     </div>
   );
@@ -65,11 +66,11 @@ function PolicyRowView({ r }: { r: InspectionPolicyRow }) {
     <tr>
       <td>
         <div style={{ fontWeight: r.level <= 1 ? 800 : 600, paddingLeft: Math.max(0, r.level - 1) * 14 }}>{r.name}</div>
-        <div style={{ fontFamily: 'monospace', fontSize: 10.5, color: 'var(--muted)', paddingLeft: Math.max(0, r.level - 1) * 14 }}>{r.code}</div>
+        <div style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-secondary)', paddingLeft: Math.max(0, r.level - 1) * 14 }}>{r.code}</div>
       </td>
       <td style={{ whiteSpace: 'nowrap' }}>
         <strong>{r.effectiveHours} h</strong>
-        {r.ownHours == null && <div style={{ fontSize: 11, color: 'var(--muted)' }}>from {r.inheritedFrom}</div>}
+        {r.ownHours == null && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>from {r.inheritedFrom}</div>}
       </td>
       <td>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>

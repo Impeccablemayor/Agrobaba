@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAuditLog } from '../../hooks/queries/useAdmin';
@@ -23,8 +24,8 @@ export default function AdminActivityPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Admin Activity</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>An audit trail of admin actions and security-relevant events. Most recent 200.</p>
+        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Admin activity</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>An audit trail of admin actions and security-relevant events. Most recent 200.</p>
       </div>
 
       {loading && entries.length === 0 ? (
@@ -32,7 +33,7 @@ export default function AdminActivityPage() {
       ) : (
         <>
           <div className="admin-filters-row">
-            <input type="text" placeholder="Search event, actor or detail…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 260 }} />
+            <input aria-label="Search event, actor or detail" type="text" placeholder="Search event, actor or detail…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 260 }} />
           </div>
 
           {filtered.length === 0 ? (
@@ -41,7 +42,7 @@ export default function AdminActivityPage() {
               <p>No activity recorded yet.</p>
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <TableScroll>
               <table className="admin-table">
                 <thead>
                   <tr><th>Event</th><th>Actor</th><th>Detail</th><th>When</th></tr>
@@ -52,12 +53,12 @@ export default function AdminActivityPage() {
                       <td style={{ fontWeight: 700, textTransform: 'capitalize' }}>{e.event.replace(/_/g, ' ')}</td>
                       <td>{e.actor}</td>
                       <td style={{ color: 'var(--text-secondary)' }}>{e.detail}</td>
-                      <td style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>{formatDate(e.createdAt)}</td>
+                      <td style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{formatDate(e.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
         </>
       )}

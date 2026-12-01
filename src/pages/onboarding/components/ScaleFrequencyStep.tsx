@@ -15,7 +15,7 @@ export function ScaleFrequencyStep({
 }: ScaleFrequencyStepProps) {
   return (
     <div>
-      <h2 className="onboard-heading">How do you usually buy?</h2>
+      <h1 className="onboard-heading" tabIndex={-1}>How do you usually buy?</h1>
       <p className="onboard-subheading">Purchase scale</p>
       <SingleTileSelect options={scaleOptions} selected={scale} onChange={onScaleChange} />
 

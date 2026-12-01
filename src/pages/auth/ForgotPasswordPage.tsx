@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AuthCard } from '../../components/auth/AuthLayout';
 import { Link } from 'react-router-dom';
 import { forgotPassword } from '../../lib/auth';
 
@@ -16,42 +17,32 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page-container">
-      <div className="auth-single-card">
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <i className="fa-solid fa-key" style={{ fontSize: 28, color: 'var(--text)', marginBottom: 10, display: 'block' }}></i>
-          <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>Reset your password</h2>
-          <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
-            Enter your account email and we'll send you a reset link.
+    <AuthCard
+      icon="fa-key"
+      title={sent ? 'Check your email' : 'Forgot your password?'}
+      description={sent ? undefined : 'Enter the email you signed up with and we’ll send you a link to set a new password.'}
+      tone={sent ? 'success' : 'default'}
+    >
+      {sent ? (
+        <>
+          <p className="au-message" role="status">
+            If that email is registered with AgroBaba, a reset link is on its way. It expires in 30 minutes.
+            Check your spam folder if it doesn’t arrive.
           </p>
-        </div>
-
-        {sent ? (
-          <div style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            <i className="fa-solid fa-envelope-circle-check" style={{ fontSize: 22, color: 'var(--primary)', marginBottom: 10, display: 'block' }}></i>
-            If that email is registered with Agrobaba, a reset link is on its way. It expires in 30 minutes.
-            <div style={{ marginTop: 20 }}>
-              <Link to="/login" className="btn-outline btn-sm btn-inline">Back to login</Link>
-            </div>
+          <Link to="/login" className="btn-outline w-100">Back to sign in</Link>
+        </>
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="fp-email">Email address</label>
+            <input id="fp-email" type="email" inputMode="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>Email Address</label>
-              <input
-                type="email" placeholder="you@example.com" required autoComplete="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn-primary w-100" disabled={busy}>
-              <i className="fa-solid fa-paper-plane"></i> {busy ? 'Sending…' : 'Send reset link'}
-            </button>
-            <p className="form-footer">
-              <Link to="/login">Back to login</Link>
-            </p>
-          </form>
-        )}
-      </div>
-    </div>
+          <button type="submit" className="btn-primary w-100 au-submit" disabled={busy}>
+            {busy ? 'Sending…' : 'Send reset link'}
+          </button>
+          <p className="au-footer"><Link to="/login">Back to sign in</Link></p>
+        </form>
+      )}
+    </AuthCard>
   );
 }

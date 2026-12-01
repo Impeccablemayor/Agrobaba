@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent, useId } from 'react';
 import { showToast } from '../lib/toastBus';
 import { prepareImage } from '../lib/imagePrep';
 
@@ -11,6 +11,7 @@ interface ListingImagePickerProps {
 
 /** Up to `max` listing photos: add several at once, remove, and choose the cover (first image). */
 export function ListingImagePicker({ images, onChange, max, label }: ListingImagePickerProps) {
+  const groupId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const remaining = max - images.length;
@@ -51,10 +52,10 @@ export function ListingImagePicker({ images, onChange, max, label }: ListingImag
   }
 
   return (
-    <div className="form-group">
-      <label>
-        {label} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>({images.length}/{max})</span>
-      </label>
+    <div className="form-group" role="group" aria-labelledby={`${groupId}-label`} aria-describedby={`${groupId}-help`}>
+      <p className="listing-photos-label" id={`${groupId}-label`}>
+        {label} <span className="label-optional">({images.length} of {max})</span>
+      </p>
       <div className="listing-image-grid">
         {images.map((src, i) => (
           <div className="listing-image-tile" key={`${i}-${src.slice(-24)}`}>
@@ -63,14 +64,14 @@ export function ListingImagePicker({ images, onChange, max, label }: ListingImag
               <span className="listing-image-cover">Cover</span>
             ) : (
               <button type="button" className="listing-image-action cover" onClick={() => makeCover(i)}>
-                Make cover
+                Make cover<span className="visually-hidden"> (photo {i + 1})</span>
               </button>
             )}
             <button
               type="button" className="listing-image-action remove" onClick={() => remove(i)}
               aria-label={`Remove photo ${i + 1}`}
             >
-              <i className="fa-solid fa-xmark"></i>
+              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
           </div>
         ))}
@@ -79,7 +80,7 @@ export function ListingImagePicker({ images, onChange, max, label }: ListingImag
             type="button" className="listing-image-add" disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            <i className={`fa-solid ${busy ? 'fa-spinner fa-spin' : 'fa-camera'}`}></i>
+            <i className={`fa-solid ${busy ? 'fa-spinner fa-spin' : 'fa-camera'}`} aria-hidden="true"></i>
             <span>{busy ? 'Preparing…' : images.length === 0 ? 'Add photos' : 'Add more'}</span>
           </button>
         )}
@@ -88,9 +89,9 @@ export function ListingImagePicker({ images, onChange, max, label }: ListingImag
         ref={inputRef} type="file" accept="image/*" multiple
         style={{ display: 'none' }} onChange={handleFiles}
       />
-      <small style={{ fontSize: 11, color: 'var(--muted)' }}>
+      <p className="form-help" id={`${groupId}-help`}>
         Up to {max} photos. JPG, PNG or WebP - large photos are resized automatically. The first photo is the cover.
-      </small>
+      </p>
     </div>
   );
 }

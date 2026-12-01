@@ -16,7 +16,7 @@ function DocPreview({ label, value, onZoom }: { label: string; value: string | n
   if (!value) return null;
   return (
     <div className="doc-preview">
-      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{label}</div>
       {value.startsWith('data:image') ? (
         <img src={value} alt={label} loading="lazy" decoding="async" onClick={() => onZoom(value)} />
       ) : (
@@ -93,7 +93,7 @@ export default function AdminVerificationsPage() {
     <div>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Verifications</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Identity (Verified Seller) and business/CAC (Registered Business) are reviewed independently.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Identity (Verified Seller) and business/CAC (Registered Business) are reviewed independently.</p>
       </div>
 
       <div className="status-tabs">
@@ -125,8 +125,8 @@ export default function AdminVerificationsPage() {
             <div className="admin-review-panel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 800 }}>{selected.name} <span style={{ fontWeight: 600, color: 'var(--muted)', fontSize: 12.5 }}>({roleLabel(selected.role)})</span></h3>
-                  <p style={{ fontSize: 12.5, color: 'var(--muted)' }}>{selected.email} &middot; submitted {timeAgo(selected.submittedAt)}</p>
+                  <h3 style={{ fontSize: 16, fontWeight: 800 }}>{selected.name} <span style={{ fontWeight: 600, color: 'var(--text-secondary)', fontSize: 12.5 }}>({roleLabel(selected.role)})</span></h3>
+                  <p style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{selected.email} &middot; submitted {timeAgo(selected.submittedAt)}</p>
                 </div>
               </div>
 
@@ -153,9 +153,9 @@ export default function AdminVerificationsPage() {
                 {selected.status === 'pending' && (
                   rejecting?.track === 'identity' ? (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <input type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
+                      <input aria-label="Reason for rejection" type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
                         style={{ flex: 1, minWidth: 200, border: '2px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '9px 12px', fontSize: 13 }} />
-                      <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm Reject</button>
+                      <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm reject</button>
                       <button className="btn-outline btn-sm btn-inline" onClick={() => setRejecting(null)}>Cancel</button>
                     </div>
                   ) : (
@@ -185,9 +185,9 @@ export default function AdminVerificationsPage() {
                   {selected.businessStatus === 'pending' && (
                     rejecting?.track === 'business' ? (
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        <input type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
+                        <input aria-label="Reason for rejection" type="text" placeholder="Reason for rejection (required)..." value={rejectNote} onChange={(e) => setRejectNote(e.target.value)}
                           style={{ flex: 1, minWidth: 200, border: '2px solid var(--border-mid)', borderRadius: 'var(--radius-sm)', padding: '9px 12px', fontSize: 13 }} />
-                        <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm Reject</button>
+                        <button className="btn-danger btn-sm btn-inline" disabled={!rejectNote.trim()} onClick={confirmReject}>Confirm reject</button>
                         <button className="btn-outline btn-sm btn-inline" onClick={() => setRejecting(null)}>Cancel</button>
                       </div>
                     ) : (
@@ -208,14 +208,14 @@ export default function AdminVerificationsPage() {
               <div className="admin-drawer-section">
                 <h4>Review history</h4>
                 {history.length === 0 ? (
-                  <p style={{ fontSize: 12, color: 'var(--muted)' }}>No prior review decisions for this user.</p>
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No prior review decisions for this user.</p>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {history.map((h, i) => (
                       <div key={i} style={{ fontSize: 12, borderBottom: '1px solid var(--border)', paddingBottom: 6 }}>
                         <strong>{h.event.replace(/_/g, ' ')}</strong> by {h.actor} &middot; {timeAgo(h.createdAt)}
                         {h.detail.includes('note=') && (
-                          <div style={{ color: 'var(--muted)', marginTop: 2 }}>Reason: {h.detail.split('note=')[1]}</div>
+                          <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>Reason: {h.detail.split('note=')[1]}</div>
                         )}
                       </div>
                     ))}

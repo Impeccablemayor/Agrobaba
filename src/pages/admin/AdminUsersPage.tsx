@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useNavigate } from 'react-router-dom';
 import { useAdminUsers } from '../../hooks/queries/useAdmin';
 import { formatDate, roleLabel, timeAgo } from '../../lib/format';
@@ -100,14 +101,14 @@ export default function AdminUsersPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>
-            User Management
+            Users
           </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             Inspect, search, and manage user accounts, verification statuses, and marketplace activity.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             <strong>{totalElements.toLocaleString()}</strong> total accounts
           </span>
         </div>
@@ -117,7 +118,7 @@ export default function AdminUsersPage() {
       <div className="admin-panel" style={{ padding: '16px 18px', marginBottom: 0 }}>
         <div className="admin-filters-row" style={{ marginBottom: 12 }}>
           <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <input
+            <input aria-label="Search name, handle, email, phone, or ID"
               type="text"
               placeholder="Search by name, handle, email, phone, or ID…"
               value={search}
@@ -129,85 +130,85 @@ export default function AdminUsersPage() {
             />
             <i
               className="fa-solid fa-magnifying-glass"
-              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }}
+              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }}
             ></i>
           </div>
 
-          <select
+          <select aria-label="Filter by role"
             value={role}
             onChange={(e) => {
               setRole(e.target.value);
               setPage(0);
             }}
           >
-            <option value="">All Account Roles</option>
+            <option value="">All roles</option>
             <option value="farmer">Farmer</option>
             <option value="buyer">Buyer</option>
-            <option value="agro-dealer">Agro-Dealer</option>
-            <option value="service-provider">Service Provider</option>
+            <option value="agro-dealer">Agro-dealer</option>
+            <option value="service-provider">Service provider</option>
             <option value="admin">Administrator</option>
           </select>
 
-          <select
+          <select aria-label="Filter by account status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
               setPage(0);
             }}
           >
-            <option value="">All Account Statuses</option>
+            <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
           </select>
 
-          <select
+          <select aria-label="Filter by verification"
             value={verification}
             onChange={(e) => {
               setVerification(e.target.value);
               setPage(0);
             }}
           >
-            <option value="">All Verification States</option>
-            <option value="identity_verified">ID Verified Only</option>
-            <option value="business_verified">CAC Verified Only</option>
-            <option value="email_verified">Email Verified Only</option>
-            <option value="unverified">Unverified Only</option>
+            <option value="">Any verification</option>
+            <option value="identity_verified">ID verified only</option>
+            <option value="business_verified">CAC verified only</option>
+            <option value="email_verified">Email verified only</option>
+            <option value="unverified">Unverified only</option>
           </select>
 
-          <select
+          <select aria-label="Sort"
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
               setPage(0);
             }}
           >
-            <option value="newest">Newest Registered First</option>
-            <option value="oldest">Oldest Registered First</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
             <option value="name">Name (A-Z)</option>
           </select>
         </div>
 
         {/* Date Range & Clear Filters */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12 }}>
-          <span style={{ color: 'var(--muted)' }}>Registered Between:</span>
-          <input
+          <span style={{ color: 'var(--text-secondary)' }}>Registered between</span>
+          <input aria-label="Registered from"
             type="date"
             value={dateFrom}
             onChange={(e) => {
               setDateFrom(e.target.value);
               setPage(0);
             }}
-            style={{ fontSize: 12, padding: '4px 8px', border: '1px solid var(--border-mid)', borderRadius: 'var(--radius-sm)' }}
+            style={{ width: 'auto', fontSize: 13, padding: '6px 10px', minHeight: 36, border: '1px solid var(--border-mid)', borderRadius: 'var(--radius-sm)' }}
           />
-          <span style={{ color: 'var(--muted)' }}>to</span>
-          <input
+          <span style={{ color: 'var(--text-secondary)' }}>to</span>
+          <input aria-label="To date"
             type="date"
             value={dateTo}
             onChange={(e) => {
               setDateTo(e.target.value);
               setPage(0);
             }}
-            style={{ fontSize: 12, padding: '4px 8px', border: '1px solid var(--border-mid)', borderRadius: 'var(--radius-sm)' }}
+            style={{ width: 'auto', fontSize: 13, padding: '6px 10px', minHeight: 36, border: '1px solid var(--border-mid)', borderRadius: 'var(--radius-sm)' }}
           />
 
           {(search || role || status || verification || dateFrom || dateTo) && (
@@ -235,29 +236,29 @@ export default function AdminUsersPage() {
         <PageLoadingSpinner message="Loading user directory…" />
       ) : filteredUsers.length === 0 ? (
         <div className="admin-panel" style={{ textAlign: 'center', padding: '48px 20px' }}>
-          <i className="fa-solid fa-users-slash" style={{ fontSize: 32, color: 'var(--muted)', marginBottom: 12, display: 'block' }}></i>
+          <i className="fa-solid fa-users-slash" style={{ fontSize: 32, color: 'var(--text-secondary)', marginBottom: 12, display: 'block' }}></i>
           <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>No users matched the filters</h3>
-          <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>
             Try searching for a different name, email, or clearing your role/status filters.
           </p>
           <button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
-            Clear Filters
+            Clear filters
           </button>
         </div>
       ) : (
         <div className="admin-panel" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="admin-table-wrap" style={{ border: 'none' }}>
+          <TableScroll style={{ border: 'none' }}>
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>User / Handle</th>
-                  <th>Contact & Location</th>
+                  <th>User / handle</th>
+                  <th>Contact & location</th>
                   <th>Role</th>
                   <th>Status</th>
                   <th>Verification</th>
-                  <th>Activity Counts</th>
+                  <th>Activity counts</th>
                   <th>Registered</th>
-                  <th>Last Active</th>
+                  <th>Last active</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
@@ -276,12 +277,12 @@ export default function AdminUsersPage() {
                         <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>
                           {u.name}
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                           {u.publicHandle ? `@${u.publicHandle}` : `ID: #${u.id}`}
                         </div>
                         {u.businessName && (
-                          <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 600 }}>
-                            <i className="fa-solid fa-building" style={{ fontSize: 10, marginRight: 4 }}></i>
+                          <div style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 600 }}>
+                            <i className="fa-solid fa-building" style={{ fontSize: 12, marginRight: 4 }}></i>
                             {u.businessName}
                           </div>
                         )}
@@ -290,10 +291,10 @@ export default function AdminUsersPage() {
                       {/* Contact & Location */}
                       <td>
                         <div style={{ fontSize: 12 }}>{u.email}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{u.contact || 'No phone'}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{u.contact || 'No phone'}</div>
                         {(u.city || u.state) && (
-                          <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
-                            <i className="fa-solid fa-location-dot" style={{ fontSize: 10, marginRight: 3 }}></i>
+                          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                            <i className="fa-solid fa-location-dot" style={{ fontSize: 12, marginRight: 3 }}></i>
                             {[u.city, u.state].filter(Boolean).join(', ')}
                           </div>
                         )}
@@ -306,7 +307,7 @@ export default function AdminUsersPage() {
                             display: 'inline-block',
                             padding: '3px 8px',
                             borderRadius: 6,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 700,
                             background: u.role === 'admin' ? 'rgba(147, 51, 234, 0.1)' : 'var(--bg-soft)',
                             color: u.role === 'admin' ? '#9333ea' : 'var(--text)',
@@ -328,42 +329,42 @@ export default function AdminUsersPage() {
                       <td>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                           {u.identityVerified && (
-                            <span className="chip chip-success" style={{ fontSize: 10, padding: '1px 6px' }}>
+                            <span className="chip chip-success" style={{ fontSize: 12, padding: '1px 6px' }}>
                               <i className="fa-solid fa-id-card"></i> ID Verified
                             </span>
                           )}
                           {u.businessVerified && (
-                            <span className="chip chip-info" style={{ fontSize: 10, padding: '1px 6px' }}>
+                            <span className="chip chip-info" style={{ fontSize: 12, padding: '1px 6px' }}>
                               <i className="fa-solid fa-certificate"></i> CAC Verified
                             </span>
                           )}
                           {u.emailVerified && !u.identityVerified && !u.businessVerified && (
-                            <span className="chip chip-neutral" style={{ fontSize: 10, padding: '1px 6px' }}>
+                            <span className="chip chip-neutral" style={{ fontSize: 12, padding: '1px 6px' }}>
                               <i className="fa-solid fa-envelope"></i> Email Confirmed
                             </span>
                           )}
                           {!u.identityVerified && !u.businessVerified && !u.emailVerified && (
-                            <span style={{ fontSize: 11, color: 'var(--muted)' }}>Unverified</span>
+                            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Unverified</span>
                           )}
                         </div>
                       </td>
 
                       {/* Aggregated Marketplace Counts */}
                       <td>
-                        <div style={{ fontSize: 11.5, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                          <span title="Product listings" style={{ color: 'var(--muted)' }}>
+                        <div style={{ fontSize: 12, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                          <span title="Product listings" style={{ color: 'var(--text-secondary)' }}>
                             <i className="fa-solid fa-box" style={{ marginRight: 3 }}></i>
                             <strong style={{ color: 'var(--text)' }}>{u.listingsCount}</strong>
                           </span>
-                          <span title="Buyer demands" style={{ color: 'var(--muted)' }}>
+                          <span title="Buyer demands" style={{ color: 'var(--text-secondary)' }}>
                             <i className="fa-solid fa-bullhorn" style={{ marginRight: 3 }}></i>
                             <strong style={{ color: 'var(--text)' }}>{u.demandsCount}</strong>
                           </span>
-                          <span title="Orders" style={{ color: 'var(--muted)' }}>
+                          <span title="Orders" style={{ color: 'var(--text-secondary)' }}>
                             <i className="fa-solid fa-receipt" style={{ marginRight: 3 }}></i>
                             <strong style={{ color: 'var(--text)' }}>{u.ordersCount}</strong>
                           </span>
-                          <span title="Transactions" style={{ color: 'var(--muted)' }}>
+                          <span title="Transactions" style={{ color: 'var(--text-secondary)' }}>
                             <i className="fa-solid fa-credit-card" style={{ marginRight: 3 }}></i>
                             <strong style={{ color: 'var(--text)' }}>{u.transactionsCount}</strong>
                           </span>
@@ -373,7 +374,7 @@ export default function AdminUsersPage() {
                       {/* Registration Date */}
                       <td>
                         <div style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{formatDate(u.createdAt)}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{timeAgo(u.createdAt)}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{timeAgo(u.createdAt)}</div>
                       </td>
 
                       {/* Last Active */}
@@ -381,10 +382,10 @@ export default function AdminUsersPage() {
                         {u.lastActiveAt ? (
                           <div style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
                             <div>{timeAgo(u.lastActiveAt)}</div>
-                            <div style={{ fontSize: 10, color: 'var(--muted)' }}>{formatDate(u.lastActiveAt)}</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{formatDate(u.lastActiveAt)}</div>
                           </div>
                         ) : (
-                          <span style={{ fontSize: 11, color: 'var(--muted)' }}>Never logged in</span>
+                          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Never logged in</span>
                         )}
                       </td>
 
@@ -393,21 +394,21 @@ export default function AdminUsersPage() {
                         <ActionMenu
                           items={[
                             {
-                              label: 'View Detailed Profile',
+                              label: 'View detailed profile',
                               icon: 'fa-user',
                               onClick: () => navigate(`/admin/users/${u.id}`),
                             },
                             ...(isSuspended
                               ? [
                                   {
-                                    label: 'Reinstate Account',
+                                    label: 'Reinstate account',
                                     icon: 'fa-user-check',
                                     onClick: () => setUserToReinstate(u),
                                   },
                                 ]
                               : [
                                   {
-                                    label: 'Suspend Account',
+                                    label: 'Suspend account',
                                     icon: 'fa-ban',
                                     danger: true,
                                     onClick: () => {
@@ -424,7 +425,7 @@ export default function AdminUsersPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
@@ -439,7 +440,7 @@ export default function AdminUsersPage() {
                 fontSize: 12.5,
               }}
             >
-              <div style={{ color: 'var(--muted)' }}>
+              <div style={{ color: 'var(--text-secondary)' }}>
                 Showing page {page + 1} of {totalPages} ({totalElements.toLocaleString()} users)
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
@@ -476,7 +477,7 @@ export default function AdminUsersPage() {
             <div className="confirm-icon" style={{ background: '#fee2e2', color: 'var(--danger)' }}>
               <i className="fa-solid fa-user-slash"></i>
             </div>
-            <h3>Suspend User Account</h3>
+            <h3>Suspend user account</h3>
             <p>
               Suspending <strong>{userToSuspend.name}</strong> ({userToSuspend.email}) will immediately terminate their active sessions and block them from logging in, publishing listings, or creating orders.
             </p>
@@ -524,7 +525,7 @@ export default function AdminUsersPage() {
       {/* Reinstate Modal */}
       <ConfirmDialog
         open={Boolean(userToReinstate)}
-        title="Reinstate User Account"
+        title="Reinstate user account"
         message={`Are you sure you want to reinstate ${userToReinstate?.name}? This will restore their login access and allow them to resume marketplace activity.`}
         confirmLabel="Reinstate Account"
         cancelLabel="Cancel"

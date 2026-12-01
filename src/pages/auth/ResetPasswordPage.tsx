@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { AuthCard } from '../../components/auth/AuthLayout';
+import { PasswordField } from '../../components/auth/PasswordField';
+import { Notice } from '../../components/ui/Notice';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../../lib/auth';
 import { showToast } from '../../lib/toastBus';
@@ -34,41 +37,20 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-page-container">
-      <div className="auth-single-card">
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <i className="fa-solid fa-lock-open" style={{ fontSize: 28, color: 'var(--text)', marginBottom: 10, display: 'block' }}></i>
-          <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>Set a new password</h2>
-          {!token && (
-            <p style={{ fontSize: 12, color: 'var(--danger)', marginTop: 8 }}>
-              This link is missing a reset token. Request a new one from the <Link to="/forgot-password">forgot password</Link> page.
-            </p>
-          )}
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>New Password</label>
-            <input
-              type="password" placeholder="At least 8 characters" required autoComplete="new-password"
-              value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </div>
-          <div className="form-group">
-            <label>Confirm New Password</label>
-            <input
-              type="password" required autoComplete="new-password"
-              value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
-          <button type="submit" className="btn-primary w-100" disabled={busy || !token}>
-            <i className="fa-solid fa-check"></i> {busy ? 'Resetting…' : 'Reset password'}
-          </button>
-          <p className="form-footer">
-            <Link to="/login">Back to login</Link>
-          </p>
-        </form>
-      </div>
-    </div>
+    <AuthCard icon="fa-lock-open" title="Set a new password" description={token ? 'Choose a new password for your AgroBaba account.' : undefined}>
+      {!token && (
+        <Notice tone="danger">
+          This link is missing its reset code. Request a new link from the <Link to="/forgot-password">forgot password</Link> page.
+        </Notice>
+      )}
+      <form onSubmit={handleSubmit}>
+        <PasswordField id="rp-new" label="New password" autoComplete="new-password" minLength={8} help="At least 8 characters." value={newPassword} onChange={setNewPassword} />
+        <PasswordField id="rp-confirm" label="Type it again" autoComplete="new-password" value={confirmPassword} onChange={setConfirmPassword} />
+        <button type="submit" className="btn-primary w-100 au-submit" disabled={busy || !token}>
+          {busy ? 'Saving…' : 'Save new password'}
+        </button>
+        <p className="au-footer"><Link to="/login">Back to sign in</Link></p>
+      </form>
+    </AuthCard>
   );
 }

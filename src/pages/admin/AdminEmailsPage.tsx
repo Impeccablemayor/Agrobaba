@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TableScroll } from '../../components/ui/TableScroll';
 import { useAuth } from '../../contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -33,12 +34,12 @@ export default function AdminEmailsPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Email Logs</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Track email delivery status for transactional emails</p>
+        <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.04em', marginBottom: 4 }}>Email logs</h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Track email delivery status for transactional emails</p>
       </div>
 
       <div className="admin-panel">
-        <div className="admin-table-wrapper">
+        <TableScroll className="admin-table-wrapper">
           <table className="admin-table">
             <thead>
               <tr>
@@ -48,13 +49,13 @@ export default function AdminEmailsPage() {
                 <th>Status</th>
                 <th>Attempts</th>
                 <th>Created</th>
-                <th>Last Updated</th>
+                <th>Last updated</th>
               </tr>
             </thead>
             <tbody>
               {emails.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>No emails logged yet</td>
+                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>No emails logged yet</td>
                 </tr>
               ) : (
                 emails.map((email) => (
@@ -71,7 +72,7 @@ export default function AdminEmailsPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         {data && data.totalPages > 1 && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: 16 }}>
