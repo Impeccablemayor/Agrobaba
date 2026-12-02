@@ -437,6 +437,22 @@ export async function fetchProfile(): Promise<SafeUser> {
   return safeUser;
 }
 
+export type SellerRole = 'farmer' | 'agro-dealer' | 'service-provider';
+
+/** Switches the signed-in buyer's account to a seller role (one-way; the backend rejects
+ *  non-buyers). The account starts unverified, so AgroBaba still vets it before payouts. */
+export async function becomeSeller(role: SellerRole): Promise<boolean> {
+  try {
+    const profile = await api.post<ProfileResponse>('/api/auth/become-seller', { role });
+    setItem(KEYS.user, mapProfileToSafeUser(profile));
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to switch your account';
+    showToast(message, 'error');
+    return false;
+  }
+}
+
 export async function updateUser(updatedData: Partial<User>): Promise<boolean> {
   const currentUser = getCurrentUser();
   if (!currentUser) return false;

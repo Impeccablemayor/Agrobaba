@@ -49,9 +49,12 @@ export default function MyListingsPage() {
         <EmptyState
           icon="fa-clipboard-list"
           title="Buyers post demands instead of listings"
-          action={<Link to="/demands/new" className="btn-primary">Post a demand</Link>}
+          action={<>
+            <Link to="/demands/new" className="btn-primary">Post a demand</Link>
+            {' '}<Link to="/account/become-seller" className="btn-outline">Start selling</Link>
+          </>}
         >
-          Tell sellers what you need and they’ll respond with their listings.
+          Tell sellers what you need and they’ll respond with their listings. Want to sell too? Switch this account to a farmer, agro-dealer or service provider.
         </EmptyState>
       </AccountLayout>
     );
