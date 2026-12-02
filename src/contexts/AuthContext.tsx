@@ -62,6 +62,8 @@ interface AuthContextValue {
    *  recover from infra blips. Cheap no-op when the token is still fresh. */
   renewSession: () => Promise<void>;
   updateUser: (data: Partial<User>) => Promise<boolean>;
+  /** Buyer -> farmer / agro-dealer / service provider on the same account. */
+  becomeSeller: (role: authLib.SellerRole) => Promise<boolean>;
   changePassword: (oldPassword: string, newPassword: string) => Promise<boolean>;
   deleteAccount: (password: string) => Promise<boolean>;
 }
@@ -345,6 +347,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return ok;
   }
 
+  async function becomeSeller(role: authLib.SellerRole): Promise<boolean> {
+    const ok = await authLib.becomeSeller(role);
+    if (ok) setUser(authLib.getCurrentUser());
+    return ok;
+  }
+
   async function changePassword(oldPassword: string, newPassword: string): Promise<boolean> {
     return await authLib.changePassword(oldPassword, newPassword);
   }
@@ -371,6 +379,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     verifyAuth,
     renewSession,
     updateUser,
+    becomeSeller,
     changePassword,
     deleteAccount,
   };

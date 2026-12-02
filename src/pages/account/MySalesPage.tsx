@@ -95,8 +95,11 @@ export default function MySalesPage() {
   if (user.role === 'buyer') {
     return (
       <AccountLayout title="My sales">
-        <EmptyState icon="fa-coins" title="Buyers don’t have sales" action={<Link to="/account/my-orders" className="btn-primary">Go to my orders</Link>}>
-          Your purchases are in My orders.
+        <EmptyState icon="fa-coins" title="Buyers don’t have sales" action={<>
+          <Link to="/account/my-orders" className="btn-primary">Go to my orders</Link>
+          {' '}<Link to="/account/become-seller" className="btn-outline">Start selling</Link>
+        </>}>
+          Your purchases are in My orders. To sell, switch this account to a seller.
         </EmptyState>
       </AccountLayout>
     );

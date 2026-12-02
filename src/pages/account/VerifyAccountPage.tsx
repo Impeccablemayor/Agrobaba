@@ -122,8 +122,9 @@ export default function VerifyAccountPage() {
   if (user.role === 'buyer') {
     return (
       <AccountLayout title="Verify account" width="narrow">
-        <EmptyState icon="fa-user-check" title="Buyers don’t need to verify">
-          Verification is for farmers, agro-dealers and service providers who sell on AgroBaba.
+        <EmptyState icon="fa-user-check" title="Buyers don’t need to verify"
+          action={<Link to="/account/become-seller" className="btn-primary">Start selling</Link>}>
+          Verification is for farmers, agro-dealers and service providers who sell on AgroBaba. Want to sell? Switch this account first.
         </EmptyState>
       </AccountLayout>
     );

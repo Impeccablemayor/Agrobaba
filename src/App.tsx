@@ -5,6 +5,7 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { RoleProtectedRoute } from './components/routing/RoleProtectedRoute';
 import { GuestOnlyRoute } from './components/routing/GuestOnlyRoute';
+import { ScrollToTop } from './components/routing/ScrollToTop';
 import { PageLoadingSpinner } from './components/LoadingSpinner';
 
 // Eagerly load landing page for instant first paint
@@ -35,6 +36,7 @@ const PaymentCallbackPage = lazy(() => import('./pages/checkout/PaymentCallbackP
 const MyAccountPage = lazy(() => import('./pages/account/MyAccountPage'));
 const EditAccountPage = lazy(() => import('./pages/account/EditAccountPage'));
 const ChangePasswordPage = lazy(() => import('./pages/account/ChangePasswordPage'));
+const BecomeSellerPage = lazy(() => import('./pages/account/BecomeSellerPage'));
 const DeleteAccountPage = lazy(() => import('./pages/account/DeleteAccountPage'));
 const MyListingsPage = lazy(() => import('./pages/account/MyListingsPage'));
 const PostListingPage = lazy(() => import('./pages/account/PostListingPage'));
@@ -79,6 +81,7 @@ const NotFoundPage = lazy(() => import('./pages/info/NotFoundPage'));
 function App() {
   return (
     <Suspense fallback={<PageLoadingSpinner />}>
+      <ScrollToTop />
       <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
@@ -115,7 +118,8 @@ function App() {
         <Route path="account" element={<ProtectedRoute><MyAccountPage /></ProtectedRoute>} />
         <Route path="account/edit" element={<ProtectedRoute><EditAccountPage /></ProtectedRoute>} />
         <Route path="account/change-password" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
-        <Route path="account/delete" element={<ProtectedRoute><DeleteAccountPage /></ProtectedRoute>} />
+        <Route path="account/become-seller" element={<ProtectedRoute><BecomeSellerPage /></ProtectedRoute>} />
+        <Route path="account/delete"element={<ProtectedRoute><DeleteAccountPage /></ProtectedRoute>} />
         <Route path="account/my-listings" element={<ProtectedRoute><MyListingsPage /></ProtectedRoute>} />
         <Route path="account/post-listing" element={<ProtectedRoute><PostListingPage /></ProtectedRoute>} />
         <Route path="account/listings/:id/edit" element={<ProtectedRoute><PostListingPage /></ProtectedRoute>} />

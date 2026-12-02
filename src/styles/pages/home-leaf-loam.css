@@ -289,9 +289,7 @@
 
 /* Sell / source band */
 .hp-band {
-  /* Solid green: amber blended into green turns olive, so amber stays a clean edge and the button. */
   background: var(--primary-dark);
-  border-top: 6px solid var(--accent);
   color: #fff; padding: 40px 0;
 }
 /* The closing band sits directly on the footer (founder, 1 Dec 2026): drop the page-end gap on the home page only. */

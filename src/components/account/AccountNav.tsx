@@ -31,6 +31,11 @@ function accountNavGroups(role: Role, unread: number): NavGroup[] {
         ] : []),
       ],
     });
+  } else {
+    groups.push({
+      title: 'Selling',
+      items: [{ href: '/account/become-seller', icon: 'fa-store', label: 'Start selling' }],
+    });
   }
 
   groups.push({
@@ -38,8 +43,9 @@ function accountNavGroups(role: Role, unread: number): NavGroup[] {
     items: [
       { href: '/account/my-orders', icon: 'fa-box', label: 'My orders' },
       { href: '/account/my-bookings', icon: 'fa-calendar-check', label: role === 'service-provider' ? 'Bookings' : 'My bookings' },
+      // Sellers can buy too (and buyers who switched to selling keep their old requests).
+      ...(role !== 'admin' ? [{ href: '/account/quotes', icon: 'fa-file-invoice-dollar', label: 'My quote requests' }] : []),
       ...(role === 'buyer' ? [
-        { href: '/account/quotes', icon: 'fa-file-invoice-dollar', label: 'My quote requests' },
         { href: '/cart', icon: 'fa-cart-shopping', label: 'My cart' },
         { href: '/shop', icon: 'fa-store', label: 'Browse the marketplace' },
       ] : []),
