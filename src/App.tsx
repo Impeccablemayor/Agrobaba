@@ -5,6 +5,7 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { RoleProtectedRoute } from './components/routing/RoleProtectedRoute';
 import { GuestOnlyRoute } from './components/routing/GuestOnlyRoute';
+import { ScrollToTop } from './components/routing/ScrollToTop';
 import { PageLoadingSpinner } from './components/LoadingSpinner';
 
 // Eagerly load landing page for instant first paint
@@ -79,6 +80,7 @@ const NotFoundPage = lazy(() => import('./pages/info/NotFoundPage'));
 function App() {
   return (
     <Suspense fallback={<PageLoadingSpinner />}>
+      <ScrollToTop />
       <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />

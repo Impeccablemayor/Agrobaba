@@ -39,7 +39,6 @@ textarea { font-family: inherit; }
 /* Header */
 .site-header {
   background: var(--bg);
-  border-top: 6px solid var(--accent);   /* brand stripe: amber over the green-led header */
   border-bottom: 1px solid var(--border-mid);
   box-shadow: none;
 }
@@ -97,7 +96,7 @@ textarea { font-family: inherit; }
 .bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* Footer */
-.site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 6px solid var(--accent); }
+.site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .site-footer h4 { color: #fff; font-size: 16px; }
 .footer-tagline { color: #E8D9CB; font-size: 15px; line-height: 1.6; }
 .footer-col a,
@@ -300,7 +299,7 @@ textarea { font-family: inherit; }
 /* Active: tint + bold + green icon (no one-sided bar) */
 .admin-nav-link.active { background: var(--primary-light); color: var(--primary-dark); border-left: 0; border-radius: var(--radius-sm); font-weight: 700; }
 .admin-sidebar-brand-tag { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; font-size: var(--fs-xs); }
-.admin-topbar { border-top: 4px solid var(--accent); }
+.admin-topbar { border-top: 0; }
 .admin-topbar-search input { font-size: 15px; min-height: 40px; }
 .admin-menu-btn {
   display: none; width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--radius-sm); place-items: center;
