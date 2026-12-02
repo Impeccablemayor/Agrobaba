@@ -1,5 +1,5 @@
 /* ===================================================
-   INFO PAGES: About, How AgroBaba works (/services), Contact, 404  (Batch 8, Leaf & Loam)
+   INFO PAGES: About, Agricultural services (/services), Contact, 404  (Batch 8, Leaf & Loam)
    Reading pages: one clear heading per section, prose at a readable measure, lists instead of
    rows of identical icon cards. Buttons reuse .hp-btn from home-leaf-loam.css.
    =================================================== */
@@ -57,55 +57,6 @@
 .ip-section-lede { font-size: 16px; line-height: 1.65; color: var(--text-secondary); margin: 0 0 24px; max-width: 64ch; }
 .ip-split { display: grid; gap: 28px; }
 @media (min-width: 900px) { .ip-split { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: start; } }
-
-/* Journeys: one column per kind of user, written as a list of real steps */
-.ip-journeys { display: grid; gap: 16px; }
-@media (min-width: 760px) { .ip-journeys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.ip-journey {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  padding: 22px 20px;
-}
-.ip-journey h3 { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; margin: 0 0 12px; color: var(--text-heading, var(--text)); }
-.ip-journey h3 i { width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center; background: var(--primary-light); color: var(--primary-dark); font-size: 16px; flex-shrink: 0; }
-.ip-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: ip-step; }
-.ip-steps li { position: relative; padding-left: 30px; font-size: 15px; line-height: 1.55; color: var(--text-body, var(--text)); counter-increment: ip-step; }
-.ip-steps li::before {
-  content: counter(ip-step);
-  position: absolute; left: 0; top: 1px;
-  width: 22px; height: 22px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--warm-white, var(--bg-soft)); border: 1px solid var(--border-mid);
-  font-size: 12px; font-weight: 700; color: var(--text-secondary);
-}
-.ip-journey .hp-btn { margin-top: 16px; min-height: 44px; font-size: 15px; padding: 10px 16px; }
-
-/* Feature list: icon + title + sentence, in a two-column list (not cards) */
-.ip-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 40px; }
-@media (min-width: 760px) { .ip-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ip-features li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--border-light, var(--border)); }
-.ip-features li > i { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-light); color: var(--primary-dark); font-size: 17px; }
-.ip-features h3 { font-size: 16px; font-weight: 700; margin: 2px 0 4px; color: var(--text-heading, var(--text)); }
-.ip-features p { font-size: 15px; line-height: 1.55; color: var(--text-secondary); margin: 0; }
-
-/* Closing call to action */
-.ip-cta {
-  margin-top: 56px;
-  border-radius: var(--radius-lg, var(--radius));
-  background: var(--primary-dark);
-  color: #fff;
-  padding: 32px 24px;
-  display: grid; gap: 18px;
-}
-@media (min-width: 860px) { .ip-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 36px 40px; } }
-.ip-cta h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -0.02em; color: #fff; margin: 0 0 6px; }
-.ip-cta p { margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.88); max-width: 56ch; }
-.ip-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.ip-cta .hp-btn-primary { background: var(--accent); color: var(--text); }
-.ip-cta .hp-btn-primary:hover { background: var(--accent-dark); color: var(--text); }
-.ip-cta .hp-btn-secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.85); }
-.ip-cta .hp-btn-secondary:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
 /* ---------- Contact ---------- */
 .ip-channels { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
@@ -165,10 +116,6 @@
 .ip-404-links a { color: var(--primary-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 
 @media (prefers-reduced-motion: reduce) { .ip-faq-q i { transition: none; } }
-
-/* Unordered variant of .ip-steps (no numbers) */
-.ip-kinds li { counter-increment: none; padding-left: 22px; }
-.ip-kinds li::before { content: ''; width: 8px; height: 8px; top: 9px; border: 0; background: var(--accent); }
 
 /* ---------- About (30 Nov 2026): previous page's structure, calmer store-like styling ----------
    White panels on the grey canvas, mixed green/amber/brown icon tints (not all green). */
@@ -242,3 +189,88 @@
 .ip-banner.is-warm h2 { color: var(--text-heading, var(--text)); }
 .ip-banner.is-warm p { color: var(--text-secondary); }
 .ip-banner.is-warm .ip-banner-mark { color: var(--accent-ink); }
+
+/* ---------- Agricultural services (/services, Dec 2026): About-page kit plus clickable tiles ---------- */
+.ip-tile {
+  height: 100%; display: flex; flex-direction: column; align-items: flex-start;
+  color: inherit; text-decoration: none;
+  transition: var(--transition), transform .15s ease;
+}
+.ip-tile:hover { border-color: var(--primary); box-shadow: var(--shadow); transform: translateY(-2px); }
+.ip-tile:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ip-tile-more {
+  margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 700; color: var(--primary);
+}
+.ip-tile:hover .ip-tile-more i { transform: translateX(3px); }
+.ip-tile-more i { transition: transform .15s ease; }
+.ip-cards > li { display: grid; }
+
+/* "How booking works": a connected three-step flow, not cards. Phones: vertical timeline (dot left,
+   dashed line down to the next dot). >=760px: horizontal, dots joined by a dashed line, text centred. */
+.ip-flow { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.ip-flow-step {
+  position: relative;
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; align-content: start;
+  padding-bottom: 28px;
+}
+.ip-flow-step:last-child { padding-bottom: 0; }
+.ip-flow-dot {
+  position: relative; z-index: 1;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--primary-light); border: 2px solid var(--primary);
+  color: var(--primary-dark); font-size: 21px;
+}
+.ip-flow-step:last-child .ip-flow-dot { background: var(--primary); color: #fff; }
+.ip-flow-num {
+  position: absolute; top: -4px; right: -6px;
+  min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--text); border: 2px solid var(--canvas);
+  font-size: 13px; font-weight: 800; line-height: 1;
+}
+.ip-flow-step:not(:last-child)::after {
+  content: ''; position: absolute;
+  left: 27px; top: 60px; bottom: 4px;
+  border-left: 2px dashed var(--primary);
+  opacity: 0.55;
+}
+.ip-flow-body { padding-top: 6px; }
+.ip-flow + .ip-footnote { margin-top: 32px; }
+.ip-flow-body h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--text-heading, var(--text)); }
+.ip-flow-body p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary); max-width: 34ch; }
+
+@media (min-width: 760px) {
+  .ip-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ip-flow-step {
+    grid-template-columns: none; justify-items: center; text-align: center;
+    padding: 0 20px; row-gap: 16px;
+  }
+  .ip-flow-dot { width: 72px; height: 72px; font-size: 26px; }
+  .ip-flow-step:not(:last-child)::after {
+    /* from the right edge of this dot to the left edge of the next one (columns have no gap) */
+    left: calc(50% + 48px); right: auto; top: 36px; bottom: auto;
+    width: calc(100% - 96px);
+    border-left: 0; border-top: 2px dashed var(--primary);
+  }
+  .ip-flow-body { padding-top: 0; }
+  .ip-flow-body p { margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-tile, .ip-tile-more i { transition: none; }
+  .ip-tile:hover { transform: none; }
+  .ip-tile:hover .ip-tile-more i { transform: none; }
+}
+
+/* Phones: eight stacked cards are too long, so tiles become compact rows (icon beside the text). */
+@media (max-width: 599px) {
+  .ip-tile {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 2px;
+    align-items: start; padding: 14px 16px;
+  }
+  .ip-tile .ip-icon { grid-row: span 2; width: 44px; height: 44px; margin-bottom: 0; }
+  .ip-tile h3 { margin: 0; }
+  .ip-tile-more { display: none; }
+}
