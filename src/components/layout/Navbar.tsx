@@ -220,7 +220,7 @@ export function Navbar() {
                         <i className="fa-solid fa-box"></i> My orders
                       </Link>
 
-                      {isSupplier ? (
+                      {isSupplier && (
                         <>
                           <Link to="/account/my-listings" className="user-dropdown-item" role="menuitem">
                             <i className="fa-solid fa-list-check"></i> My listings
@@ -232,16 +232,14 @@ export function Navbar() {
                             <i className="fa-solid fa-circle-plus"></i> Post a listing
                           </Link>
                         </>
-                      ) : (
-                        <>
-                          <Link to="/demands/mine" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-clipboard-list"></i> My demands
-                          </Link>
-                          <Link to="/demands/new" className="user-dropdown-item" role="menuitem">
-                            <i className="fa-solid fa-pen-to-square"></i> Post a demand
-                          </Link>
-                        </>
                       )}
+                      {/* Everyone can buy, so every account can post and track demands. */}
+                      <Link to="/demands/mine" className="user-dropdown-item" role="menuitem">
+                        <i className="fa-solid fa-clipboard-list"></i> My demands
+                      </Link>
+                      <Link to="/demands/new" className="user-dropdown-item" role="menuitem">
+                        <i className="fa-solid fa-pen-to-square"></i> Post a demand
+                      </Link>
 
                       <Link to="/account/my-bookings" className="user-dropdown-item" role="menuitem">
                         <i className="fa-solid fa-calendar-check"></i> My bookings
@@ -365,7 +363,7 @@ export function Navbar() {
                     <i className="fa-solid fa-cart-shopping"></i> Cart {count > 0 && `(${count})`}
                   </Link>
 
-                  {isSupplier ? (
+                  {isSupplier && (
                     <>
                       <Link to="/account/my-listings" className="drawer-nav-link">
                         <i className="fa-solid fa-list-check"></i> My listings
@@ -377,16 +375,14 @@ export function Navbar() {
                         <i className="fa-solid fa-coins"></i> My Sales
                       </Link>
                     </>
-                  ) : (
-                    <>
-                      <Link to="/demands/mine" className="drawer-nav-link">
-                        <i className="fa-solid fa-list-ol"></i> My demands
-                      </Link>
-                      <Link to="/demands/new" className="drawer-nav-link highlight">
-                        <i className="fa-solid fa-pen-to-square"></i> Post a demand
-                      </Link>
-                    </>
                   )}
+                  {/* Everyone can buy, so every account can post and track demands. */}
+                  <Link to="/demands/mine" className="drawer-nav-link">
+                    <i className="fa-solid fa-list-ol"></i> My demands
+                  </Link>
+                  <Link to="/demands/new" className={isSupplier ? 'drawer-nav-link' : 'drawer-nav-link highlight'}>
+                    <i className="fa-solid fa-pen-to-square"></i> Post a demand
+                  </Link>
 
                   <Link to="/account" className="drawer-nav-link">
                     <i className="fa-regular fa-user"></i> My account

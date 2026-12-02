@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { useCategories } from '../../hooks/queries/useCategories';
 import { getSectionIdByCode, getSectionNameByCode } from '../../lib/categories';
 
 export function Footer() {
+  const { user } = useAuth();
   const { data: categories = [] } = useCategories();
 
   const name = (code: string, fallback: string) => getSectionNameByCode(categories, code, fallback);
@@ -52,7 +54,10 @@ export function Footer() {
               <li><Link to="/shop"><i className="fa-solid fa-angle-right"></i> Marketplace</Link></li>
               <li><Link to="/demands"><i className="fa-solid fa-angle-right"></i> Demand Board</Link></li>
               <li><Link to="/services"><i className="fa-solid fa-angle-right"></i> Agricultural services</Link></li>
-              <li><Link to="/register"><i className="fa-solid fa-angle-right"></i> Start selling</Link></li>
+              {/* Only buyers can switch their account to a seller role. */}
+              {user?.role === 'buyer' && (
+                <li><Link to="/account/become-seller"><i className="fa-solid fa-angle-right"></i> Start selling</Link></li>
+              )}
             </ul>
           </div>
 
