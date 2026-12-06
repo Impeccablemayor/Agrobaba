@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 const POINTS = [
   'Sell produce, inputs and services to buyers across Nigeria',
   'Post a demand and let sellers respond with their listings',
-  'Pay through Flutterwave: AgroBaba holds your payment until you confirm your order',
+  'Pay securely online: AgroBaba holds your payment until you confirm your order',
   'Message buyers and sellers in one place',
   'Free to join and list',
 ];

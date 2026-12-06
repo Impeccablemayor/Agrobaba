@@ -20,7 +20,7 @@ const SUBJECTS: Array<[value: string, label: string]> = [
 const FAQS: Array<[question: string, answer: string]> = [
   [
     'How does AgroBaba protect my payment?',
-    'When you pay for a product order, the money goes to AgroBaba through Flutterwave, not straight to the seller. We pay the seller after you confirm you’ve received your order, or automatically if no problem is reported during the inspection period. If something is wrong, report it from your order and our team reviews it. Services are paid directly to the provider, so this doesn’t apply to them.',
+    'When you pay for a product order, the money goes securely to AgroBaba, not straight to the seller. We pay the seller after you confirm you’ve received your order, or automatically if no problem is reported during the inspection period. If something is wrong, report it from your order and our team reviews it. Services are paid directly to the provider, so this doesn’t apply to them.',
   ],
   [
     'How do I become a verified seller?',
@@ -36,7 +36,7 @@ const FAQS: Array<[question: string, answer: string]> = [
   ],
   [
     'How do I pay?',
-    'You pay online on Flutterwave’s secure checkout page, which shows the payment options available to you. For delivery, you can add the fee to your online payment or pay it when your order arrives.',
+    'You pay online on our secure checkout page, which shows the payment options available to you. For delivery, you can add the fee to your online payment or pay it when your order arrives.',
   ],
 ];
 

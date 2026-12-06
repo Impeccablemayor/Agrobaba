@@ -94,7 +94,7 @@ export default function DemandBoardPage() {
         <ol className="dm-steps" aria-label="How the Demand Board works">
           <li><span className="dm-step-n" aria-hidden="true">1</span><span><strong>Buyers post a demand:</strong> what they need, how much, their budget, location and deadline.</span></li>
           <li><span className="dm-step-n" aria-hidden="true">2</span><span><strong>Sellers respond</strong> with one of their own listings and a message.</span></li>
-          <li><span className="dm-step-n" aria-hidden="true">3</span><span><strong>The buyer accepts</strong> the best response. It becomes an order, paid through Flutterwave.</span></li>
+          <li><span className="dm-step-n" aria-hidden="true">3</span><span><strong>The buyer accepts</strong> the best response. It becomes an order, paid securely online.</span></li>
         </ol>
 
         <div className="dm-tools">

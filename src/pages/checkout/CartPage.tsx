@@ -122,7 +122,7 @@ export default function CartPage() {
                   ? <><i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Checking stock…</>
                   : issueCount > 0 ? 'Fix your cart to continue' : 'Continue to checkout'}
               </button>
-              <p className="co-small">You’ll choose delivery and pay through Flutterwave on the next step.</p>
+              <p className="co-small">You’ll choose delivery and pay securely on the next step.</p>
             </aside>
           </div>
         )}

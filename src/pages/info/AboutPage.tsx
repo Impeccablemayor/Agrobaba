@@ -24,7 +24,7 @@ const VALUES: [string, Tint, string, string][] = [
 ];
 
 const ADVANTAGES: [string, Tint, string, string][] = [
-  ['fa-shield-halved', 'green', 'Payment protection', 'Pay online through Flutterwave. If something is wrong, report it from your order before the seller is paid.'],
+  ['fa-shield-halved', 'green', 'Payment protection', 'Pay securely online. If something is wrong, report it from your order before the seller is paid.'],
   ['fa-circle-check', 'green', 'Verified sellers', 'Look for the verified badge: sellers who have confirmed their identity and business with AgroBaba.'],
   ['fa-star', 'amber', 'Honest reviews', 'Buyers review the products they’ve bought, so reliable sellers build a reputation over time.'],
   ['fa-comments', 'brown', 'Direct messaging', 'Message sellers and service providers in the app to agree quantities, delivery and details.'],
