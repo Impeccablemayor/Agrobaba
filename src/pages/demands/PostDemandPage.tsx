@@ -118,7 +118,7 @@ export default function PostDemandPage() {
             <ol>
               <li>Your demand appears on the public Demand Board.</li>
               <li>Sellers respond with one of their listings and a message. You’ll see responses on your demand and in Messages.</li>
-              <li>Accept the response you like. It becomes an order you pay for through Flutterwave, and AgroBaba holds the payment until you confirm your order.</li>
+              <li>Accept the response you like. It becomes an order you pay for securely online, and AgroBaba holds the payment until you confirm your order.</li>
             </ol>
           </div>
         </section>

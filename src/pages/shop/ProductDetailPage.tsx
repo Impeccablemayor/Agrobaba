@@ -401,7 +401,7 @@ export default function ProductDetailPage() {
               <section className="pd-trust" aria-labelledby="pd-trust-title">
                 <h2 id="pd-trust-title">How buying works</h2>
                 <ul>
-                  <li><i className="fa-solid fa-lock" aria-hidden="true"></i> Pay online through Flutterwave.</li>
+                  <li><i className="fa-solid fa-lock" aria-hidden="true"></i> Pay securely online.</li>
                   <li><i className="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> AgroBaba holds your payment until you confirm your order.</li>
                   <li><i className="fa-solid fa-flag" aria-hidden="true"></i> Something wrong? Report a problem from My Orders.</li>
                 </ul>

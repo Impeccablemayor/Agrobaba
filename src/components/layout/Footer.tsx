@@ -28,7 +28,7 @@ export function Footer() {
               Connecting farmers, agro-dealers, agricultural service providers and buyers across Nigeria. Direct agricultural trade with clear prices and quantities.
             </p>
             <div className="footer-trust-pill">
-              <i className="fa-solid fa-lock"></i> Online payments processed by Flutterwave
+              <i className="fa-solid fa-lock"></i> Payment is processed securely
             </div>
             <div className="footer-social-links">
               <a href="https://facebook.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">

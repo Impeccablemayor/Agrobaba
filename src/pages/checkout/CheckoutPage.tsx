@@ -255,7 +255,7 @@ export default function CheckoutPage() {
 
         <header className="co-head">
           <h1>Checkout</h1>
-          <p>Tell us where to deliver, choose how delivery works, then pay securely through Flutterwave.</p>
+          <p>Tell us where to deliver, choose how delivery works, then pay securely online.</p>
         </header>
 
         {(priceChanges.length > 0 || stockShortages.length > 0) && (
@@ -451,7 +451,7 @@ export default function CheckoutPage() {
               <p className="co-small co-cta-why">Choose a delivery option that reaches your state to continue.</p>
             )}
             <ul className="co-assure">
-              <li><i className="fa-solid fa-lock" aria-hidden="true"></i> You’ll pay on Flutterwave’s secure page.</li>
+              <li><i className="fa-solid fa-lock" aria-hidden="true"></i> You’ll pay on our secure checkout page.</li>
               <li><i className="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> AgroBaba holds your payment until you confirm your order.</li>
             </ul>
           </aside>

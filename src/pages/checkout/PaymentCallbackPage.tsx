@@ -77,7 +77,7 @@ export default function PaymentCallbackPage() {
     case 'loading':
       icon = 'fa-spinner fa-spin'; tone = 'is-wait';
       title = 'Confirming your payment…';
-      body = 'We’re checking with Flutterwave. This usually takes a few seconds. Please don’t close this page.';
+      body = 'We’re verifying your payment. This usually takes a few seconds. Please don’t close this page.';
       actions = null;
       break;
     case 'success':
@@ -85,7 +85,7 @@ export default function PaymentCallbackPage() {
       title = 'Payment confirmed';
       body = (
         <>
-          {data?.amountNaira != null ? <>Flutterwave confirmed your payment of <strong>{formatPrice(data.amountNaira)}</strong>. </> : 'Flutterwave confirmed your payment. '}
+          {data?.amountNaira != null ? <>Your payment of <strong>{formatPrice(data.amountNaira)}</strong> is confirmed. </> : 'Your payment is confirmed. '}
           AgroBaba holds it until you confirm your order. Each seller will now prepare their part, and you can follow it in My Orders.
         </>
       );
@@ -101,7 +101,7 @@ export default function PaymentCallbackPage() {
       title = statusLabel(data?.status);
       body = (
         <>
-          {data?.message || 'Flutterwave hasn’t confirmed this payment yet. This can take a minute.'}{' '}
+          {data?.message || 'Your payment hasn’t been confirmed yet. This can take a minute.'}{' '}
           Don’t pay again: if the money left your account, it will show on your order once confirmed.
         </>
       );
