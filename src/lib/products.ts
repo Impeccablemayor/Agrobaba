@@ -10,6 +10,25 @@ export interface ProductFilters {
   sellerId?: string;
 }
 
+export interface ProductPageParams extends ProductFilters {
+  page?: number;
+  size?: number;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  sellerRole?: string;
+  state?: string;
+  verifiedOnly?: boolean;
+  sort?: string;
+}
+
+export interface ProductPageResponse {
+  content: Product[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
 export interface AddProductInput {
   name: string;
   description?: string;
@@ -243,10 +262,34 @@ export async function getProducts(filters: ProductFilters = {}, signal?: AbortSi
     if (filters.search && filters.search.trim()) return list;
     return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return [];
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
     const message = error instanceof Error ? error.message : 'Unable to load products';
     showToast(message, 'error');
     return [];
+  }
+}
+
+export async function getProductsPage(filters: ProductPageParams = {}, signal?: AbortSignal): Promise<ProductPageResponse> {
+  const params = new URLSearchParams();
+  params.set('page', String(Math.max(0, filters.page ?? 0)));
+  params.set('size', String(filters.size ?? 24));
+  if (filters.type && filters.type !== 'all') params.set('type', filters.type);
+  if (filters.category && filters.category !== 'all') params.set('category', filters.category);
+  if (filters.categoryId) params.set('categoryId', filters.categoryId);
+  if (filters.search && filters.search.trim()) params.set('search', filters.search.trim());
+  if (filters.sellerId) params.set('sellerId', filters.sellerId);
+  if (filters.minPrice != null) params.set('minPrice', String(filters.minPrice));
+  if (filters.maxPrice != null) params.set('maxPrice', String(filters.maxPrice));
+  if (filters.sellerRole && filters.sellerRole !== 'all') params.set('sellerRole', filters.sellerRole);
+  if (filters.state && filters.state.trim()) params.set('state', filters.state.trim());
+  if (filters.verifiedOnly) params.set('verifiedOnly', 'true');
+  if (filters.sort) params.set('sort', filters.sort);
+
+  try {
+    return await api.get<ProductPageResponse>(`/api/products?${params.toString()}`, signal);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw error;
   }
 }
 
