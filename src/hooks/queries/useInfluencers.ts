@@ -14,9 +14,10 @@ export function useInfluencer(id: number | null) {
 
 function useInvalidate() {
   const qc = useQueryClient();
+  // Influencer saves/payouts do not modify the coupons table, so dropping the
+  // ['admin', 'coupons'] invalidation. Coupons have their own mutation hooks.
   return () => {
     void qc.invalidateQueries({ queryKey: ['admin', 'influencers'] });
-    void qc.invalidateQueries({ queryKey: ['admin', 'coupons'] });
   };
 }
 

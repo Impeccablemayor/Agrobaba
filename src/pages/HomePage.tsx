@@ -97,8 +97,11 @@ export default function HomePage() {
 
   const isSupplier = !!user && user.role !== 'buyer' && user.role !== 'admin';
 
-  const { data: products = [] } = useProducts();
-  const { data: demands = [] } = useDemands();
+  // The home page shows at most 8 featured + 4 produce + 4 services (16 items). Capping to 60 on
+  // the server lets those rails still find mixed-category items without serialising hundreds of
+  // DTOs on every visit. The full list stays uncapped on /shop.
+  const { data: products = [] } = useProducts({ limit: 60 });
+  const { data: demands = [] } = useDemands({ limit: 12 });
   const { data: categories = [] } = useCategories();
   const { data: initialRecommended = [] } = useRecommendedProducts();
   const { data: matchingDemands = [] } = useMatchingDemands();

@@ -36,7 +36,12 @@ export function useCancelOrder() {
       if (ok) {
         void queryClient.invalidateQueries({ queryKey: ['orders'] });
         void queryClient.invalidateQueries({ queryKey: ['orders', 'detail', orderId] });
-        void queryClient.invalidateQueries({ queryKey: ['admin'] });
+        // Narrow: a cancelled order can appear in admin orders/payments/payouts.
+        // Previously we invalidated every ['admin', *] key which refetched dozens
+        // of unrelated admin panels (tickets, coupons, overview, personalization, ...).
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'payments'] });
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] });
         void queryClient.invalidateQueries({ queryKey: ['products'] }); // stock was released
       }
     },

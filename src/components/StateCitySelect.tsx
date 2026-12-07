@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import {
   createLocationSelect,
@@ -7,11 +8,14 @@ import {
   type LocationSelectSnapshot,
 } from '../lib/locationSelect';
 import { type LocationOption, type LocationSelection } from '../lib/locations';
+import { STATES_QUERY_KEY, CITIES_QUERY_KEY } from '../hooks/queries/useLocations';
 
-/** The catalogue endpoints live here (not in lib/locations) so the pure helper module stays
- *  loadable under `node --test`, which cannot evaluate Vite's `import.meta.env`. */
-const fetchStates = () => api.get<LocationOption[]>('/api/states');
-const fetchCities = (stateId: number) => api.get<LocationOption[]>(`/api/states/${stateId}/cities`);
+/** The state/city catalogue is fetched through TanStack Query (24h staleTime) so every
+ *  StateCitySelect mount, plus ShopPage's `useQuery(['locations','states'])`, share one
+ *  cache entry per catalogue. ensureQueryData deduplicates concurrent requests and returns
+ *  the already-resolved list when it is fresh. The browser also caches /api/states for 10
+ *  minutes via the backend's Cache-Control header, so cold boots usually never hit Neon. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface StateCitySelectProps {
   /** Prefix for the control ids, e.g. "checkout" -> checkout-state / checkout-city. */
@@ -61,11 +65,20 @@ export function StateCitySelect({
   statePlaceholder = 'Select a state…',
   cityPlaceholder = 'Select a city…',
 }: StateCitySelectProps) {
+  const queryClient = useQueryClient();
   const controllerRef = useRef<LocationSelect | null>(null);
   if (controllerRef.current === null) {
     controllerRef.current = createLocationSelect({
-      fetchStates,
-      fetchCities,
+      fetchStates: () => queryClient.ensureQueryData({
+        queryKey: STATES_QUERY_KEY,
+        queryFn: () => api.get<LocationOption[]>('/api/states'),
+        staleTime: DAY_MS,
+      }),
+      fetchCities: (stateId: number) => queryClient.ensureQueryData({
+        queryKey: CITIES_QUERY_KEY(stateId),
+        queryFn: () => api.get<LocationOption[]>(`/api/states/${stateId}/cities`),
+        staleTime: DAY_MS,
+      }),
       prefill: initial,
     });
   }

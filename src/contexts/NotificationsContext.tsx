@@ -12,9 +12,10 @@ const NotificationsContext = createContext<NotificationsContextValue | null>(nul
 
 /** Badge polls at a relaxed cadence while the tab is visible and pauses entirely while it is
  *  hidden (no user can see the badge then), refreshing immediately when the tab becomes visible
- *  again - same badge freshness in practice, ~90% fewer requests than unconditional 5s polling.
- *  TanStack Query's refetchInterval handles the hidden-tab pausing and visibility catch-up natively. */
-const VISIBLE_POLL_MS = 10000;
+ *  again. 30s matches the messages badge and the admin queues' freshness window - same badge
+ *  freshness in practice to a human reader, ~3x fewer requests than 10s. Push notifications
+ *  (/api/notifications) have their own real-time path; this counter is just for the chip. */
+const VISIBLE_POLL_MS = 30000;
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();

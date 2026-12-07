@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as cartLib from '../lib/cart';
 import { useAuth } from './AuthContext';
 import { showToast } from '../lib/toastBus';
@@ -25,25 +26,31 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+const EMPTY_CART: CartItem[] = [];
+
+/** Query key per authenticated user id. User-scoping is critical: on a sign-in/out the queryKey
+ *  changes and the previous account's cart cache is no longer addressable - the Provider also
+ *  removes it explicitly on sign-out so it cannot leak via devtools. */
+function cartKey(userId: string | number | null | undefined) {
+  return ['cart', userId ?? 'anon'] as const;
+}
+
 /** The cart is server-side and strictly per-account (backend derives ownership from the JWT).
- *  This provider's job is to (1) load the CURRENT user's cart only after auth is confirmed,
- *  (2) wipe in-memory state the instant the authenticated account changes or signs out, and
- *  (3) discard responses from a previous session so a slow request can never overwrite the
- *  new account's cart. There is no localStorage cart anymore - browser storage is never the
- *  source of truth for authenticated cart data. */
+ *  TanStack Query holds the cached list (per userId key) so the many consumers across the app
+ *  share one load, benefit from refetchOnWindowFocus for stock/stale-line freshness, and never
+ *  carry another account's items after a sign-out.
+ *
+ *  Mutations write the authoritative response from the server back into the cache via
+ *  setQueryData, so they do not trigger an extra refetch. The CartContext's public API is
+ *  unchanged from the pre-TanStack implementation. */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user, phase } = useAuth();
   const navigate = useNavigate();
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  /** Bumped whenever the authenticated account changes (or signs out). Every in-flight cart
-   *  response captures the epoch it started under and is dropped if it no longer matches. */
-  const epochRef = useRef(0);
+  const queryClient = useQueryClient();
 
   const userId = user?.id ?? null;
-  // 'restoring' means the session hasn't been confirmed yet - fetching now could run under a
-  // stale/previous identity, so the load waits for a settled phase.
   const authReady = phase !== 'restoring';
+  const enabled = Boolean(userId) && authReady;
 
   useEffect(() => {
     // One-time cleanup of the pre-fix browser-wide cart: it was shared by every account on
@@ -51,117 +58,130 @@ export function CartProvider({ children }: { children: ReactNode }) {
     cartLib.purgeLegacySharedCart();
   }, []);
 
+  // When the signed-in user id changes (sign-in, account switch, sign-out), drop every previous
+  // user's cart cache - defence-in-depth against ever showing account A's items to account B
+  // even in devtools or hydrated state. A fresh fetch for the new user still runs via useQuery.
   useEffect(() => {
-    const epoch = ++epochRef.current;
-    // Never keep showing the previous account's items while the new state loads.
-    setCart([]);
-    if (!userId || !authReady) {
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    cartLib
-      .fetchServerCart()
-      .then((items) => {
-        if (!cancelled && epoch === epochRef.current) setCart(items);
-      })
-      .catch(() => {
-        // A failed fetch leaves the cart EMPTY - it must never fall back to cached or
-        // previous-account data. The user can retry by reloading or by adding an item.
-      })
-      .finally(() => {
-        if (!cancelled && epoch === epochRef.current) setLoading(false);
+    if (!userId) {
+      queryClient.removeQueries({ queryKey: ['cart'], exact: false });
+    } else {
+      queryClient.removeQueries({
+        predicate: (q) => q.queryKey[0] === 'cart' && q.queryKey[1] !== userId,
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, authReady]);
+    }
+  }, [userId, queryClient]);
 
-  /** Applies a mutation result only if no account switch/session change happened while the
-   *  request was in flight. */
-  function applyResult(epoch: number, items: CartItem[]): void {
-    if (epoch === epochRef.current) setCart(items);
-  }
+  const query = useQuery<CartItem[]>({
+    queryKey: cartKey(userId),
+    queryFn: () => cartLib.fetchServerCart(),
+    enabled,
+    staleTime: 30 * 1000, // 30s: cart freshness matters (stock, line issues), but back-to-back navigations should not refetch
+    gcTime: 60 * 1000,
+    // On failure keep an EMPTY cart, matching the pre-TanStack behaviour: a failed read must never
+    // fall back to cached or previous-account data.
+    initialData: enabled ? undefined : EMPTY_CART,
+    placeholderData: enabled ? undefined : EMPTY_CART,
+    retry: 1,
+  });
+
+  const cart = query.data ?? EMPTY_CART;
+  const loading = query.isLoading || query.isFetching;
 
   function messageOf(error: unknown, fallback: string): string {
     if (error instanceof ApiError) return error.message;
     return error instanceof Error && error.message ? error.message : fallback;
   }
 
-  async function addToCart(product: Product, quantity = 1, size = 'Standard'): Promise<void> {
+  /** Set the authoritative server response into the cache, but only if the signed-in user has
+   *  not changed between request start and response. Prevents a slow request completing after
+   *  an account switch from populating the new account's cart. */
+  function applyIfSameUser(startedForUserId: string | number | null, items: CartItem[]): void {
+    if (startedForUserId !== userId) return;
+    queryClient.setQueryData<CartItem[]>(cartKey(startedForUserId), items);
+  }
+
+  const addToCart = useCallback(async (product: Product, quantity = 1, size = 'Standard'): Promise<void> => {
     if (!user) {
       showToast('Please login to add items to cart.', 'warning');
       navigate('/login');
       return;
     }
-    const epoch = epochRef.current;
+    const startedFor = userId;
     try {
       const items = await cartLib.addItemToServerCart({ productId: product.id, quantity, size });
-      applyResult(epoch, items);
+      applyIfSameUser(startedFor, items);
       recordEvent('add_to_cart', product.id);
       showToast(`${product.name} added to cart!`, 'success');
     } catch (error) {
       showToast(messageOf(error, 'Unable to add item to cart.'), 'error');
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, userId, navigate]);
 
-  async function removeFromCart(itemId: string): Promise<void> {
-    const epoch = epochRef.current;
+  const removeFromCart = useCallback(async (itemId: string): Promise<void> => {
+    const startedFor = userId;
     const item = cart.find((i) => i.id === itemId);
     try {
       const items = await cartLib.removeServerCartItem(itemId);
-      applyResult(epoch, items);
+      applyIfSameUser(startedFor, items);
       if (item) recordEvent('remove_from_cart', item.productId);
       showToast('Item removed from cart.', 'info');
     } catch (error) {
       showToast(messageOf(error, 'Unable to remove item.'), 'error');
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, cart]);
 
-  async function updateQuantity(itemId: string, quantity: number): Promise<void> {
-    const epoch = epochRef.current;
+  const updateQuantity = useCallback(async (itemId: string, quantity: number): Promise<void> => {
+    const startedFor = userId;
     try {
       const items = await cartLib.updateServerCartItem(itemId, Math.max(1, quantity));
-      applyResult(epoch, items);
+      applyIfSameUser(startedFor, items);
     } catch (error) {
       showToast(messageOf(error, 'Unable to update quantity.'), 'error');
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
-  async function refreshCart(): Promise<CartItem[] | null> {
+  const refreshCart = useCallback(async (): Promise<CartItem[] | null> => {
     if (!userId) return [];
-    const epoch = epochRef.current;
+    const startedFor = userId;
     try {
       const items = await cartLib.fetchServerCart();
-      applyResult(epoch, items);
-      return epoch === epochRef.current ? items : null;
+      if (startedFor !== userId) return null;
+      queryClient.setQueryData<CartItem[]>(cartKey(startedFor), items);
+      return items;
     } catch {
       return null;
     }
-  }
+  }, [userId, queryClient]);
 
-  async function clearCart(): Promise<void> {
-    const epoch = epochRef.current;
+  const clearCart = useCallback(async (): Promise<void> => {
+    const startedFor = userId;
     try {
       await cartLib.clearServerCart();
-      applyResult(epoch, []);
+      applyIfSameUser(startedFor, []);
     } catch (error) {
       showToast(messageOf(error, 'Unable to clear cart.'), 'error');
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   // Cart Model completion (Flexible Commerce Architecture §4) - the nav badge counts distinct
-  // cart lines ("2 listings in your cart"), never the sum of physical unit quantities. A single
-  // 20,000-piece order must show "1" on the icon, not "20000".
-  const count = cart.length;
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // cart lines ("2 listings in your cart"), never the sum of physical unit quantities.
+  const value = useMemo<CartContextValue>(() => ({
+    cart,
+    count: cart.length,
+    total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    loading,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    refreshCart,
+  }), [cart, loading, addToCart, removeFromCart, updateQuantity, clearCart, refreshCart]);
 
-  return (
-    <CartContext.Provider value={{ cart, count, total, loading, addToCart, removeFromCart, updateQuantity, clearCart, refreshCart }}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart(): CartContextValue {

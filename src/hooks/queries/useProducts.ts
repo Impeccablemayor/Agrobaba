@@ -29,6 +29,7 @@ export function useProducts(params: ProductQueryParams = {}) {
         categoryId: params.categoryId ?? null,
         search: params.search ?? '',
         sellerId: params.sellerId ?? null,
+        limit: params.limit ?? null,
       },
     ],
     queryFn: ({ signal }) => getProducts(params, signal),
