@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useCategories } from '../../hooks/queries/useCategories';
-import { useProducts } from '../../hooks/queries/useProducts';
+import { useProductsPage } from '../../hooks/queries/useProducts';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ProductCard } from '../../components/ProductCard';
 import { SearchSuggest } from '../../components/SearchSuggest';
@@ -18,7 +18,7 @@ import { formatPrice } from '../../lib/format';
 import { getSearchSuggestions, type SuggestGroup, type Suggestion } from '../../lib/search';
 import { api } from '../../lib/api';
 import {
-  DEFAULT_MARKETPLACE_FILTERS, filterMarketplaceProducts, hasActiveMarketplaceFilters, type MarketplaceFilters,
+  DEFAULT_MARKETPLACE_FILTERS, hasActiveMarketplaceFilters, type MarketplaceFilters,
 } from '../../lib/marketplaceFilters';
 import type { Category } from '../../types';
 
@@ -114,23 +114,50 @@ export default function ShopPage() {
 
   const activeCategoryId = categoryId !== 'all' ? categoryId : (sectionId !== 'all' ? sectionId : undefined);
 
+  const effectiveFilters = useMemo<MarketplaceFilters>(() => ({
+    ...filters, minPrice: priceOrNull(minPriceInput), maxPrice: priceOrNull(maxPriceInput),
+  }), [filters, minPriceInput, maxPriceInput]);
+  const deferredFilters = useDeferredValue(effectiveFilters);
+  const filtersActive = hasActiveMarketplaceFilters(effectiveFilters);
+
+  // Reset to page 0 whenever query, category, sort, or refinements change.
+  useEffect(() => {
+    setPage(0);
+  }, [activeCategoryId, submittedQuery, sort, deferredFilters]);
+
   const {
-    data: products = [],
+    data: productPage,
     isLoading,
     isFetching,
     isError,
     refetch,
-  } = useProducts({ categoryId: activeCategoryId, search: submittedQuery });
+  } = useProductsPage({
+    page,
+    size: PAGE_SIZE,
+    type: deferredFilters.listingType,
+    categoryId: activeCategoryId,
+    search: submittedQuery,
+    minPrice: deferredFilters.minPrice,
+    maxPrice: deferredFilters.maxPrice,
+    sellerRole: deferredFilters.sellerRole,
+    state: deferredFilters.state,
+    verifiedOnly: deferredFilters.verifiedOnly,
+    sort,
+  });
+
+  const pagedProducts = productPage?.content ?? [];
+  const totalPages = productPage?.totalPages ?? 1;
+  const resultCount = productPage?.totalElements ?? 0;
 
   useEffect(() => {
-    if (!isLoading && products.length === 0 && submittedQuery.trim()) {
+    if (!isLoading && resultCount === 0 && submittedQuery.trim()) {
       void getSearchSuggestions(submittedQuery.trim(), 'products').then((hints) => {
         setNoResultsHints(hints.filter((g) => g.type === 'category' || g.type === 'popular'));
       });
     } else {
       setNoResultsHints([]);
     }
-  }, [isLoading, products.length, submittedQuery]);
+  }, [isLoading, resultCount, submittedQuery]);
 
   function handleSelectSection(id: string) {
     setSectionId(id);
@@ -172,33 +199,6 @@ export default function ShopPage() {
   function goToProduct(item: Suggestion) {
     navigate(`/shop/product/${item.value}`);
   }
-
-  const effectiveFilters = useMemo<MarketplaceFilters>(() => ({
-    ...filters, minPrice: priceOrNull(minPriceInput), maxPrice: priceOrNull(maxPriceInput),
-  }), [filters, minPriceInput, maxPriceInput]);
-  const deferredFilters = useDeferredValue(effectiveFilters);
-  const filtersActive = hasActiveMarketplaceFilters(effectiveFilters);
-
-  const sortedProducts = useMemo(() => {
-    let list = filterMarketplaceProducts(products, deferredFilters);
-    if (sort === 'price-low') list = list.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
-    else if (sort === 'price-high') list = list.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
-    else if (sort === 'rating') list = list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    else if (sort === 'popular') list = list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
-    return list;
-  }, [products, sort, deferredFilters]);
-
-  // Reset to the first page whenever the query, category, sort, or refinements change.
-  useEffect(() => {
-    setPage(0);
-  }, [activeCategoryId, submittedQuery, sort, deferredFilters]);
-
-  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const pagedProducts = useMemo(
-    () => sortedProducts.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE),
-    [sortedProducts, safePage],
-  );
 
   // "Unfiltered + empty" means the backend returned nothing at all (likely asleep), which shows
   // the retry state; an empty result caused only by refinements shows "no listings found".
@@ -250,7 +250,6 @@ export default function ShopPage() {
   if (effectiveFilters.maxPrice != null) chips.push({ key: 'max', label: `Up to ${formatPrice(effectiveFilters.maxPrice)}`, onRemove: () => setMaxPriceInput('') });
   if (filters.verifiedOnly) chips.push({ key: 'verified', label: 'Verified sellers', onRemove: () => updateFilter('verifiedOnly', false) });
 
-  const resultCount = sortedProducts.length;
   const countText = isLoading
     ? 'Loading listings…'
     : isFetching
@@ -326,7 +325,7 @@ export default function ShopPage() {
           {pagedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
         <Pagination
-          page={safePage}
+          page={productPage?.number ?? page}
           totalPages={totalPages}
           totalItems={resultCount}
           itemLabel="listings"

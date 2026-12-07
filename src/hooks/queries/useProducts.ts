@@ -1,5 +1,15 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getMyProducts, getProductById, getProducts, getServiceListing, type ProductFilters, type ServiceListing } from '../../lib/products';
+import {
+  getMyProducts,
+  getProductById,
+  getProducts,
+  getProductsPage,
+  getServiceListing,
+  type ProductFilters,
+  type ProductPageParams,
+  type ProductPageResponse,
+  type ServiceListing,
+} from '../../lib/products';
 import { getProductReviews } from '../../lib/reviews';
 import type { Product, Review } from '../../types';
 
@@ -24,6 +34,32 @@ export function useProducts(params: ProductQueryParams = {}) {
     queryFn: ({ signal }) => getProducts(params, signal),
     staleTime: 3 * 60 * 1000, // 3 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useProductsPage(params: ProductPageParams = {}) {
+  const normalized: ProductPageParams = {
+    page: Math.max(0, params.page ?? 0),
+    size: params.size ?? 24,
+    type: params.type ?? 'all',
+    category: params.category ?? undefined,
+    categoryId: params.categoryId ?? undefined,
+    search: params.search?.trim() || '',
+    sellerId: params.sellerId ?? undefined,
+    minPrice: params.minPrice ?? null,
+    maxPrice: params.maxPrice ?? null,
+    sellerRole: params.sellerRole ?? 'all',
+    state: params.state?.trim() || '',
+    verifiedOnly: Boolean(params.verifiedOnly),
+    sort: params.sort || 'newest',
+  };
+
+  return useQuery<ProductPageResponse>({
+    queryKey: ['products', 'page', normalized],
+    queryFn: ({ signal }) => getProductsPage(normalized, signal),
+    staleTime: 3 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
 }
