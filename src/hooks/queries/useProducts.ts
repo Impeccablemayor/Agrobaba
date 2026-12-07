@@ -10,11 +10,17 @@ export interface ProductQueryParams extends ProductFilters {
 }
 
 export function useProducts(params: ProductQueryParams = {}) {
-  const page = params.page ?? 1;
-  const size = params.size ?? 20;
-
   return useQuery<Product[]>({
-    queryKey: ['products', { ...params, page, size }],
+    queryKey: [
+      'products',
+      {
+        type: params.type ?? null,
+        category: params.category ?? null,
+        categoryId: params.categoryId ?? null,
+        search: params.search ?? '',
+        sellerId: params.sellerId ?? null,
+      },
+    ],
     queryFn: ({ signal }) => getProducts(params, signal),
     staleTime: 3 * 60 * 1000, // 3 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes

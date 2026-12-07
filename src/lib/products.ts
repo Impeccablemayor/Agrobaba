@@ -243,7 +243,7 @@ export async function getProducts(filters: ProductFilters = {}, signal?: AbortSi
     if (filters.search && filters.search.trim()) return list;
     return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return [];
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
     const message = error instanceof Error ? error.message : 'Unable to load products';
     showToast(message, 'error');
     return [];

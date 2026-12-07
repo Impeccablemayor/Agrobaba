@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { CategorySidebar } from '../../components/CategorySidebar';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { Pagination } from '../../components/ui/Pagination';
 import { CardGridSkeleton } from '../../components/ui/Skeleton';
 import { getChildren, getSections } from '../../lib/categories';
 import { formatPrice } from '../../lib/format';
@@ -26,6 +27,8 @@ function priceOrNull(value: string): number | null {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+
+const PAGE_SIZE = 24;
 
 const SORT_OPTIONS: [string, string][] = [
   ['newest', 'Newest first'],
@@ -61,6 +64,7 @@ export default function ShopPage() {
   const [filters, setFilters] = useState<MarketplaceFilters>(DEFAULT_MARKETPLACE_FILTERS);
   const [minPriceInput, setMinPriceInput] = useState('');
   const [maxPriceInput, setMaxPriceInput] = useState('');
+  const [page, setPage] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const { data: states = [] } = useQuery({
@@ -172,16 +176,29 @@ export default function ShopPage() {
   const effectiveFilters = useMemo<MarketplaceFilters>(() => ({
     ...filters, minPrice: priceOrNull(minPriceInput), maxPrice: priceOrNull(maxPriceInput),
   }), [filters, minPriceInput, maxPriceInput]);
+  const deferredFilters = useDeferredValue(effectiveFilters);
   const filtersActive = hasActiveMarketplaceFilters(effectiveFilters);
 
   const sortedProducts = useMemo(() => {
-    let list = filterMarketplaceProducts(products, effectiveFilters);
+    let list = filterMarketplaceProducts(products, deferredFilters);
     if (sort === 'price-low') list = list.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
     else if (sort === 'price-high') list = list.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
     else if (sort === 'rating') list = list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     else if (sort === 'popular') list = list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
     return list;
-  }, [products, sort, effectiveFilters]);
+  }, [products, sort, deferredFilters]);
+
+  // Reset to the first page whenever the query, category, sort, or refinements change.
+  useEffect(() => {
+    setPage(0);
+  }, [activeCategoryId, submittedQuery, sort, deferredFilters]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pagedProducts = useMemo(
+    () => sortedProducts.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE),
+    [sortedProducts, safePage],
+  );
 
   // "Unfiltered + empty" means the backend returned nothing at all (likely asleep), which shows
   // the retry state; an empty result caused only by refinements shows "no listings found".
@@ -208,10 +225,19 @@ export default function ShopPage() {
     });
   }
 
-  const sections = getSections(categories);
-  const section = sectionId !== 'all' ? categories.find((c) => c.id === sectionId) : undefined;
-  const subcategory = categoryId !== 'all' ? categories.find((c) => c.id === categoryId) : undefined;
-  const sectionChildren = section ? getChildren(categories, section.id) : [];
+  const sections = useMemo(() => getSections(categories), [categories]);
+  const section = useMemo(
+    () => (sectionId !== 'all' ? categories.find((c) => c.id === sectionId) : undefined),
+    [categories, sectionId],
+  );
+  const subcategory = useMemo(
+    () => (categoryId !== 'all' ? categories.find((c) => c.id === categoryId) : undefined),
+    [categories, categoryId],
+  );
+  const sectionChildren = useMemo(
+    () => (section ? getChildren(categories, section.id) : []),
+    [categories, section],
+  );
 
   // Removable chips for everything that narrows the results (search is shown in the search box).
   const chips: ActiveChip[] = [];
@@ -295,9 +321,21 @@ export default function ShopPage() {
     );
   } else {
     results = (
-      <div className="shop-grid">
-        {sortedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
-      </div>
+      <>
+        <div className="shop-grid">
+          {pagedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+        <Pagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={resultCount}
+          itemLabel="listings"
+          onChange={(nextPage) => {
+            setPage(nextPage);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      </>
     );
   }
 
