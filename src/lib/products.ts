@@ -8,6 +8,8 @@ export interface ProductFilters {
   categoryId?: string;
   search?: string;
   sellerId?: string;
+  /** Optional cap on the legacy /api/products response. Backend clamps to <= 300. */
+  limit?: number;
 }
 
 export interface ProductPageParams extends ProductFilters {
@@ -254,6 +256,7 @@ export async function getProducts(filters: ProductFilters = {}, signal?: AbortSi
     if (filters.categoryId) params.set('categoryId', filters.categoryId);
     if (filters.search) params.set('search', filters.search);
     if (filters.sellerId) params.set('sellerId', filters.sellerId);
+    if (filters.limit) params.set('limit', String(filters.limit));
 
     const query = params.toString();
     const products = await api.get<Product[]>(`/api/products${query ? `?${query}` : ''}`, signal);

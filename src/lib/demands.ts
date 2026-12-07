@@ -7,6 +7,8 @@ export interface DemandFilters {
   categoryId?: string;
   search?: string;
   buyerId?: string;
+  /** Optional cap on the legacy /api/demands response. Backend clamps to <= 300. */
+  limit?: number;
 }
 
 export interface AddDemandInput {
@@ -50,6 +52,7 @@ export async function getDemands(filters: DemandFilters = {}, signal?: AbortSign
     if (filters.categoryId) params.set('categoryId', filters.categoryId);
     if (filters.search) params.set('search', filters.search);
     if (filters.buyerId) params.set('buyerId', filters.buyerId);
+    if (filters.limit) params.set('limit', String(filters.limit));
 
     const query = params.toString();
     const demands = await api.get<Demand[]>(`/api/demands${query ? `?${query}` : ''}`, signal);

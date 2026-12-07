@@ -1,8 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { useCategories } from '../../hooks/queries/useCategories';
+import { useStates } from '../../hooks/queries/useLocations';
 import { useProductsPage } from '../../hooks/queries/useProducts';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ProductCard } from '../../components/ProductCard';
@@ -16,7 +16,6 @@ import { CardGridSkeleton } from '../../components/ui/Skeleton';
 import { getChildren, getSections } from '../../lib/categories';
 import { formatPrice } from '../../lib/format';
 import { getSearchSuggestions, type SuggestGroup, type Suggestion } from '../../lib/search';
-import { api } from '../../lib/api';
 import {
   DEFAULT_MARKETPLACE_FILTERS, hasActiveMarketplaceFilters, type MarketplaceFilters,
 } from '../../lib/marketplaceFilters';
@@ -67,11 +66,7 @@ export default function ShopPage() {
   const [page, setPage] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
-  const { data: states = [] } = useQuery({
-    queryKey: ['locations', 'states'],
-    queryFn: () => api.get<{ id: number; name: string }[]>('/api/states'),
-    staleTime: 24 * 60 * 60 * 1000,
-  });
+  const { data: states = [] } = useStates();
   const updateFilter = <K extends keyof MarketplaceFilters>(key: K, value: MarketplaceFilters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
 
