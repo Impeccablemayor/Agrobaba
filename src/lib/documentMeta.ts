@@ -6,12 +6,11 @@ import { useEffect } from 'react';
  * Mounts the tags on the live document on mount, restores whatever was there on unmount so
  * navigating back to pages without product metadata (home, shop) does not retain stale OG tags.
  *
- * IMPORTANT caveat: AgroBaba is a client-rendered SPA. Crawlers that execute JavaScript (X since
- * 2023, Discord, Slack, LinkedIn's newer path) will read these tags. Crawlers that do NOT run JS
- * (WhatsApp, Facebook, iMessage, Telegram's link-info bot, SMS previews) will see only the static
- * tags in index.html and show the generic AgroBaba homepage preview for every product link. This
- * limitation is called out in the share feature report; fixing it needs server-side rendering or
- * a per-route prerender step at deploy time.
+ * These tags cover users who paste the live /shop/product/{id} URL into a JS-executing site
+ * (browsers, Discord, Slack, X since 2023). The Share button itself points sharers at
+ * /share/product/{id}, which the backend serves with per-product OG tags already in the body,
+ * so link-preview crawlers that do NOT run JS (WhatsApp, Facebook, Telegram, iMessage) get a
+ * real preview too. See OpenGraphController.java.
  */
 
 interface DocumentMeta {
