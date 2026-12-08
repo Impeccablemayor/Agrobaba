@@ -1,4 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ShareDialog } from '../../components/ShareDialog';
+import { useDocumentMeta } from '../../lib/documentMeta';
+import { buildProductUrl } from '../../lib/share';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useProduct, useProducts, useProductReviews } from '../../hooks/queries/useProducts';
 import { useCart } from '../../contexts/CartContext';
@@ -27,6 +30,7 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const [shareOpen, setShareOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [size, setSize] = useState('Standard');
   const [buyerNotes, setBuyerNotes] = useState('');
@@ -47,6 +51,15 @@ export default function ProductDetailPage() {
   useEffect(() => {
     if (product?.minOrderQuantity) setQuantity(product.minOrderQuantity);
   }, [product?.minOrderQuantity]);
+
+  const metaImage = product?.images?.[0] || product?.image || undefined;
+  useDocumentMeta({
+    title: product?.name,
+    description: product?.description?.slice(0, 200) || (product ? `${product.name} on AgroBaba.` : undefined),
+    image: metaImage,
+    url: product ? buildProductUrl(product.id) : undefined,
+    type: 'product',
+  });
 
   if (loading && !product) {
     return <ProductDetailSkeleton />;
@@ -381,6 +394,28 @@ export default function ProductDetailPage() {
             </p>
 
             {action}
+
+            <button
+              type="button"
+              className="btn-outline pd-share-btn"
+              onClick={() => setShareOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <i className="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+            </button>
+
+            <ShareDialog
+              open={shareOpen}
+              onClose={() => setShareOpen(false)}
+              product={{
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image: productImages[0] || null,
+                description: product.description,
+                negotiated: product.negotiated,
+              }}
+            />
 
             <ListingSellerCard
               title="Sold by"
