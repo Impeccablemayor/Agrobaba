@@ -10,9 +10,11 @@ import {
 
 const p: ShareableProduct = { id: 'abc 123', name: 'Fresh Yam', price: 2500, image: null };
 
-test('buildProductUrl always points to production and encodes the id', () => {
-  assert.equal(buildProductUrl(p.id), `${PRODUCTION_DOMAIN}/shop/product/abc%20123`);
-  assert.ok(buildProductUrl(p.id).startsWith('https://agro-baba.com/'));
+test('buildProductUrl points to the server-rendered OG endpoint on production', () => {
+  // The /share/product/{id} route is proxied to the backend so crawlers that do not run JS
+  // (WhatsApp, Facebook, Telegram, iMessage) still see a real preview.
+  assert.equal(buildProductUrl(p.id), `${PRODUCTION_DOMAIN}/share/product/abc%20123`);
+  assert.ok(buildProductUrl(p.id).startsWith('https://agro-baba.com/share/'));
 });
 
 test('buildShareMessage names the product', () => {

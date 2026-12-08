@@ -17,11 +17,14 @@ export interface ShareableProduct {
   negotiated?: boolean;
 }
 
-/** The canonical, shareable URL for a product. Always points to production, regardless of where
- *  the sharer was browsing. Shoppers who follow it reach the detail page whether or not they're
- *  signed in - the route is public. */
+/** The canonical, shareable URL for a product. Points at /share/product/{id} on production so that
+ *  link-preview crawlers (WhatsApp, Facebook, Telegram, iMessage - none of which run JS) land on
+ *  the server-rendered Open Graph page that carries the real product name, description and image.
+ *  That page redirects humans to /shop/product/{id} on the SPA; so shoppers who follow it reach
+ *  the normal detail page whether or not they're signed in. The /share/* path is proxied to the
+ *  backend by the Netlify _redirects rule. */
 export function buildProductUrl(productId: string): string {
-  return `${PRODUCTION_DOMAIN}/shop/product/${encodeURIComponent(productId)}`;
+  return `${PRODUCTION_DOMAIN}/share/product/${encodeURIComponent(productId)}`;
 }
 
 /** Short message used by apps that want a prefilled body (WhatsApp, X, Telegram, Email). */

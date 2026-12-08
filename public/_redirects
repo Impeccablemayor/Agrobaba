@@ -1,1 +1,8 @@
+# Server-rendered Open Graph preview for shared product links. Link-preview crawlers (WhatsApp,
+# Facebook, Telegram, iMessage) never run JS, so they need a page that already has the OG tags in
+# the body of the HTML. The backend owns that endpoint; humans who follow the link are redirected
+# from there to /shop/product/{id} on the SPA.
+/share/product/*  https://agro-baba-backend.onrender.com/share/product/:splat  200
+
+# SPA fallback: every other route is served by index.html and the router takes over.
 /*    /index.html   200
