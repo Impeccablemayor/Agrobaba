@@ -46,8 +46,20 @@
 
 @media (max-width: 768px) {
   .navbar-brand-logo-img {
-    height: 28px;
-    max-width: 100px;
+    height: 24px;
+    max-width: 82px;
+  }
+}
+@media (max-width: 400px) {
+  .navbar-brand-logo-img {
+    height: 22px;
+    max-width: 74px;
+  }
+}
+@media (max-width: 360px) {
+  .navbar-brand-logo-img {
+    height: 20px;
+    max-width: 66px;
   }
 }
 
