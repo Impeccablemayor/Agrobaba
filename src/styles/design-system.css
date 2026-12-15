@@ -93,7 +93,8 @@ textarea { font-family: inherit; }
 /* Mobile bottom tab bar */
 .mobile-bottom-nav { background: var(--bg); border-top: 1px solid var(--border-mid); box-shadow: 0 -4px 14px rgba(26, 26, 26, 0.06); }
 .bottom-nav-item { color: var(--muted); font-size: 12px; min-height: 48px; }
-.bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
+.bottom-nav-item:hover, .bottom-nav-item:focus-visible { color: var(--accent-ink); }
+.bottom-nav-item.active { color: var(--accent-ink); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* Footer */
 .site-footer {

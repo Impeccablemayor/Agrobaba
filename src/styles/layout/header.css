@@ -845,15 +845,20 @@ button.nav-action-icon {
   min-height: 48px;
   transition: var(--transition);
 }
+.bottom-nav-item:hover,
+.bottom-nav-item:focus-visible { color: var(--accent-ink); }
+.bottom-nav-item:hover i,
+.bottom-nav-item:focus-visible i { color: var(--accent-ink); }
 
 .bottom-nav-item i {
   font-size: 17px;
 }
 
 .bottom-nav-item.active {
-  color: var(--primary);
+  color: var(--accent-ink);
   font-weight: 700;
 }
+.bottom-nav-item.active i { color: var(--accent-ink); }
 
 .bottom-nav-icon-wrap {
   position: relative;

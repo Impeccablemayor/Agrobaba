@@ -158,22 +158,26 @@
        micro     → 12 px        ↗ 12 px
      Dashboard (operate mode) keeps a tighter ceiling for information density.
    */
-  --fs-hero:        clamp(32px, 3.2vw + 20px, 52px);
-  --fs-page-title:  clamp(24px, 1.6vw + 18px, 34px);
-  --fs-section-title: clamp(20px, 1.2vw + 15px, 28px);
-  --fs-card-title:  clamp(16px, 0.28vw + 15px, 18px);
-  --fs-body:        clamp(15px, 0.2vw + 14px, 16px);
-  --fs-small:       clamp(13px, 0.2vw + 12px, 14px);
-  --fs-micro:       12px;
+  /* Mobile anchors reduced ~20 % (15 Dec 2026) so small screens feel less compressed
+     without changing the desktop ceiling. Values below 11 px are avoided so body
+     copy and form labels stay legible at 320 px. Form inputs stay at 16 px to keep
+     iOS Safari from auto-zooming on focus. */
+  --fs-hero:        clamp(26px, 3.4vw + 15px, 52px);
+  --fs-page-title:  clamp(19px, 1.9vw + 13px, 34px);
+  --fs-section-title: clamp(16px, 1.5vw + 11px, 28px);
+  --fs-card-title:  clamp(13px, 0.6vw + 11px, 18px);
+  --fs-body:        clamp(13px, 0.3vw + 12px, 16px);
+  --fs-small:       clamp(12px, 0.2vw + 11px, 14px);
+  --fs-micro:       11px;
   --fs-button:      14px;
   --fs-input:       16px; /* ≥16 keeps iOS Safari from auto-zooming the form */
 
   /* Dashboard / operate-mode tokens — narrower ceilings than the public pages */
-  --fs-dash-page:    clamp(20px, 0.6vw + 18px, 24px);
-  --fs-dash-section: clamp(16px, 0.3vw + 15px, 18px);
-  --fs-dash-stat:    clamp(22px, 1vw + 18px, 28px);
-  --fs-dash-label:   clamp(12px, 0.15vw + 11px, 13px);
-  --fs-dash-body:    clamp(14px, 0.15vw + 13px, 15px);
+  --fs-dash-page:    clamp(17px, 0.8vw + 15px, 24px);
+  --fs-dash-section: clamp(14px, 0.5vw + 13px, 18px);
+  --fs-dash-stat:    clamp(18px, 1.2vw + 14px, 28px);
+  --fs-dash-label:   clamp(11px, 0.15vw + 10px, 13px);
+  --fs-dash-body:    clamp(12px, 0.3vw + 11px, 15px);
 
   /* Line heights — a tighter set of tokens so every heading has a sensible leading */
   --lh-tight: 1.1;
