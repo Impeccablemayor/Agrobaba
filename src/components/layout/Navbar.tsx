@@ -110,6 +110,12 @@ export function Navbar() {
               Services
             </Link>
             <Link
+              to="/brands"
+              className={`desktop-nav-link ${location.pathname.startsWith('/brands') ? 'active' : ''}`}
+            >
+              Brands
+            </Link>
+            <Link
               to="/about"
               className={`desktop-nav-link ${location.pathname === '/about' ? 'active' : ''}`}
             >

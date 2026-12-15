@@ -144,6 +144,7 @@ export default function MyOrdersPage() {
 
   return (
     <AccountLayout
+      eyebrow="What you've bought"
       title="My orders"
       description="Everything you’ve ordered, its payment and where each seller’s part is."
       actions={<Link to="/shop" className="btn-outline">Continue shopping</Link>}

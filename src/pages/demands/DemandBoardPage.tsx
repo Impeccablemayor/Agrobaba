@@ -83,6 +83,7 @@ export default function DemandBoardPage() {
 
         <header className="dm-head">
           <div className="dm-head-text">
+            <p className="page-eyebrow">Buyer-led sourcing</p>
             <h1>Demand Board</h1>
             <p>What buyers across Nigeria are looking for right now. Sellers respond with their own listings.</p>
           </div>

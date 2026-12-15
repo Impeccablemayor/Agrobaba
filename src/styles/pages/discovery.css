@@ -5,25 +5,47 @@
    Loaded after design-system.css.
    ========================================================================== */
 
-/* ---------- Shared page head ---------- */
-.shop-head { margin: 4px 0 20px; }
+/* ---------- Shared page head — editorial (Phase 3, 15 Dec 2026) ---------- */
+.shop-head {
+  margin: 4px 0 24px;
+  padding: 24px 24px 22px;
+  border-radius: 16px;
+  background:
+    radial-gradient(400px 220px at 92% 0%, rgba(27, 125, 63, 0.08), transparent 70%),
+    radial-gradient(400px 220px at 0% 100%, rgba(68, 123, 89, 0.08), transparent 70%),
+    var(--cream);
+  border: 1px solid var(--cream-border);
+}
+.shop-head .page-eyebrow,
+.shop-head .hp-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
 .shop-head h1 {
-  margin: 0 0 4px;
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.2;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  font-weight: 700;
+  line-height: var(--lh-tight);
   letter-spacing: -0.02em;
-  color: var(--text);
+  color: var(--primary-darker);
   text-wrap: balance;
 }
-.shop-head p { margin: 0; font-size: var(--fs-md); color: var(--text-secondary); }
+.shop-head p { margin: 0; font-size: var(--fs-md); color: var(--text-secondary); max-width: 68ch; }
+@media (max-width: 600px) {
+  .shop-head { padding: 20px 18px 18px; border-radius: 12px; }
+}
 
 /* ---------- Shop layout ---------- */
 .shop-layout-v2 { display: block; }
 .shop-main { min-width: 0; }
 
 @media (min-width: 1024px) {
-  .shop-head h1 { font-size: var(--fs-3xl); }
   .shop-layout-v2 {
     display: grid;
     grid-template-columns: 264px minmax(0, 1fr);
@@ -366,15 +388,15 @@
 .pd-kicker-cat { color: var(--text-secondary); font-weight: 600; }
 .pd-title {
   margin: 0;
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  font-weight: 700;
+  line-height: var(--lh-tight);
   letter-spacing: -0.02em;
-  color: var(--text);
+  color: var(--primary-darker);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-@media (min-width: 900px) { .pd-title { font-size: var(--fs-3xl); } }
 .pd-meta {
   display: flex;
   flex-wrap: wrap;
@@ -621,10 +643,39 @@
 /* ==========================================================================
    Demand Board and quotes (redesign Batch 5)
    ========================================================================== */
-.dm-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin: 4px 0 16px; }
-.dm-head h1 { margin: 0 0 4px; font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.02em; }
-@media (min-width: 1024px) { .dm-head h1 { font-size: var(--fs-3xl); } }
+.dm-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 12px 20px; margin: 4px 0 20px;
+  padding: 24px 24px 22px;
+  border-radius: 16px;
+  background:
+    radial-gradient(400px 220px at 0% 0%, rgba(27, 125, 63, 0.09), transparent 70%),
+    radial-gradient(400px 220px at 100% 100%, rgba(68, 123, 89, 0.08), transparent 70%),
+    var(--cream);
+  border: 1px solid var(--cream-border);
+}
+.dm-head .page-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.dm-head h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-tight);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--primary-darker);
+}
 .dm-head p { margin: 0; font-size: var(--fs-md); color: var(--text-secondary); max-width: 60ch; }
+@media (max-width: 600px) {
+  .dm-head { padding: 20px 18px 18px; border-radius: 12px; }
+}
 .dm-steps { list-style: none; margin: 0 0 20px; padding: 14px 16px; display: grid; gap: 10px; background: var(--warm-white); border: 1px solid var(--accent-soft); border-radius: var(--radius-md); }
 @media (min-width: 900px) { .dm-steps { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 .dm-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: var(--fs-md); color: var(--text-secondary); line-height: 1.5; }

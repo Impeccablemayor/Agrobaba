@@ -44,6 +44,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { to: '/admin/inspection', icon: 'fa-magnifying-glass-chart', label: 'Inspection periods', isActive: (p) => p === '/admin/inspection' },
       { to: '/admin/disputes', icon: 'fa-scale-balanced', label: 'Disputes', isActive: (p) => p === '/admin/disputes' },
       { to: '/admin/verifications', icon: 'fa-id-card', label: 'Verifications', isActive: (p) => p === '/admin/verifications' },
+      { to: '/admin/brands', icon: 'fa-building-flag', label: 'Brand partnerships', isActive: (p) => p === '/admin/brands' || p.startsWith('/admin/brands/') },
+      { to: '/admin/brand-complaints', icon: 'fa-flag', label: 'Brand complaints', isActive: (p) => p.startsWith('/admin/brand-complaints') },
     ],
   },
   {

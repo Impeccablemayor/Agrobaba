@@ -244,6 +244,7 @@ export default function MySalesPage() {
 
   return (
     <AccountLayout
+      eyebrow="What you've sold"
       title={title}
       description={subtitle}
       actions={!isServiceProvider && (

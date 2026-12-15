@@ -46,8 +46,8 @@
 
 @media (max-width: 768px) {
   .navbar-brand-logo-img {
-    height: 34px;
-    max-width: 120px;
+    height: 28px;
+    max-width: 100px;
   }
 }
 
@@ -364,8 +364,15 @@ button.nav-action-icon {
 }
 
 @keyframes dropdownFade {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .user-dropdown-header {
@@ -598,7 +605,8 @@ button.nav-action-icon {
 }
 
 /* Mobile Toggles */
-.mobile-toggle-btn, .mobile-search-toggle {
+.mobile-toggle-btn,
+.mobile-search-toggle {
   display: none;
   font-size: 18px;
   color: var(--text);
@@ -607,7 +615,8 @@ button.nav-action-icon {
   cursor: pointer;
 }
 
-.mobile-toggle-btn:hover, .mobile-search-toggle:hover {
+.mobile-toggle-btn:hover,
+.mobile-search-toggle:hover {
   background: var(--bg-soft);
 }
 
@@ -653,8 +662,13 @@ button.nav-action-icon {
 }
 
 @keyframes drawerSlide {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 .mobile-drawer-header {
@@ -720,7 +734,8 @@ button.nav-action-icon {
   gap: 8px;
 }
 
-.drawer-guest-btns .btn-primary, .drawer-guest-btns .btn-outline {
+.drawer-guest-btns .btn-primary,
+.drawer-guest-btns .btn-outline {
   flex: 1;
 }
 
@@ -759,7 +774,8 @@ button.nav-action-icon {
   text-align: center;
 }
 
-.drawer-nav-link:hover, .drawer-nav-link:active {
+.drawer-nav-link:hover,
+.drawer-nav-link:active {
   background: var(--primary-light);
   color: var(--primary);
 }
@@ -794,7 +810,7 @@ button.nav-action-icon {
   right: 0;
   background: #fff;
   border-top: 1px solid var(--border);
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
   z-index: 1000;
   height: 58px;
   justify-content: space-around;
@@ -912,14 +928,14 @@ button.nav-action-icon {
 }
 
 .cat-pill.active {
-  background: var(--primary-light);
-  border-color: rgba(var(--primary-rgb), 0.45);
-  color: var(--primary-dark);
-  font-weight: 700;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.25);
 }
 
 .cat-pill.active i {
-  color: var(--primary);
+  color: #fff;
 }
 
 .cat-scroll-btn {
@@ -947,17 +963,46 @@ button.nav-action-icon {
   border-color: var(--primary);
 }
 
-.cat-scroll-btn-left { left: 4px; }
-.cat-scroll-btn-right { right: 4px; }
+.cat-scroll-btn-left {
+  left: 4px;
+}
+
+.cat-scroll-btn-right {
+  right: 4px;
+}
 
 /* Very small phones (≤380px): the logged-in icons need a little less room so the header fits. */
 @media (max-width: 380px) {
-  .header-actions { gap: 4px; }
-  .user-nav-actions { gap: 2px; }
-  .nav-action-icon { width: 32px; height: 32px; }
-  .user-avatar-trigger { padding: 2px; gap: 4px; width: 32px; height: 32px; justify-content: center; overflow: hidden; }
-  .mobile-toggle-btn, .mobile-search-toggle { padding: 6px; }
+  .header-actions {
+    gap: 4px;
+  }
+
+  .user-nav-actions {
+    gap: 2px;
+  }
+
+  .nav-action-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .user-avatar-trigger {
+    padding: 2px;
+    gap: 4px;
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .mobile-toggle-btn,
+  .mobile-search-toggle {
+    padding: 6px;
+  }
 }
+
 @media (max-width: 340px) {
-  .nav-action-icon { width: 30px; }
+  .nav-action-icon {
+    width: 30px;
+  }
 }

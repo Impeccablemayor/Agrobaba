@@ -9,17 +9,21 @@ export function PageHeader({
   description,
   actions,
   breadcrumb,
+  eyebrow,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   breadcrumb?: ReactNode;
+  /** Optional short italic serif eyebrow shown above the title. */
+  eyebrow?: string;
 }) {
   return (
     <header className="ds-page-header">
       {breadcrumb}
       <div className="ds-page-header-row">
         <div className="ds-page-header-text">
+          {eyebrow && <p className="ds-page-eyebrow">{eyebrow}</p>}
           <h1 className="ds-page-title">{title}</h1>
           {description && <p className="ds-page-description">{description}</p>}
         </div>

@@ -184,9 +184,33 @@
 .acct-filters { display: flex; flex-wrap: wrap; }
 
 /* ---------- Account overview ---------- */
-.acct-welcome { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
-.acct-welcome h1 { margin: 0 0 8px; font-size: var(--fs-2xl); font-weight: 800; color: var(--text); letter-spacing: -0.015em; }
-@media (min-width: 768px) { .acct-welcome h1 { font-size: var(--fs-3xl); } }
+.acct-welcome {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 14px 20px; margin-bottom: 20px;
+  padding: 18px 20px 16px;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, var(--cream) 0%, transparent 85%);
+}
+.acct-welcome .acct-welcome-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.acct-welcome h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-dash-page);
+  font-weight: 700;
+  color: var(--primary-darker);
+  letter-spacing: -0.02em;
+  line-height: var(--lh-tight);
+}
+@media (max-width: 600px) { .acct-welcome { padding: 14px 16px; } }
 .acct-welcome p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--fs-md); color: var(--text-secondary); }
 .acct-welcome .chip { text-transform: none; }
 .acct-welcome-link { color: var(--primary-dark); font-weight: 700; }

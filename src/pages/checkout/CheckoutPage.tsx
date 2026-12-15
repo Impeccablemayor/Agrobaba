@@ -254,6 +254,7 @@ export default function CheckoutPage() {
         <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} />
 
         <header className="co-head">
+          <p className="page-eyebrow">Place your order</p>
           <h1>Checkout</h1>
           <p>Tell us where to deliver, choose how delivery works, then pay securely online.</p>
         </header>

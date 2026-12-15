@@ -64,6 +64,7 @@ export default function LoginPage() {
 
   return (
     <AuthSplit panelTitle="Welcome back to AgroBaba" panelText="Nigeria’s marketplace for farmers, agro-dealers, service providers and buyers.">
+      <p className="au-eyebrow">Sign in</p>
       <h1 className="au-title">Welcome back</h1>
       <p className="au-subtitle">Sign in to your AgroBaba account.</p>
 

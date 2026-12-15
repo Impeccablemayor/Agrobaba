@@ -76,6 +76,7 @@ export default function RegisterPage() {
 
   return (
     <AuthSplit panelTitle="Buy and sell agricultural products across Nigeria" panelText="Farmers, agro-dealers, service providers and buyers on one marketplace.">
+      <p className="au-eyebrow">Join AgroBaba</p>
       <h1 className="au-title">Create your account</h1>
       <p className="au-subtitle">It’s free to join. You can sell, buy, or both.</p>
 

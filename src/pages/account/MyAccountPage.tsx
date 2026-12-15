@@ -157,6 +157,7 @@ export default function MyAccountPage() {
     <AccountLayout title="My account" hideHeader>
       <header className="acct-welcome">
         <div>
+          <p className="acct-welcome-eyebrow">Your workspace</p>
           <h1>Welcome, {firstName}</h1>
           <p>
             <span className="chip chip-info">{roleLabel(user.role)}</span>

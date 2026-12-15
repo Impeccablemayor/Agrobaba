@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ShareDialog } from '../../components/ShareDialog';
+import { ReportBrandModal } from '../../components/brands/ReportBrandModal';
 import { useDocumentMeta } from '../../lib/documentMeta';
 import { buildProductUrl } from '../../lib/share';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -31,6 +32,7 @@ export default function ProductDetailPage() {
   const { addToCart } = useCart();
   const { user } = useAuth();
   const [shareOpen, setShareOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [size, setSize] = useState('Standard');
   const [buyerNotes, setBuyerNotes] = useState('');
@@ -403,6 +405,24 @@ export default function ProductDetailPage() {
             >
               <i className="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
             </button>
+
+            <button
+              type="button"
+              className="btn-outline pd-report-btn"
+              onClick={() => setReporting(true)}
+              aria-haspopup="dialog"
+            >
+              <i className="fa-solid fa-flag" aria-hidden="true"></i> Report
+            </button>
+
+            {reporting && (
+              <ReportBrandModal
+                targetType="PRODUCT"
+                targetId={Number(product.id)}
+                targetLabel={product.name}
+                onClose={() => setReporting(false)}
+              />
+            )}
 
             <ShareDialog
               open={shareOpen}

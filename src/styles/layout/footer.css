@@ -1,9 +1,11 @@
 /* ===== REDESIGNED FOOTER ===== */
 .site-footer {
-  background: var(--dark);
-  color: rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(900px 400px at 100% 0%, rgba(27, 125, 63, 0.3), transparent 70%),
+    linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+  color: rgba(253, 251, 247, 0.78);
   padding: 56px 0 24px;
-  border-top: 3px solid var(--primary);
+  border-top: 3px solid var(--accent);
 }
 
 .footer-grid {
@@ -157,7 +159,7 @@
 }
 
 .footer-contact-list li i.fa-location-dot {
-  color: var(--earth-brown-light);
+  color: var(--accent);
 }
 
 .footer-contact-list a {

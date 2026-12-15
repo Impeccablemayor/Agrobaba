@@ -96,25 +96,31 @@ textarea { font-family: inherit; }
 .bottom-nav-item.active { color: var(--primary); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* Footer */
-.site-footer { background: var(--earth-brown); color: #E8D9CB; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.site-footer {
+  background:
+    radial-gradient(900px 400px at 100% 0%, rgba(27, 125, 63, 0.3), transparent 70%),
+    linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+  color: rgba(253, 251, 247, 0.78);
+  border-top: 3px solid var(--accent);
+}
 .site-footer h4 { color: #fff; font-size: 16px; }
-.footer-tagline { color: #E8D9CB; font-size: 15px; line-height: 1.6; }
+.footer-tagline { color: rgba(255, 255, 255, 0.85); font-size: 15px; line-height: 1.6; }
 .footer-col a,
 .footer-contact-list span,
-.footer-contact-list a { color: #E8D9CB; font-size: 15px; }
+.footer-contact-list a { color: rgba(255, 255, 255, 0.85); font-size: 15px; }
 .footer-col a:hover,
 .footer-contact-list a:hover { color: #fff; }
 .footer-col i,
 .footer-contact-list i { color: var(--accent); }
-.footer-trust-pill { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px; }
+.footer-trust-pill { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); color: #fff; font-size: 14px; }
 .footer-trust-pill i { color: var(--accent); }
-.footer-social-links a { width: 44px; height: 44px; color: #fff; background: rgba(255, 255, 255, 0.1); }
-.footer-social-links a:hover { background: var(--accent); color: var(--text); }
-.footer-bottom-bar { border-top-color: rgba(255, 255, 255, 0.18); }
+.footer-social-links a { width: 44px; height: 44px; color: #fff; background: rgba(255, 255, 255, 0.12); }
+.footer-social-links a:hover { background: var(--accent); color: var(--primary-darker); }
+.footer-bottom-bar { border-top-color: rgba(255, 255, 255, 0.2); }
 .footer-bottom-bar,
 .footer-bottom-bar p,
 .footer-bottom-links,
-.footer-bottom-links span { color: #D9C7B6; font-size: 14px; }
+.footer-bottom-links span { color: rgba(255, 255, 255, 0.78); font-size: 14px; }
 .footer-bottom-links a { color: #fff; font-size: 14px; }
 .footer-col h4 { border-bottom-color: var(--accent); font-size: 14px; }
 .footer-col ul li a { font-size: 15px; }
@@ -334,13 +340,39 @@ textarea { font-family: inherit; }
 .admin-drawer-section h4 { font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; color: var(--text-secondary); }
 
 /* ---------------- 8. Page header (ui/PageHeader) ---------------- */
-.ds-page-header { margin-bottom: 20px; }
+.ds-page-header {
+  margin-bottom: 20px;
+  padding: 18px 20px 16px;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, var(--cream) 0%, transparent 85%);
+}
 .ds-page-header-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
 .ds-page-header-text { min-width: 0; flex: 1 1 280px; }
-.ds-page-title { margin: 0; font-size: var(--fs-2xl); font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; color: var(--text); }
+.ds-page-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.ds-page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-dash-page);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  color: var(--primary-darker);
+}
 .ds-page-description { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); max-width: 65ch; }
 .ds-page-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (min-width: 768px) { .ds-page-title { font-size: var(--fs-3xl); } }
+.ds-page-header .page-breadcrumb { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .ds-page-header { padding: 14px 16px 14px; }
+}
 
 /* ---------------- Header on phones (Batch 1 fix) ----------------
    Signed-in header must fit 320-430px: consistent 40px buttons (was 28/30/44 mixed), tighter gaps,
@@ -361,10 +393,10 @@ textarea { font-family: inherit; }
   .navbar-brand { margin-left: 2px; margin-right: auto; }
 }
 @media (max-width: 400px) {
-  .navbar-brand-logo-img { height: 38px; }
+  .navbar-brand-logo-img { height: 26px; max-width: 88px; }
 }
 @media (max-width: 360px) {
   .header-container { gap: 4px; padding-left: 8px; padding-right: 8px; }
   .mobile-toggle-btn, .mobile-search-toggle, .nav-action-icon { min-width: 36px; min-height: 36px; width: 36px; height: 36px; }
-  .navbar-brand-logo-img { height: 34px; }
+  .navbar-brand-logo-img { height: 24px; max-width: 80px; }
 }

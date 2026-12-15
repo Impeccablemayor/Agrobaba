@@ -34,6 +34,7 @@ export default function CartPage() {
         <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} />
 
         <header className="co-head">
+          <p className="page-eyebrow">Checkout</p>
           <h1>Your cart</h1>
           {itemCount > 0 && (
             <p>

@@ -372,3 +372,878 @@
   .hp-shelf { padding: 6px 0; }
   .hp-shelf > .container { border-radius: 0; border-left: 0; border-right: 0; }
 }
+
+/* =====================================================================================
+   Phase 5 — Editorial homepage (15 Dec 2026)
+   Founder brief: distinctive, not AI-generic. No uniform rounded card grid, no
+   image-right/text-left hero, no four-trust-tile row. Each section carries its own
+   personality; coherence comes from the design-system tokens, not layout repetition.
+
+   Typography: display serif for the hero and section titles (Fraunces); Plus Jakarta
+   Sans everywhere else. Eyebrows are small-caps with wide tracking.
+   Palette: original agricultural stack (green / harvest orange / soil brown / cream /
+   sage). Trust-promise icons use the same three-tint vocabulary as the step numbers.
+   ===================================================================================== */
+
+/* Hero: soft meadow wash fading up into the brand green corner, with a faint botanical
+   ornament anchored top-right. Content stays on white via existing rules. */
+.hp .hp-hero {
+  position: relative;
+  background:
+    radial-gradient(1200px 520px at 100% -10%, rgba(27, 125, 63, 0.10), transparent 60%),
+    radial-gradient(900px 380px at -5% 100%, rgba(232, 106, 23, 0.07), transparent 70%),
+    linear-gradient(180deg, #FDFBF7 0%, #F6FAF4 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hp .hp-hero::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(27,125,63,0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: top right;
+  opacity: 0.4;
+  mask-image: linear-gradient(135deg, transparent 55%, #000 95%);
+  -webkit-mask-image: linear-gradient(135deg, transparent 55%, #000 95%);
+}
+.hp .hp-hero > .container { position: relative; z-index: 1; }
+
+/* Trust strip under the hero: clean cream band with warm tint so it reads as a separate
+   promise bar, not a continuation of the hero. */
+.hp .hp-trust { background: var(--cream); border-bottom: 1px solid var(--cream-border); }
+
+/* Demand Board strip: harvest-orange wash with a stronger left accent. Draws the eye. */
+.hp .hp-strip { background: var(--accent-light); border-top: 1px solid var(--accent-soft); border-bottom: 1px solid var(--accent-soft); }
+.hp .hp-strip-text i { background: var(--accent); color: #fff; }
+
+/* Section surfaces: the canvas is cream; each shelf lives on a white card by default. The
+   whole page sits on var(--canvas) via `.hp` so adjacent sections already share a tone;
+   the targeted band tints below add the visual rhythm. */
+
+/* How-it-works: see the dedicated .hp-howworks block below for its surface and tracks. */
+
+/* Categories grid: lift the tiles slightly so they feel tactile on the warm canvas. */
+.hp .hp-cat { box-shadow: var(--shadow-sm); background: #fff; }
+.hp .hp-cat:hover { box-shadow: var(--shadow); border-color: var(--primary); }
+.hp-cat-icon { background: var(--primary-subtle); color: var(--primary); }
+
+/* Closing band: existing solid green; add a gradient to primary-darker for depth and a
+   harvest-orange underline accent. */
+.hp .hp-band {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+  border-top: 4px solid var(--accent);
+}
+.hp .hp-band p { color: #D7E9DE; }
+
+/* Keep the first product shelf (right after the demand strip) grounded on canvas so the
+   amber strip doesn't bleed into it. */
+.hp .hp-strip + .hp-section { background: var(--canvas); }
+
+/* Mobile: tighten vertical rhythm; section tints already carry the separation visually. */
+@media (max-width: 767px) {
+  .hp .hp-hero::before { display: none; } /* cheaper paint on mid-range Android */
+  .hp .hp-section { padding: 28px 0; }
+}
+
+/* =====================================================================================
+   Editorial typography primitives — used across the homepage sections
+   ===================================================================================== */
+.hp .hp-eyebrow {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.hp .hp-h2,
+.hp .hp-section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* =====================================================================================
+   HERO — full-green surface with cream text + amber search button (15 Dec 2026).
+   Primary CTA: white pill; secondary CTA: outlined white. Image panel keeps its warm
+   crop with a cream caption badge overlayed bottom-left.
+   ===================================================================================== */
+.hp .hp-hero {
+  background:
+    radial-gradient(900px 500px at 100% 0%, rgba(27, 125, 63, 0.35), transparent 60%),
+    linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+  padding: clamp(36px, 5vw, 64px) 0 clamp(32px, 4vw, 48px);
+  color: #FDFBF7;
+}
+.hp .hp-hero-grid {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .hp .hp-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; }
+}
+.hp .hp-hero-content { display: grid; gap: 18px; min-width: 0; }
+.hp .hp-hero-content .hp-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  line-height: var(--lh-tight);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FDFBF7;
+  text-wrap: balance;
+}
+.hp .hp-hero-content .hp-lede {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-relaxed);
+  color: rgba(253, 251, 247, 0.85);
+  max-width: 58ch;
+}
+
+/* Search pill — white surface so it reads on the green background. */
+.hp .hp-search {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 6px 6px 42px;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: var(--radius-full);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.2s ease;
+}
+.hp .hp-search:focus-within {
+  box-shadow: 0 0 0 3px rgba(233, 155, 39, 0.4);
+}
+.hp .hp-search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--primary); font-size: 16px; pointer-events: none;
+}
+.hp .hp-search-input {
+  width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 15px;
+  color: var(--text);
+  min-height: 42px;
+  padding: 0;
+}
+.hp .hp-search-input::placeholder { color: var(--muted); }
+.hp .hp-search-input:focus-visible { outline: none; }
+.hp .hp-search-btn {
+  flex-shrink: 0; min-height: 42px; padding: 0 22px;
+  border: 0; background: var(--accent); color: var(--primary-darker);
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  border-radius: var(--radius-full);
+  transition: background 0.2s ease;
+}
+.hp .hp-search-btn:hover { background: #FFB55A; color: var(--primary-darker); }
+
+.hp .hp-hero .hp-popular {
+  margin: 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+}
+.hp .hp-hero .hp-popular-label {
+  font-weight: 700;
+  color: #FDFBF7;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.hp .hp-hero .hp-chip {
+  background: rgba(253, 251, 247, 0.08);
+  border: 1px solid rgba(253, 251, 247, 0.28);
+  color: #FDFBF7;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.hp .hp-hero .hp-chip:hover { background: rgba(253, 251, 247, 0.18); border-color: #FDFBF7; }
+
+.hp .hp-hero-actions {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-top: 4px;
+}
+.hp .hp-hero-actions .hp-btn { flex: 1 1 220px; }
+/* Primary CTA: cream pill with dark-green text; Secondary: outlined cream. */
+.hp .hp-hero .hp-btn-primary {
+  background: #FDFBF7;
+  color: var(--primary-darker);
+  border: 1px solid #FDFBF7;
+}
+.hp .hp-hero .hp-btn-primary:hover { background: var(--primary-light); color: var(--primary-darker); border-color: var(--primary-light); }
+.hp .hp-hero .hp-btn-secondary {
+  background: transparent;
+  color: #FDFBF7;
+  border: 1.5px solid rgba(253, 251, 247, 0.6);
+}
+.hp .hp-hero .hp-btn-secondary:hover { background: rgba(253, 251, 247, 0.12); border-color: #FDFBF7; color: #FDFBF7; }
+
+.hp .hp-hero-note {
+  margin: 4px 0 0;
+  display: inline-flex; align-items: flex-start; gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(253, 251, 247, 0.82);
+}
+.hp .hp-hero-note i { color: var(--accent); margin-top: 2px; }
+
+/* Right-column media: rounded photo with cream caption badge at the bottom. */
+.hp .hp-hero-media {
+  position: relative;
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  background: var(--earth-light);
+  box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.45);
+}
+.hp .hp-hero-media picture,
+.hp .hp-hero-media img {
+  width: 100%; height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.hp .hp-hero-media-caption {
+  position: absolute;
+  left: 16px; bottom: 16px;
+  max-width: calc(100% - 32px);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  background: rgba(253, 251, 247, 0.96);
+  color: var(--primary-darker);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.25);
+}
+.hp .hp-hero-media-caption i { color: var(--primary); font-size: 14px; }
+
+@media (max-width: 599px) {
+  .hp .hp-hero-media { aspect-ratio: 4 / 3; border-radius: 16px; }
+  .hp .hp-hero-media-caption {
+    font-size: 12.5px;
+    padding: 7px 12px;
+    left: 12px; bottom: 12px;
+  }
+  .hp .hp-hero-actions .hp-btn { flex: 1 1 100%; }
+}
+
+/* =====================================================================================
+   TRUST — one typographic sentence. Trust-badges are inline, inflected words.
+   ===================================================================================== */
+.hp .hp-trust-sentence {
+  background: var(--cream);
+  border-top: 1px solid var(--cream-border);
+  border-bottom: 1px solid var(--cream-border);
+  padding: 44px 0;
+}
+.hp .hp-trust-sentence .hp-eyebrow { color: var(--earth-brown); }
+.hp .hp-trust-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vw, 28px);
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 500;
+  max-width: 48ch;
+  letter-spacing: -0.01em;
+}
+.hp .hp-trust-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 2px 2px;
+  padding: 3px 12px 4px;
+  border-radius: var(--radius-full);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72em;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.hp .hp-trust-badge i { font-size: 0.85em; }
+.hp .hp-trust-badge.is-green { background: var(--primary-light); color: var(--primary-dark); }
+.hp .hp-trust-badge.is-brown { background: var(--earth-light); color: var(--earth-brown); }
+.hp .hp-trust-badge.is-amber { background: var(--accent-light); color: var(--accent-ink); }
+
+/* Trust — four-card grid variant (restored 15 Dec 2026) */
+.hp .hp-trust-cards {
+  background: var(--primary-light);
+  border-top: 1px solid rgba(var(--primary-rgb), 0.18);
+  border-bottom: 1px solid rgba(var(--primary-rgb), 0.18);
+  padding: 32px 0;
+}
+.hp .hp-trust-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 18px 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 720px) {
+  .hp .hp-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.hp .hp-trust-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.hp .hp-trust-icon {
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  font-size: 18px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+.hp .hp-trust-icon.is-green { background: var(--primary-light); color: var(--primary-dark); border-color: rgba(var(--primary-rgb), 0.2); }
+.hp .hp-trust-icon.is-brown { background: var(--earth-light); color: var(--earth-brown); border-color: rgba(90, 56, 30, 0.2); }
+.hp .hp-trust-icon.is-amber { background: var(--accent-light); color: var(--accent-ink); border-color: var(--accent-soft); }
+.hp .hp-trust-body h3 {
+  margin: 0 0 4px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  line-height: 1.25;
+}
+.hp .hp-trust-body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+@media (max-width: 599px) {
+  .hp .hp-trust-cards { padding: 24px 0; }
+  .hp .hp-trust-grid { gap: 14px; }
+}
+
+/* =====================================================================================
+   CATEGORIES — bento, not uniform tiles. Each tile has its own tint + shape.
+   Mobile: stacks to one column (flagship full width, then 2-col mini tiles).
+   ===================================================================================== */
+.hp .hp-cat-section {
+  background: linear-gradient(180deg, #F2F8F3 0%, #E8F2EB 100%);
+  border-top: 1px solid rgba(var(--primary-rgb), 0.1);
+}
+.hp .hp-cat-section .hp-eyebrow { color: var(--primary); margin-bottom: 4px; }
+
+.hp .hp-bento {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hp .hp-bento-tile { position: relative; }
+.hp .hp-bento-link {
+  display: block;
+  position: relative;
+  height: 100%;
+  padding: 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+.hp .hp-bento-link:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+/* Flagship 2×2 — soil-brown surface with oversized wheat ornament */
+.hp .hp-bento-flagship { grid-column: span 2; grid-row: span 2; min-height: 260px; }
+.hp .hp-bento-flagship .hp-bento-link {
+  background: var(--surface-soil);
+  color: #FDFBF7;
+  padding: 24px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 260px;
+}
+.hp .hp-bento-flagship .hp-bento-illus {
+  position: absolute;
+  right: -20px; bottom: -40px;
+  font-size: 220px;
+  color: rgba(253, 251, 247, 0.12);
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
+.hp .hp-bento-eyebrow {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.hp .hp-bento-flagship .hp-bento-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-section-title);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  display: block;
+  max-width: 10ch;
+}
+.hp .hp-bento-flagship .hp-bento-note {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: var(--lh-normal);
+  color: rgba(253, 251, 247, 0.75);
+  margin-top: 10px;
+  max-width: 28ch;
+}
+.hp .hp-bento-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: var(--text);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 14px;
+  width: fit-content;
+}
+
+/* Mini tiles — each gets its own tint; icon sits top-right as decoration */
+.hp .hp-bento-mini .hp-bento-link {
+  display: grid;
+  gap: 4px;
+  min-height: 118px;
+  background: #fff;
+  color: var(--text);
+}
+.hp .hp-bento-mini .hp-bento-icon {
+  position: absolute;
+  right: 14px; top: 14px;
+  font-size: 22px;
+  opacity: 0.7;
+}
+.hp .hp-bento-mini .hp-bento-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  max-width: 10ch;
+  line-height: var(--lh-snug);
+  margin-top: 28px;
+}
+.hp .hp-bento-mini .hp-bento-note {
+  font-size: var(--fs-small);
+  line-height: var(--lh-normal);
+  color: var(--text-secondary);
+  margin-top: auto;
+}
+
+/* Tile tints — rotate through palette families; each has a matching icon colour */
+.hp .hp-bento-tint-1 .hp-bento-link { background: var(--lime-light); }
+.hp .hp-bento-tint-1 .hp-bento-icon { color: var(--lime-dark); }
+.hp .hp-bento-tint-2 .hp-bento-link { background: var(--accent-light); }
+.hp .hp-bento-tint-2 .hp-bento-icon { color: var(--accent-ink); }
+.hp .hp-bento-tint-3 .hp-bento-link { background: var(--terracotta-light); }
+.hp .hp-bento-tint-3 .hp-bento-icon { color: var(--terracotta-dark); }
+.hp .hp-bento-tint-4 .hp-bento-link { background: var(--sage-light); }
+.hp .hp-bento-tint-4 .hp-bento-icon { color: var(--sage-dark); }
+.hp .hp-bento-tint-5 .hp-bento-link { background: var(--gold-light); }
+.hp .hp-bento-tint-5 .hp-bento-icon { color: var(--gold-dark); }
+
+/* "All categories" tile — understated, outlined, acts as a full-stop */
+.hp .hp-bento-all .hp-bento-link {
+  background: transparent;
+  border: 1.5px dashed var(--border-mid);
+  box-shadow: none;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+}
+.hp .hp-bento-all:hover .hp-bento-link { border-color: var(--primary); background: var(--primary-subtle); }
+.hp .hp-bento-all .hp-bento-icon {
+  position: static;
+  font-size: 20px;
+  color: var(--earth-brown);
+}
+.hp .hp-bento-all .hp-bento-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  color: var(--text);
+}
+.hp .hp-bento-all .hp-bento-arrow {
+  font-size: 18px;
+  color: var(--primary);
+  margin-left: auto;
+}
+
+/* ---- Bento desktop layout (4 columns): flagship top-left, remaining in 2 rows ---- */
+@media (min-width: 900px) {
+  .hp .hp-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .hp .hp-bento-flagship { grid-column: span 2; grid-row: span 2; }
+}
+
+@media (max-width: 599px) {
+  .hp .hp-trust-sentence { padding: 32px 0; }
+  .hp .hp-bento-flagship { min-height: 220px; }
+  .hp .hp-bento-flagship .hp-bento-illus { font-size: 160px; right: -24px; bottom: -32px; }
+}
+
+/* =====================================================================================
+   PHASE 2 — Shelf rhythm, two-track how-it-works, closing diptych (15 Dec 2026).
+   Goal: the lower half of the page has to feel as varied as the hero/bento, not a
+   repeating grid of identical rails. Alternating tinted bands + serif eyebrows carry
+   it; the how-it-works and diptych anchor the page with real design weight.
+   ===================================================================================== */
+
+/* ---- Shelf head: pair the serif eyebrow with the serif h2 the SectionHead renders ---- */
+.hp .hp-shelf .hp-section-head > div { display: grid; gap: 2px; }
+.hp .hp-shelf .hp-section-head .hp-eyebrow { color: var(--primary); margin: 0 0 2px; }
+.hp .hp-shelf .hp-section-head .hp-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-section-title);
+  line-height: var(--lh-snug);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--primary-darker);
+  margin: 0;
+}
+.hp .hp-shelf .hp-section-head .hp-section-intro {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  max-width: 62ch;
+}
+.hp .hp-shelf .hp-section-head {
+  border-bottom-color: rgba(var(--primary-rgb), 0.18);
+}
+
+/* Tinted shelves break the sequence — light green wash */
+.hp .hp-shelf-tinted {
+  background: linear-gradient(180deg, var(--primary-light) 0%, #fff 100%);
+  border-top: 1px solid rgba(var(--primary-rgb), 0.15);
+  border-bottom: 1px solid rgba(var(--primary-rgb), 0.08);
+  padding: 32px 0;
+  margin: 10px 0;
+}
+.hp .hp-shelf-tinted > .container {
+  background: transparent;
+  border: 0;
+  padding: 0 var(--container-gutter, 16px);
+}
+.hp .hp-shelf-tinted .hp-section-head .hp-eyebrow { color: var(--primary); }
+.hp .hp-shelf-tinted + .hp-shelf-tinted { border-top: 0; }
+
+/* =====================================================================================
+   HOW-IT-WORKS — Phase 2 editorial two-track. Products and services side-by-side so
+   the journey difference is taught, not footnoted. Giant serif numerals (64–88 px)
+   lead each step; a thin rule divides the tracks on desktop.
+   ===================================================================================== */
+.hp .hp-howworks {
+  background:
+    radial-gradient(900px 450px at 90% 0%, rgba(27, 125, 63, 0.25), transparent 70%),
+    radial-gradient(900px 500px at 10% 100%, rgba(12, 62, 31, 0.25), transparent 70%),
+    linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+  padding: 64px 0;
+  color: #FDFBF7;
+  position: relative;
+  overflow: hidden;
+}
+.hp .hp-howworks::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(rgba(253, 251, 247, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.hp .hp-howworks > .container { position: relative; z-index: 1; }
+
+.hp .hp-howworks-head { max-width: 64ch; margin-bottom: 32px; text-align: center; margin-left: auto; margin-right: auto; }
+.hp .hp-howworks-head .hp-eyebrow { color: var(--accent); justify-content: center; display: inline-block; }
+.hp .hp-howworks-title {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-tight);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FDFBF7;
+}
+.hp .hp-howworks-title em { font-style: normal; color: var(--accent); font-weight: 800; }
+.hp .hp-howworks .hp-section-intro {
+  margin: 6px auto 0;
+  color: rgba(253, 251, 247, 0.78);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.hp .hp-howworks-tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .hp .hp-howworks-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+}
+
+/* Each track = a cream-white rounded card floating on the green section */
+.hp .hp-track {
+  background: #FDFBF7;
+  color: var(--text);
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.4), 0 2px 0 rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+.hp .hp-track-products { border-top: 4px solid var(--primary); }
+.hp .hp-track-services { border-top: 4px solid var(--accent); }
+
+.hp .hp-track-head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px dashed rgba(var(--primary-rgb), 0.22);
+}
+.hp .hp-track-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 14px 6px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hp .hp-track-tag i { font-size: 11px; }
+.hp .hp-track-products .hp-track-tag { background: var(--primary-light); color: var(--primary-dark); }
+.hp .hp-track-services .hp-track-tag { background: var(--accent-light); color: var(--accent-ink); }
+.hp .hp-track-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--primary-darker);
+}
+
+/* Steps list — flows with a dotted vertical connector between circles */
+.hp .hp-track-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.hp .hp-track-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 14px 0;
+}
+/* Dotted connector between step circles */
+.hp .hp-track-step + .hp-track-step::before {
+  content: "";
+  position: absolute;
+  left: 32px;
+  top: -14px;
+  width: 0;
+  height: 24px;
+  border-left: 2px dotted rgba(var(--primary-rgb), 0.3);
+  transform: translateX(-1px);
+}
+.hp .hp-track-services .hp-track-step + .hp-track-step::before {
+  border-left-color: rgba(232, 106, 23, 0.35);
+}
+
+/* The number circle: colored pill with digit + icon stacked */
+.hp .hp-track-num {
+  position: relative;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.25);
+}
+.hp .hp-track-products .hp-track-num { background: var(--primary); color: #fff; }
+.hp .hp-track-services .hp-track-num { background: var(--accent); color: var(--primary-darker); }
+.hp .hp-track-num-digits {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+.hp .hp-track-num-icon {
+  position: absolute;
+  right: -4px; bottom: -4px;
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: #FDFBF7;
+  font-size: 12px;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+}
+.hp .hp-track-products .hp-track-num-icon { color: var(--primary-dark); }
+.hp .hp-track-services .hp-track-num-icon { color: var(--accent-ink); }
+
+.hp .hp-track-step-body { padding-top: 4px; min-width: 0; }
+.hp .hp-track-step-body h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--primary-darker);
+}
+.hp .hp-track-step-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 599px) {
+  .hp .hp-howworks { padding: 40px 0; }
+  .hp .hp-howworks-head { margin-bottom: 24px; }
+  .hp .hp-track { padding: 22px 18px 18px; border-radius: 16px; }
+  .hp .hp-track-step { grid-template-columns: 52px 1fr; gap: 14px; padding: 12px 0; }
+  .hp .hp-track-num { width: 52px; height: 52px; }
+  .hp .hp-track-num-digits { font-size: 18px; }
+  .hp .hp-track-num-icon { width: 22px; height: 22px; font-size: 10px; }
+  .hp .hp-track-step + .hp-track-step::before { left: 26px; }
+}
+
+/* =====================================================================================
+   CLOSING DIPTYCH — two half-page panes. Sellers on dark soil, buyers on cream.
+   Full-bleed, no container; each side is its own typographic poster.
+   ===================================================================================== */
+.hp .hp-diptych { margin: 0; padding: 0; }
+.hp .hp-diptych-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 420px;
+}
+@media (min-width: 900px) {
+  .hp .hp-diptych-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.hp .hp-diptych-pane {
+  padding: 56px clamp(24px, 6vw, 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.hp .hp-diptych-sellers {
+  background:
+    radial-gradient(600px 300px at 90% 0%, rgba(232, 106, 23, 0.18), transparent 70%),
+    var(--surface-soil);
+  color: #FDFBF7;
+}
+.hp .hp-diptych-sellers::after {
+  content: "\f72d"; /* fa-tractor */
+  font-family: "Font Awesome 6 Free"; font-weight: 900;
+  position: absolute; right: -40px; bottom: -60px;
+  font-size: 300px; line-height: 1;
+  color: rgba(253, 251, 247, 0.06);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.hp .hp-diptych-sellers .hp-eyebrow { color: var(--accent); }
+.hp .hp-diptych-buyers {
+  background:
+    radial-gradient(600px 300px at 10% 100%, rgba(68, 123, 89, 0.1), transparent 70%),
+    var(--cream);
+  color: var(--text);
+}
+.hp .hp-diptych-buyers::after {
+  content: "\f570"; /* fa-clipboard-list */
+  font-family: "Font Awesome 6 Free"; font-weight: 900;
+  position: absolute; left: -30px; bottom: -40px;
+  font-size: 220px; line-height: 1;
+  color: rgba(68, 123, 89, 0.06);
+  transform: rotate(6deg);
+  pointer-events: none;
+}
+.hp .hp-diptych-buyers .hp-eyebrow { color: var(--primary); }
+
+.hp .hp-diptych-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-tight);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+  position: relative;
+  z-index: 1;
+}
+.hp .hp-diptych-sellers .hp-diptych-title { color: #FDFBF7; }
+.hp .hp-diptych-sellers .hp-diptych-title em { color: var(--accent); font-style: normal; font-weight: 700; }
+.hp .hp-diptych-buyers .hp-diptych-title { color: var(--primary-darker); }
+.hp .hp-diptych-buyers .hp-diptych-title em { color: var(--primary-dark); font-style: normal; font-weight: 700; }
+
+.hp .hp-diptych-copy {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 44ch;
+  position: relative;
+  z-index: 1;
+}
+.hp .hp-diptych-sellers .hp-diptych-copy { color: rgba(253, 251, 247, 0.82); }
+.hp .hp-diptych-buyers .hp-diptych-copy { color: var(--text-secondary); }
+
+.hp .hp-diptych-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  width: fit-content;
+  min-height: var(--tap-min);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+}
+.hp .hp-diptych-sellers .hp-diptych-cta {
+  background: var(--accent);
+  color: var(--text);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.hp .hp-diptych-sellers .hp-diptych-cta:hover { transform: translateY(-1px); background: #FFB55A; }
+.hp .hp-diptych-buyers .hp-diptych-cta {
+  background: var(--primary);
+  color: #fff;
+}
+.hp .hp-diptych-buyers .hp-diptych-cta:hover { transform: translateY(-1px); background: var(--primary-dark); }
+.hp .hp-diptych-cta-ghost { background: transparent !important; color: var(--primary) !important; border: 1.5px solid var(--primary); }
+.hp .hp-diptych-cta-ghost:hover { background: var(--primary) !important; color: #fff !important; }
+
+/* Mobile: diptych stacks; shrink padding; how-it-works tracks already stack via default grid */
+@media (max-width: 767px) {
+  .hp .hp-diptych-pane { padding: 40px 20px; min-height: unset; }
+  .hp .hp-diptych-sellers::after { font-size: 220px; right: -60px; bottom: -80px; }
+  .hp .hp-diptych-buyers::after { font-size: 160px; }
+  .hp .hp-howworks { padding: 40px 0; }
+  .hp .hp-howworks-head { margin-bottom: 24px; }
+  .hp .hp-shelf-tinted { padding: 22px 0; }
+}
+

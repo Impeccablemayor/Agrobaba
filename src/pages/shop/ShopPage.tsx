@@ -339,6 +339,7 @@ export default function ShopPage() {
         <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop' }]} />
 
         <header className="shop-head">
+          <p className="page-eyebrow">The marketplace</p>
           <h1>{subcategory?.name || section?.name || 'Shop agricultural products'}</h1>
           <p>Listings from farmers, agro-dealers and service providers across Nigeria.</p>
         </header>

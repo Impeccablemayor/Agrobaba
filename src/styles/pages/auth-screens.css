@@ -65,8 +65,25 @@
 .au-mobile-logo img { height: 40px; width: auto; display: block; }
 @media (min-width: 900px) { .au-mobile-logo { display: none; } }
 
-.au-title { margin: 0 0 4px; font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.015em; color: var(--text); line-height: 1.2; }
-.au-subtitle { margin: 0 0 20px; font-size: var(--fs-base); color: var(--text-secondary); line-height: 1.5; }
+.au-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.au-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-page-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--primary-darker);
+  line-height: var(--lh-tight);
+}
+.au-subtitle { margin: 0 0 20px; font-size: var(--fs-base); color: var(--text-secondary); line-height: 1.55; }
 .au-form .ds-notice { margin-bottom: 16px; }
 .au-form .form-group { margin-bottom: 16px; }
 .au-submit { min-height: 52px; font-size: var(--fs-base); justify-content: center; margin-top: 4px; }

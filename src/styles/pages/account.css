@@ -65,12 +65,14 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+
 .account-detail-item {
   background: var(--bg-soft);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   border: 1px solid var(--border);
 }
+
 .account-detail-item .label {
   font-size: 10px;
   font-weight: 800;
@@ -79,11 +81,13 @@
   letter-spacing: 0.06em;
   margin-bottom: 4px;
 }
+
 .account-detail-item .value {
   font-size: 14px;
   font-weight: 700;
   color: var(--text);
 }
+
 .role-badge {
   display: inline-flex;
   align-items: center;
@@ -97,6 +101,7 @@
   background: var(--primary-light);
   color: var(--primary);
 }
+
 .summary-header {
   display: flex;
   justify-content: space-between;
@@ -115,14 +120,17 @@
   box-shadow: var(--shadow-sm);
   margin-bottom: 24px;
 }
+
 .form-card .sub {
   color: var(--muted);
   font-size: 13.5px;
   margin-bottom: 20px;
 }
+
 .form-card .field {
   margin-bottom: 18px;
 }
+
 .form-card .field label {
   display: block;
   font-size: 12.5px;
@@ -130,16 +138,21 @@
   color: var(--text);
   margin-bottom: 6px;
 }
+
 .form-card .field .req {
   color: var(--danger);
   margin-left: 2px;
 }
+
 .form-card .field .hint {
   font-size: 11.5px;
   color: var(--muted);
   margin-top: 4px;
 }
-.form-card input, .form-card select, .form-card textarea {
+
+.form-card input,
+.form-card select,
+.form-card textarea {
   width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--border);
@@ -150,13 +163,18 @@
   color: var(--text);
   transition: var(--transition);
 }
-.form-card input:focus, .form-card select:focus, .form-card textarea:focus {
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
   border-color: var(--primary);
 }
+
 .form-divider {
   border-top: 1px solid var(--border);
   margin: 24px 0;
 }
+
 .form-card .actions {
   display: flex;
   gap: 12px;
@@ -172,12 +190,14 @@
   padding: 24px;
   margin-bottom: 24px;
 }
+
 .danger-card h3 {
   color: var(--danger);
   font-size: 16px;
   font-weight: 800;
   margin-bottom: 12px;
 }
+
 .warn-list {
   padding-left: 20px;
   margin: 14px 0;
@@ -185,6 +205,7 @@
   font-size: 13.5px;
   line-height: 1.6;
 }
+
 .ack {
   display: flex;
   align-items: center;
@@ -195,6 +216,7 @@
   color: var(--text);
   cursor: pointer;
 }
+
 .btn-danger-full {
   width: 100%;
   background: var(--danger);
@@ -206,13 +228,16 @@
   cursor: pointer;
   transition: var(--transition);
 }
+
 .btn-danger-full:hover {
   background: #b91c1c;
 }
+
 .btn-danger-full:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 .cancel-link {
   display: block;
   text-align: center;
@@ -221,6 +246,7 @@
   color: var(--muted);
   text-decoration: none;
 }
+
 .cancel-link:hover {
   color: var(--text);
 }
@@ -268,13 +294,13 @@
   margin-top: 8px;
 }
 
-.service-more-details > summary {
+.service-more-details>summary {
   cursor: pointer;
   font-weight: 800;
   color: var(--primary);
 }
 
-.service-more-details > summary span {
+.service-more-details>summary span {
   color: var(--muted);
   font-weight: 400;
 }
@@ -317,8 +343,14 @@
 }
 
 @media (max-width: 560px) {
-  .service-listing-card { padding: 18px; }
-  .service-listing-actions > * { flex: 1 1 100%; justify-content: center; }
+  .service-listing-card {
+    padding: 18px;
+  }
+
+  .service-listing-actions>* {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 }
 
 /* Seller earnings: explanation line + per-order financial status chip */
@@ -349,9 +381,23 @@
   border: 1px solid var(--border);
 }
 
-.financial-chip.fs-held { background: var(--accent-light); color: var(--accent-dark); border-color: transparent; }
+.financial-chip.fs-held {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-color: transparent;
+}
+
 .financial-chip.fs-available_for_payout,
 .financial-chip.fs-payout_processing,
-.financial-chip.fs-paid_out { background: var(--primary-light); color: var(--primary-dark); border-color: transparent; }
+.financial-chip.fs-paid_out {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-color: transparent;
+}
+
 .financial-chip.fs-refunded,
-.financial-chip.fs-under_review { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+.financial-chip.fs-under_review {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: transparent;
+}

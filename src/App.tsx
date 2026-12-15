@@ -76,6 +76,13 @@ const AdminTicketsPage = lazy(() => import('./pages/admin/AdminTicketsPage'));
 const AdminActivityPage = lazy(() => import('./pages/admin/AdminActivityPage'));
 const AdminEmailsPage = lazy(() => import('./pages/admin/AdminEmailsPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminBrandsPage = lazy(() => import('./pages/admin/AdminBrandsPage'));
+const AdminBrandComplaintsPage = lazy(() => import('./pages/admin/AdminBrandComplaintsPage'));
+const BrandsDirectoryPage = lazy(() => import('./pages/brands/BrandsDirectoryPage'));
+const BrandStorefrontPage = lazy(() => import('./pages/brands/BrandStorefrontPage'));
+const CorporatePage = lazy(() => import('./pages/brands/CorporatePage'));
+const CorporateApplyPage = lazy(() => import('./pages/brands/CorporateApplyPage'));
+const CorporateDashboardPage = lazy(() => import('./pages/brands/CorporateDashboardPage'));
 const NotFoundPage = lazy(() => import('./pages/info/NotFoundPage'));
 
 function App() {
@@ -102,6 +109,14 @@ function App() {
         <Route path="shop" element={<ShopPage />} />
         <Route path="shop/product/:id" element={<ProductDetailPage />} />
         <Route path="shop/service/:id" element={<ServiceDetailPage />} />
+
+        {/* Corporate Brand Partnership Programme — public directory + storefronts, overview,
+            and the authenticated application flow. */}
+        <Route path="brands" element={<BrandsDirectoryPage />} />
+        <Route path="brands/:slug" element={<BrandStorefrontPage />} />
+        <Route path="corporate" element={<CorporatePage />} />
+        <Route path="corporate/apply" element={<ProtectedRoute><CorporateApplyPage /></ProtectedRoute>} />
+        <Route path="corporate/dashboard" element={<ProtectedRoute><CorporateDashboardPage /></ProtectedRoute>} />
 
         <Route path="demands" element={<DemandBoardPage />} />
         <Route path="demands/:id" element={<DemandDetailPage />} />
@@ -163,6 +178,8 @@ function App() {
         <Route path="admin/reconciliation" element={<AdminReconciliationPage />} />
         <Route path="admin/tickets" element={<AdminTicketsPage />} />
         <Route path="admin/categories" element={<AdminCategoriesPage />} />
+        <Route path="admin/brands" element={<AdminBrandsPage />} />
+        <Route path="admin/brand-complaints" element={<AdminBrandComplaintsPage />} />
         <Route path="admin/activity" element={<AdminActivityPage />} />
         <Route path="admin/emails" element={<AdminEmailsPage />} />
       </Route>

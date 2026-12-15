@@ -9,6 +9,7 @@ import { AccountNav } from './AccountNav';
  */
 export function AccountLayout({
   title,
+  eyebrow,
   description,
   actions,
   crumbs,
@@ -17,6 +18,8 @@ export function AccountLayout({
   hideHeader = false,
 }: {
   title: string;
+  /** Optional italic serif eyebrow above the title. Defaults to "My account". */
+  eyebrow?: string;
   description?: ReactNode;
   actions?: ReactNode;
   /** Extra crumbs between "My account" and this page (e.g. All disputes). */
@@ -42,7 +45,15 @@ export function AccountLayout({
           <AccountNav />
         </aside>
         <div className={`acct-main${width === 'narrow' ? ' is-narrow' : ''}`}>
-          {hideHeader ? breadcrumb : <PageHeader title={title} description={description} actions={actions} breadcrumb={breadcrumb} />}
+          {hideHeader ? breadcrumb : (
+            <PageHeader
+              eyebrow={eyebrow ?? (title === 'My account' ? 'Your workspace' : 'My account')}
+              title={title}
+              description={description}
+              actions={actions}
+              breadcrumb={breadcrumb}
+            />
+          )}
           {children}
         </div>
       </div>
