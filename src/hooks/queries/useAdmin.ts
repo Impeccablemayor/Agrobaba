@@ -5,6 +5,7 @@ import { getAllCouponsAdmin } from '../../lib/coupons';
 import { getAllFlashSalesAdmin } from '../../lib/flashSales';
 import { getAdminOverview, getAuditLog } from '../../lib/adminOverview';
 import { getAdminPersonalizationOverview } from '../../lib/adminPersonalization';
+import { ADMIN_QUEUE, DASHBOARD, MARKETPLACE_DETAIL } from '../../lib/queryPolicies';
 import {
   getAdminBookings, getAdminQuotes,
   type AdminBookingStatus, type AdminCommerceFilters, type AdminQuoteStatus,
@@ -14,7 +15,7 @@ export function useAdminBookings(filters: AdminCommerceFilters<AdminBookingStatu
   return useQuery({
     queryKey: ['admin', 'bookings', filters],
     queryFn: () => getAdminBookings(filters),
-    staleTime: 30 * 1000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -24,7 +25,7 @@ export function useAdminQuotes(filters: AdminCommerceFilters<AdminQuoteStatus>, 
   return useQuery({
     queryKey: ['admin', 'quotes', filters],
     queryFn: () => getAdminQuotes(filters),
-    staleTime: 30 * 1000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -52,8 +53,7 @@ export function useAdminTickets() {
   return useQuery({
     queryKey: ['admin', 'tickets'],
     queryFn: () => getAllTicketsAdmin(),
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...DASHBOARD,
     placeholderData: keepPreviousData,
   });
 }
@@ -62,8 +62,7 @@ export function useAdminVerifications() {
   return useQuery({
     queryKey: ['admin', 'verifications'],
     queryFn: () => getPendingVerifications(),
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...DASHBOARD,
     placeholderData: keepPreviousData,
   });
 }
@@ -72,8 +71,7 @@ export function useAdminCoupons() {
   return useQuery({
     queryKey: ['admin', 'coupons'],
     queryFn: () => getAllCouponsAdmin(),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...MARKETPLACE_DETAIL,
     placeholderData: keepPreviousData,
   });
 }
@@ -82,8 +80,7 @@ export function useAdminFlashSales() {
   return useQuery({
     queryKey: ['admin', 'flashSales'],
     queryFn: () => getAllFlashSalesAdmin(),
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...DASHBOARD,
     placeholderData: keepPreviousData,
   });
 }
@@ -92,8 +89,7 @@ export function useAdminOverview() {
   return useQuery({
     queryKey: ['admin', 'overview'],
     queryFn: () => getAdminOverview(),
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...DASHBOARD,
     placeholderData: keepPreviousData,
   });
 }
@@ -102,8 +98,7 @@ export function useAdminPersonalization() {
   return useQuery({
     queryKey: ['admin', 'personalization'],
     queryFn: () => getAdminPersonalizationOverview(),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...MARKETPLACE_DETAIL,
     placeholderData: keepPreviousData,
   });
 }
@@ -112,8 +107,7 @@ export function useAuditLog(limit = 100) {
   return useQuery({
     queryKey: ['admin', 'auditLog', limit],
     queryFn: () => getAuditLog(limit),
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...DASHBOARD,
     placeholderData: keepPreviousData,
   });
 }
@@ -122,18 +116,20 @@ export function useAdminUsers(params: AdminUsersFilterParams = {}) {
   return useQuery({
     queryKey: ['admin', 'users', params],
     queryFn: () => getAdminUsers(params),
-    staleTime: 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
   });
 }
 
 export function useAdminUserDetail(id: number | string | null | undefined) {
   return useQuery({
+    // Kept singular to match the nested orders/transactions/activity queries below
+    // (`['admin', 'user', id, …]`), so an admin-user mutation invalidating `['admin', 'user', id]`
+    // drops every tab on that user's detail page at once.
     queryKey: ['admin', 'user', id],
     queryFn: () => (id ? getAdminUserDetail(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 60 * 1000,
+    ...ADMIN_QUEUE,
   });
 }
 
@@ -168,8 +164,7 @@ export function useAdminDemands(params: AdminDemandsFilterParams = {}) {
   return useQuery({
     queryKey: ['admin', 'demands', params],
     queryFn: () => getAdminDemands(params),
-    staleTime: 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
   });
 }
@@ -179,7 +174,7 @@ export function useAdminDemandDetail(id: number | string | null | undefined) {
     queryKey: ['admin', 'demand', id],
     queryFn: () => (id ? getAdminDemandDetail(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 60 * 1000,
+    ...ADMIN_QUEUE,
   });
 }
 
@@ -187,8 +182,7 @@ export function useAdminProducts(params: AdminProductsFilterParams = {}) {
   return useQuery({
     queryKey: ['admin', 'products', params],
     queryFn: () => getAdminProducts(params),
-    staleTime: 30 * 1000,
-    gcTime: 5 * 60 * 1000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
   });
 }
@@ -198,6 +192,6 @@ export function useAdminProductDetail(id: number | string | null | undefined) {
     queryKey: ['admin', 'product', id],
     queryFn: () => (id ? getAdminProductDetail(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 30 * 1000,
+    ...ADMIN_QUEUE,
   });
 }

@@ -3,13 +3,19 @@ import {
   approveBankAccount, confirmLegacyBankAccount, getBankReviewQueue, getBanks, getMyPayoutAccount, getSellerBankAccounts,
   recheckBankAccount, recheckLegacyBankAccounts, rejectBankAccount, saveBankAccount,
 } from '../../lib/bankAccounts';
+import { ADMIN_QUEUE, ORDERS, STATIC_LARGE } from '../../lib/queryPolicies';
 
 export function useBanks(enabled = true) {
-  return useQuery({ queryKey: ['banks'], queryFn: getBanks, enabled, staleTime: 6 * 60 * 60 * 1000 });
+  // Bank list only changes when Flutterwave rotates its catalogue — treat as effectively static.
+  return useQuery({ queryKey: ['banks'], queryFn: getBanks, enabled, ...STATIC_LARGE });
 }
 
+/** Signed-in user's payout account. ORDERS (60s) picked deliberately — the account can transition
+ *  PENDING → APPROVED via an async backend recheck (or admin action) that the user cannot
+ *  explicitly invalidate from the client. A re-mount within the minute still reuses the cache;
+ *  anything longer than that refetches so the user sees their new status without a hard refresh. */
 export function useMyPayoutAccount(enabled = true) {
-  return useQuery({ queryKey: ['payout-account'], queryFn: getMyPayoutAccount, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['payout-account'], queryFn: getMyPayoutAccount, enabled, ...ORDERS });
 }
 
 export function useSaveBankAccount() {
@@ -29,11 +35,16 @@ export function useConfirmLegacyBankAccount() {
 }
 
 export function useBankReviewQueue(enabled = true) {
-  return useQuery({ queryKey: ['admin', 'bank-accounts', 'review'], queryFn: getBankReviewQueue, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'bank-accounts', 'review'], queryFn: getBankReviewQueue, enabled, ...ADMIN_QUEUE });
 }
 
 export function useSellerBankAccounts(sellerId: number | null) {
-  return useQuery({ queryKey: ['admin', 'bank-accounts', 'seller', sellerId], queryFn: () => getSellerBankAccounts(sellerId!), enabled: sellerId != null });
+  return useQuery({
+    queryKey: ['admin', 'bank-accounts', 'seller', sellerId],
+    queryFn: () => getSellerBankAccounts(sellerId!),
+    enabled: sellerId != null,
+    ...ADMIN_QUEUE,
+  });
 }
 
 /** Admin decisions on an account; refreshes the review queue, seller panels and the payout queue. */

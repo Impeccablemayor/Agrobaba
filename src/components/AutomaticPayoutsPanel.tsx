@@ -20,8 +20,17 @@ const TONE = { neutral: 'chip-neutral', pending: 'chip-pending', success: 'chip-
  */
 export function AutomaticPayoutsPanel() {
   const qc = useQueryClient();
-  const { data, isLoading, isError } = useQuery({ queryKey: ['admin', 'payouts', 'automation'], queryFn: getPayoutPipeline, refetchInterval: 20_000 });
   const [busy, setBusy] = useState(false);
+  // Poll faster (10s) while an admin is actively running an approve/send/cancel action so they
+  // see the status flip quickly; otherwise 60s. Was a flat 20s regardless, which generated one
+  // refetch every 20s per admin tab even when nothing was happening. `refetchIntervalInBackground
+  // = false` is the default; set explicitly so a hidden admin tab stops polling until refocus.
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['admin', 'payouts', 'automation'],
+    queryFn: getPayoutPipeline,
+    refetchInterval: busy ? 10_000 : 60_000,
+    refetchIntervalInBackground: false,
+  });
   const [pausing, setPausing] = useState(false);
   const [pauseReason, setPauseReason] = useState('');
   const [cancelling, setCancelling] = useState<Payout | null>(null);

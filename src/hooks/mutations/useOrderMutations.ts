@@ -10,6 +10,11 @@ export function useCreateOrder() {
     onSuccess: (order) => {
       if (order) {
         void queryClient.invalidateQueries({ queryKey: ['orders'] });
+        // Placing an order holds stock → the public product cards and the home rails need to
+        // reflect the new availability on the buyer's next browse (and the cancel/expiry path
+        // does the matching "stock released" invalidation).
+        void queryClient.invalidateQueries({ queryKey: ['products'] });
+        void queryClient.invalidateQueries({ queryKey: ['home'] });
       }
     },
   });

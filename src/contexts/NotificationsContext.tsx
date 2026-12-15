@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getUnreadNotificationCount } from '../lib/notifications';
+import { REALTIME_BADGE } from '../lib/queryPolicies';
 import { useAuth } from './AuthContext';
 
 interface NotificationsContextValue {
@@ -25,10 +26,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     queryKey: ['notifications', 'unread'],
     queryFn: () => getUnreadNotificationCount(),
     enabled: Boolean(user),
+    ...REALTIME_BADGE,
     refetchInterval: VISIBLE_POLL_MS,
     refetchIntervalInBackground: false,
-    staleTime: VISIBLE_POLL_MS,
-    gcTime: 10 * 60 * 1000,
   });
 
   const refresh = useCallback((): void => {

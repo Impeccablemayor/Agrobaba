@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getMyVerificationStatus } from '../../lib/verification';
+import { VERIFICATION } from '../../lib/queryPolicies';
 import type { VerificationStatusInfo } from '../../types';
 
 export function useMyVerificationStatus(enabled = true) {
@@ -7,7 +8,6 @@ export function useMyVerificationStatus(enabled = true) {
     queryKey: ['verification', 'me'],
     queryFn: () => getMyVerificationStatus(),
     enabled,
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...VERIFICATION,
   });
 }

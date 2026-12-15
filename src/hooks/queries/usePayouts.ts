@@ -1,9 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getPayoutHistory, getPayoutQueue, releasePayout, voidPayout } from '../../lib/payouts';
 import { getPendingSettlements, recordSettlement } from '../../lib/settlements';
+import { ADMIN_QUEUE } from '../../lib/queryPolicies';
 
 export function usePayoutQueue(enabled = true) {
-  return useQuery({ queryKey: ['admin', 'payouts', 'queue'], queryFn: getPayoutQueue, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'payouts', 'queue'], queryFn: getPayoutQueue, enabled, ...ADMIN_QUEUE });
 }
 
 export function usePayoutHistory(page: number, enabled = true) {
@@ -12,7 +13,7 @@ export function usePayoutHistory(page: number, enabled = true) {
     queryFn: () => getPayoutHistory(page),
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 15 * 1000,
+    ...ADMIN_QUEUE,
   });
 }
 
@@ -38,7 +39,7 @@ export function useVoidPayout() {
 }
 
 export function usePendingSettlements(enabled = true) {
-  return useQuery({ queryKey: ['admin', 'payouts', 'settlements'], queryFn: getPendingSettlements, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'payouts', 'settlements'], queryFn: getPendingSettlements, enabled, ...ADMIN_QUEUE });
 }
 
 export function useRecordSettlement() {

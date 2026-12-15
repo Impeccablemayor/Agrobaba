@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { TableScroll } from '../../components/ui/TableScroll';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { useProducts } from '../../hooks/queries/useProducts';
+import { useProductsSummary } from '../../hooks/queries/useProducts';
 import { useAdminFlashSales } from '../../hooks/queries/useAdmin';
 import { useCreateFlashSale, useDeleteFlashSale } from '../../hooks/mutations/useFlashSaleMutations';
 import { showToast } from '../../lib/toastBus';
@@ -39,7 +39,10 @@ export default function AdminFlashSalesPage() {
   const [selected, setSelected] = useState<SelectedItem[]>([]);
 
   const { data: flashSales = [], isLoading: loadingSales } = useAdminFlashSales();
-  const { data: products = [], isLoading: loadingProducts } = useProducts();
+  // Flash-sale chooser: 100 newest listings is enough at the current catalogue scale; previously
+  // this pulled 300 full ProductResponse rows every admin open. If the catalogue grows past
+  // this, replace with a paginated chooser UI.
+  const { data: products = [], isLoading: loadingProducts } = useProductsSummary({ limit: 100 });
   const createMutation = useCreateFlashSale();
   const deleteMutation = useDeleteFlashSale();
 

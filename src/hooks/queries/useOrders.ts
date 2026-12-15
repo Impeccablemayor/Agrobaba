@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getAllOrdersAdmin, getMyOrders, getMySales, getOrderById, getSellerEarnings } from '../../lib/orders';
+import { DASHBOARD, ORDERS } from '../../lib/queryPolicies';
 import type { Order } from '../../types';
 
 export function useMyOrders() {
   return useQuery<Order[]>({
     queryKey: ['orders', 'me'],
     queryFn: () => getMyOrders(),
-    staleTime: 60 * 1000, // 1 minute
+    ...ORDERS,
     placeholderData: keepPreviousData,
   });
 }
@@ -15,7 +16,7 @@ export function useSalesOrders() {
   return useQuery<Order[]>({
     queryKey: ['orders', 'sales'],
     queryFn: () => getMySales(),
-    staleTime: 60 * 1000,
+    ...ORDERS,
     placeholderData: keepPreviousData,
   });
 }
@@ -24,7 +25,7 @@ export function useAdminOrders() {
   return useQuery<Order[]>({
     queryKey: ['orders', 'admin'],
     queryFn: () => getAllOrdersAdmin(),
-    staleTime: 60 * 1000,
+    ...ORDERS,
     placeholderData: keepPreviousData,
   });
 }
@@ -34,7 +35,7 @@ export function useOrder(id?: string) {
     queryKey: ['orders', 'detail', id],
     queryFn: () => (id ? getOrderById(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 2 * 60 * 1000,
+    ...ORDERS,
   });
 }
 
@@ -44,6 +45,6 @@ export function useSellerEarnings(enabled = true) {
     queryKey: ['orders', 'sales', 'earnings'],
     queryFn: () => getSellerEarnings(),
     enabled,
-    staleTime: 60 * 1000,
+    ...DASHBOARD,
   });
 }

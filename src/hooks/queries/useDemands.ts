@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDemandById, getDemands, getMyDemands, type DemandFilters } from '../../lib/demands';
+import { MARKETPLACE_DETAIL, MARKETPLACE_LIST, SELLER_WORKSPACE } from '../../lib/queryPolicies';
 import type { Demand } from '../../types';
 
 export interface DemandQueryParams extends DemandFilters {
@@ -14,8 +15,7 @@ export function useDemands(params: DemandQueryParams = {}) {
   return useQuery<Demand[]>({
     queryKey: ['demands', { ...params, page, size }],
     queryFn: ({ signal }) => getDemands(params, signal),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...MARKETPLACE_LIST,
     placeholderData: keepPreviousData,
   });
 }
@@ -27,8 +27,7 @@ export function useDemand(id?: string) {
     queryKey: ['demands', 'detail', id],
     queryFn: () => (id ? getDemandById(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
+    ...MARKETPLACE_DETAIL,
     placeholderData: () => {
       if (!id) return undefined;
       const cachedQueries = queryClient.getQueriesData<Demand[]>({ queryKey: ['demands'] });
@@ -47,7 +46,7 @@ export function useMyDemands() {
   return useQuery<Demand[]>({
     queryKey: ['demands', 'me'],
     queryFn: () => getMyDemands(),
-    staleTime: 3 * 60 * 1000,
+    ...SELLER_WORKSPACE,
     placeholderData: keepPreviousData,
   });
 }

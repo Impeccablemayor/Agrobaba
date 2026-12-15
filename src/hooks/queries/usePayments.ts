@@ -10,6 +10,7 @@ import {
   type IssueView,
   type AdminPaymentAnalytics,
 } from '../../lib/payments';
+import { ADMIN_QUEUE, DASHBOARD } from '../../lib/queryPolicies';
 
 export function useAdminPayments(
   page: number,
@@ -20,7 +21,7 @@ export function useAdminPayments(
   return useQuery<PageResult<PaymentAdminSummary> | null>({
     queryKey: ['payments', 'admin', page, size, status, search],
     queryFn: () => getAdminPayments(page, size, status, search),
-    staleTime: 30_000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
   });
 }
@@ -30,7 +31,7 @@ export function useAdminPaymentDetail(id: number | null) {
     queryKey: ['payments', 'admin', 'detail', id],
     queryFn: () => (id ? getAdminPaymentDetail(id) : Promise.resolve(null)),
     enabled: id != null,
-    staleTime: 30_000,
+    ...ADMIN_QUEUE,
   });
 }
 
@@ -42,7 +43,7 @@ export function useAdminIssues(
   return useQuery<PageResult<IssueView> | null>({
     queryKey: ['payments', 'admin', 'issues', page, size, type],
     queryFn: () => getAdminIssues(page, size, type),
-    staleTime: 30_000,
+    ...ADMIN_QUEUE,
     placeholderData: keepPreviousData,
   });
 }
@@ -51,6 +52,6 @@ export function useAdminPaymentAnalytics() {
   return useQuery<AdminPaymentAnalytics | null>({
     queryKey: ['payments', 'admin', 'analytics'],
     queryFn: () => getAdminPaymentAnalytics(),
-    staleTime: 60_000,
+    ...DASHBOARD,
   });
 }

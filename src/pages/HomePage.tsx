@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useProducts } from '../hooks/queries/useProducts';
+import { useProductsSummary } from '../hooks/queries/useProducts';
 import { useCategories } from '../hooks/queries/useCategories';
 import { useDemands } from '../hooks/queries/useDemands';
 import { useMatchingDemands, useRecommendedProducts } from '../hooks/queries/useHome';
@@ -98,10 +98,11 @@ export default function HomePage() {
 
   const isSupplier = !!user && user.role !== 'buyer' && user.role !== 'admin';
 
-  // The home page shows at most 8 featured + 4 produce + 4 services (16 items). Capping to 60 on
-  // the server lets those rails still find mixed-category items without serialising hundreds of
-  // DTOs on every visit. The full list stays uncapped on /shop.
-  const { data: products = [] } = useProducts({ limit: 60 });
+  // The home page shows at most 8 featured + 4 produce + 4 services (16 items). We fetch 60
+  // ProductSummary cards from the paginated endpoint — no description/tags/images[] over the
+  // wire, and the backend sends `Cache-Control: max-age=30, private, must-revalidate` + a weak
+  // ETag, so quick re-mounts return 304. Full list stays uncapped on /shop.
+  const { data: products = [] } = useProductsSummary({ limit: 60 });
   const { data: demands = [] } = useDemands({ limit: 12 });
   const { data: categories = [] } = useCategories();
   const { data: initialRecommended = [] } = useRecommendedProducts();

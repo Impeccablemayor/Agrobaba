@@ -4,12 +4,15 @@ import {
   type AddProductInput, type ServiceListingInput, type UpdateProductInput,
 } from '../../lib/products';
 
-/** Product + service saves both change what /api/products returns (cards, detail, my listings). */
+/** Product + service saves both change what /api/products returns (cards, detail, my listings).
+ *  Also invalidates the home rails (`['home']`) because a new or edited listing can shift the
+ *  "Recommended for you" and "Matching your demands" results that are keyed off the catalogue. */
 function useInvalidateListings() {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: ['products'] });
     void queryClient.invalidateQueries({ queryKey: ['services'] });
+    void queryClient.invalidateQueries({ queryKey: ['home'] });
   };
 }
 
@@ -31,25 +34,17 @@ export function useSaveServiceListing() {
 }
 
 export function useAddProduct() {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateListings();
   return useMutation({
     mutationFn: (data: AddProductInput) => addProduct(data),
-    onSuccess: (result) => {
-      if (result) {
-        void queryClient.invalidateQueries({ queryKey: ['products'] });
-      }
-    },
+    onSuccess: (result) => { if (result) invalidate(); },
   });
 }
 
 export function useDeleteProduct() {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateListings();
   return useMutation({
     mutationFn: (id: string) => deleteProduct(id),
-    onSuccess: (ok) => {
-      if (ok) {
-        void queryClient.invalidateQueries({ queryKey: ['products'] });
-      }
-    },
+    onSuccess: (ok) => { if (ok) invalidate(); },
   });
 }

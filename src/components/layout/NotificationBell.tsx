@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsBadge } from '../../contexts/NotificationsContext';
-import { getMyNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../../lib/notifications';
+import { getMyNotificationsFirstPage, markAllNotificationsAsRead, markNotificationAsRead } from '../../lib/notifications';
 import { badgeCount, timeAgo } from '../../lib/format';
 import type { Notification } from '../../types';
 
@@ -41,7 +41,7 @@ export function NotificationBell() {
     setOpen(next);
     if (next) {
       setLoading(true);
-      setNotifications(await getMyNotifications());
+      setNotifications(await getMyNotificationsFirstPage(20));
       setLoading(false);
     }
   }

@@ -316,3 +316,22 @@ export async function getMyProducts(): Promise<Product[]> {
   }
 }
 
+/** Paginated seller listings: returns the first `size` ProductSummary cards instead of the full
+ *  ProductResponse list from the legacy /me endpoint. Enough for every current caller (listings
+ *  grid, account stats, demand-response chooser) and skips the `description`, `tags`, image
+ *  gallery and price-tier arrays, which none of them render. `size` is clamped server-side to
+ *  100. If a seller grows past that, the page should move to a real pager. */
+export async function getMyProductsFirstPage(size = 100): Promise<Product[]> {
+  try {
+    const params = new URLSearchParams();
+    params.set('page', '0');
+    params.set('size', String(Math.max(1, Math.min(size, 100))));
+    const response = await api.get<ProductPageResponse>(`/api/products/me?${params.toString()}`);
+    return response.content;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to load your listings';
+    showToast(message, 'error');
+    return [];
+  }
+}
+

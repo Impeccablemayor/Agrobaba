@@ -4,7 +4,7 @@ import { ReportBrandModal } from '../../components/brands/ReportBrandModal';
 import { useDocumentMeta } from '../../lib/documentMeta';
 import { buildProductUrl } from '../../lib/share';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useProduct, useProducts, useProductReviews } from '../../hooks/queries/useProducts';
+import { useProduct, useProductsSummary, useProductReviews } from '../../hooks/queries/useProducts';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { isLoggedIn } from '../../lib/auth';
@@ -45,7 +45,9 @@ export default function ProductDetailPage() {
 
   const { data: product, isLoading: loading, refetch, isFetching } = useProduct(id);
   const { data: reviews = [] } = useProductReviews(id);
-  const { data: categoryProducts = [] } = useProducts({ category: product?.category });
+  // "You may also like" rail: ProductSummary cards only, cap at 12 so one id-exclusion slice
+  // still yields ~6 cards. Avoids pulling 300 full ProductResponse rows for a 6-card rail.
+  const { data: categoryProducts = [] } = useProductsSummary({ category: product?.category, limit: 12 });
   const requestQuote = useRequestQuote();
 
   const related = categoryProducts.filter((item) => item.id !== product?.id).slice(0, 6);

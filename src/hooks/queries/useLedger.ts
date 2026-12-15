@@ -3,21 +3,22 @@ import {
   backfillLedger, getFees, getLedgerAccounts, getLedgerSummary, getLedgerTransactions, getOrderReconciliation,
   syncOrderLedger, type TransactionFilters,
 } from '../../lib/ledger';
+import { ADMIN_QUEUE, DASHBOARD, STATIC_REFERENCE } from '../../lib/queryPolicies';
 
 export function useLedgerAccounts(enabled = true) {
-  return useQuery({ queryKey: ['admin', 'ledger', 'accounts'], queryFn: getLedgerAccounts, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'ledger', 'accounts'], queryFn: getLedgerAccounts, enabled, ...ADMIN_QUEUE });
 }
 
 export function useLedgerTransactions(filters: TransactionFilters, enabled = true) {
-  return useQuery({ queryKey: ['admin', 'ledger', 'transactions', filters], queryFn: () => getLedgerTransactions(filters), enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'ledger', 'transactions', filters], queryFn: () => getLedgerTransactions(filters), enabled, ...ADMIN_QUEUE });
 }
 
 export function useLedgerSummary(from: string, to: string, enabled = true) {
-  return useQuery({ queryKey: ['admin', 'ledger', 'summary', from, to], queryFn: () => getLedgerSummary(from, to), enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'ledger', 'summary', from, to], queryFn: () => getLedgerSummary(from, to), enabled, ...DASHBOARD });
 }
 
 export function useOrderReconciliation(orderId: number | null) {
-  return useQuery({ queryKey: ['admin', 'ledger', 'order', orderId], queryFn: () => getOrderReconciliation(orderId!), enabled: orderId != null, retry: false });
+  return useQuery({ queryKey: ['admin', 'ledger', 'order', orderId], queryFn: () => getOrderReconciliation(orderId!), enabled: orderId != null, retry: false, ...ADMIN_QUEUE });
 }
 
 export function useSyncOrderLedger() {
@@ -36,7 +37,7 @@ export function useBackfillLedger() {
   });
 }
 
-/** Configured fees - rarely change, so cached for a while. */
+/** Configured fees - admin-managed reference data, treat as static reference. */
 export function useFees(enabled = true) {
-  return useQuery({ queryKey: ['fees'], queryFn: getFees, enabled, staleTime: 10 * 60 * 1000 });
+  return useQuery({ queryKey: ['fees'], queryFn: getFees, enabled, ...STATIC_REFERENCE });
 }

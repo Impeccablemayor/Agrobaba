@@ -3,13 +3,19 @@ import {
   getInfluencer, getInfluencers, getInfluencerSettings, payInfluencer, saveInfluencer, saveInfluencerSettings, voidInfluencerPayout,
   type InfluencerInput,
 } from '../../lib/influencers';
+import { ADMIN_QUEUE, DASHBOARD } from '../../lib/queryPolicies';
 
 export function useInfluencers(enabled = true) {
-  return useQuery({ queryKey: ['admin', 'influencers'], queryFn: getInfluencers, enabled, staleTime: 15 * 1000 });
+  return useQuery({ queryKey: ['admin', 'influencers'], queryFn: getInfluencers, enabled, ...ADMIN_QUEUE });
 }
 
 export function useInfluencer(id: number | null) {
-  return useQuery({ queryKey: ['admin', 'influencers', id], queryFn: () => getInfluencer(id!), enabled: id != null, staleTime: 15 * 1000 });
+  return useQuery({
+    queryKey: ['admin', 'influencers', 'detail', id],
+    queryFn: () => getInfluencer(id!),
+    enabled: id != null,
+    ...ADMIN_QUEUE,
+  });
 }
 
 function useInvalidate() {
@@ -47,7 +53,7 @@ export function useVoidInfluencerPayout() {
 }
 
 export function useInfluencerSettings() {
-  return useQuery({ queryKey: ['admin', 'influencers', 'settings'], queryFn: getInfluencerSettings, staleTime: 60 * 1000 });
+  return useQuery({ queryKey: ['admin', 'influencers', 'settings'], queryFn: getInfluencerSettings, ...DASHBOARD });
 }
 
 export function useSaveInfluencerSettings() {

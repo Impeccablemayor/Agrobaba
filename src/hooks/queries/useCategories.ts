@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { getCategories } from '../../lib/categories';
+import { STATIC_REFERENCE } from '../../lib/queryPolicies';
 import type { Category } from '../../types';
 
-export const CATEGORIES_QUERY_KEY = ['categories'];
+export const CATEGORIES_QUERY_KEY = ['categories'] as const;
 
 export function useCategories() {
   return useQuery<Category[]>({
     queryKey: CATEGORIES_QUERY_KEY,
     queryFn: () => getCategories(),
-    // Reference taxonomy rarely changes - cache for 60 minutes
-    staleTime: 60 * 60 * 1000,
+    ...STATIC_REFERENCE,
   });
 }

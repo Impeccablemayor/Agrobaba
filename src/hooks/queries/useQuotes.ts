@@ -1,13 +1,13 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getMyQuotes, getQuoteById, getReceivedQuotes } from '../../lib/quotes';
+import { ORDERS } from '../../lib/queryPolicies';
 import type { QuoteRequest } from '../../types';
 
 export function useMyQuotes() {
   return useQuery<QuoteRequest[]>({
     queryKey: ['quotes', 'me'],
     queryFn: () => getMyQuotes(),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...ORDERS,
     placeholderData: keepPreviousData,
   });
 }
@@ -16,8 +16,7 @@ export function useReceivedQuotes() {
   return useQuery<QuoteRequest[]>({
     queryKey: ['quotes', 'received'],
     queryFn: () => getReceivedQuotes(),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...ORDERS,
     placeholderData: keepPreviousData,
   });
 }
@@ -29,8 +28,7 @@ export function useQuote(id?: string) {
     queryKey: ['quotes', 'detail', id],
     queryFn: () => (id ? getQuoteById(id) : Promise.resolve(null)),
     enabled: Boolean(id),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...ORDERS,
     placeholderData: () => {
       if (!id) return undefined;
       const cachedQueries = queryClient.getQueriesData<QuoteRequest[]>({ queryKey: ['quotes'] });
