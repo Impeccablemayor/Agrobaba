@@ -5,6 +5,7 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { RoleProtectedRoute } from './components/routing/RoleProtectedRoute';
 import { GuestOnlyRoute } from './components/routing/GuestOnlyRoute';
+import { AdminGuestRoute } from './components/routing/AdminGuestRoute';
 import { ScrollToTop } from './components/routing/ScrollToTop';
 import { PageLoadingSpinner } from './components/LoadingSpinner';
 
@@ -100,7 +101,7 @@ function App() {
         {/* Reachable by both guests and signed-in users: the link arrives by email and must work
             regardless of the current session state. */}
         <Route path="verify-email" element={<VerifyEmailPage />} />
-        <Route path="portal-77x-admin" element={<GuestOnlyRoute><AdminLoginPage /></GuestOnlyRoute>} />
+        <Route path="portal-77x-admin" element={<AdminGuestRoute><AdminLoginPage /></AdminGuestRoute>} />
 
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
