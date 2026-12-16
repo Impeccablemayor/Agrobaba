@@ -17,10 +17,10 @@
   --primary-light: #EAF5EE;
   /* Soft botanical wash */
   --primary-subtle: #F3F9F5;
-  --accent: #F4A11D;
+  --accent: #ECA217;
   /* Warm Harvest Orange / Sun-ripened Accent */
-  --accent-rgb: 244, 161, 29;
-  --accent-dark: #C27A08;
+  --accent-rgb: 236, 162, 23;
+  --accent-dark: #B87D05;
   /* High-contrast warm orange for text and focus */
   --accent-light: #FFF3EB;
   /* Soft warm harvest wash */
@@ -106,7 +106,7 @@
   --danger-light: #FEF3F2;
   --success: #0E8345;
   --success-light: #ECFDF3;
-  --warning: #F4A11D;
+  --warning: #ECA217;
   --warning-light: #FFF3EB;
   --info: #175CD3;
   --info-light: #EFF8FF;
