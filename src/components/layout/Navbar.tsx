@@ -355,6 +355,12 @@ export function Navbar() {
               <Link to="/services" className="drawer-nav-link">
                 <i className="fa-solid fa-hand-holding-medical"></i> Agricultural services
               </Link>
+              <Link to="/brands" className="drawer-nav-link">
+                <i className="fa-solid fa-building-flag"></i> Brands
+              </Link>
+              <Link to="/corporate" className="drawer-nav-link">
+                <i className="fa-solid fa-building"></i> Corporate partners
+              </Link>
 
               {user && (
                 <>

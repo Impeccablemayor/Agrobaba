@@ -5,7 +5,7 @@ import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { clearInspectionPolicy, getInspectionPolicies, setInspectionPolicy, type InspectionPolicyRow } from '../../lib/fulfilment';
 
 /** Batch 5: how long buyers have to check goods after receipt, per category. A category without its
- *  own period uses its parent's, else the default (72 h). Changes apply to orders received from now on. */
+ *  own period uses its parent's, else the default (24 h). Changes apply to orders received from now on. */
 export default function AdminInspectionPage() {
   const { data = [], isLoading, isError } = useQuery({ queryKey: ['admin', 'inspection-policies'], queryFn: getInspectionPolicies });
   const [filter, setFilter] = useState('');

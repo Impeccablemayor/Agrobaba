@@ -20,6 +20,12 @@
     display: none;
   }
 
+  .mobile-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .category-cards-grid {
     grid-template-columns: repeat(3, 1fr);
   }

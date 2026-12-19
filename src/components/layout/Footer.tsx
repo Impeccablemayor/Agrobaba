@@ -54,6 +54,8 @@ export function Footer() {
               <li><Link to="/shop"><i className="fa-solid fa-angle-right"></i> Marketplace</Link></li>
               <li><Link to="/demands"><i className="fa-solid fa-angle-right"></i> Demand Board</Link></li>
               <li><Link to="/services"><i className="fa-solid fa-angle-right"></i> Agricultural services</Link></li>
+              <li><Link to="/brands"><i className="fa-solid fa-angle-right"></i> Brands</Link></li>
+              <li><Link to="/corporate"><i className="fa-solid fa-angle-right"></i> For companies</Link></li>
               {/* Only buyers can switch their account to a seller role. */}
               {user?.role === 'buyer' && (
                 <li><Link to="/account/become-seller"><i className="fa-solid fa-angle-right"></i> Start selling</Link></li>
