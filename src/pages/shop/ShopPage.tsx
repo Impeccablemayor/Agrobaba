@@ -148,14 +148,14 @@ export default function ShopPage() {
   const resultCount = productPage?.totalElements ?? 0;
 
   useEffect(() => {
-    if (!isLoading && resultCount === 0 && submittedQuery.trim()) {
+    if (!isLoading && !isError && resultCount === 0 && submittedQuery.trim()) {
       void getSearchSuggestions(submittedQuery.trim(), 'products').then((hints) => {
         setNoResultsHints(hints.filter((g) => g.type === 'category' || g.type === 'popular'));
       });
     } else {
       setNoResultsHints([]);
     }
-  }, [isLoading, resultCount, submittedQuery]);
+  }, [isLoading, isError, resultCount, submittedQuery]);
 
   function handleSelectSection(id: string) {
     setSectionId(id);

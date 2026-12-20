@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { AdminLayout } from './components/layout/AdminLayout';
@@ -12,19 +12,37 @@ import { PageLoadingSpinner } from './components/LoadingSpinner';
 // Eagerly load landing page for instant first paint
 import HomePage from './pages/HomePage';
 
+/** Reload once per session if a lazy route chunk fails to load (e.g. after a fresh deploy
+ *  invalidates old hashed chunk URLs in a cached tab). */
+function lazyWithRetry<T extends ComponentType<unknown>>(loader: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    try {
+      return await loader();
+    } catch (err) {
+      const key = 'agrobaba_chunk_reload';
+      if (typeof window !== 'undefined' && !window.sessionStorage.getItem(key)) {
+        window.sessionStorage.setItem(key, '1');
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+}
+
 // Lazy load auth & secondary routes to optimize bundle size
-const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
-const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage'));
-const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
-const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
-const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
-const AboutPage = lazy(() => import('./pages/info/AboutPage'));
-const ContactPage = lazy(() => import('./pages/info/ContactPage'));
-const ServicesPage = lazy(() => import('./pages/info/ServicesPage'));
-const ShopPage = lazy(() => import('./pages/shop/ShopPage'));
-const ProductDetailPage = lazy(() => import('./pages/shop/ProductDetailPage'));
-const ServiceDetailPage = lazy(() => import('./pages/shop/ServiceDetailPage'));
+const LoginPage = lazyWithRetry(() => import('./pages/auth/LoginPage'));
+const AdminLoginPage = lazyWithRetry(() => import('./pages/auth/AdminLoginPage'));
+const RegisterPage = lazyWithRetry(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazyWithRetry(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazyWithRetry(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazyWithRetry(() => import('./pages/auth/VerifyEmailPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/info/AboutPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/info/ContactPage'));
+const ServicesPage = lazyWithRetry(() => import('./pages/info/ServicesPage'));
+const ShopPage = lazyWithRetry(() => import('./pages/shop/ShopPage'));
+const ProductDetailPage = lazyWithRetry(() => import('./pages/shop/ProductDetailPage'));
+const ServiceDetailPage = lazyWithRetry(() => import('./pages/shop/ServiceDetailPage'));
 const DemandBoardPage = lazy(() => import('./pages/demands/DemandBoardPage'));
 const DemandDetailPage = lazy(() => import('./pages/demands/DemandDetailPage'));
 const PostDemandPage = lazy(() => import('./pages/demands/PostDemandPage'));
