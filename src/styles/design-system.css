@@ -294,8 +294,29 @@ textarea { font-family: inherit; }
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 44px; padding: 8px 10px;
   border: 0; border-radius: var(--radius-sm); background: transparent; font-size: 15px; color: var(--text); cursor: pointer;
 }
-.ds-suggest-item i { width: 16px; text-align: center; }
+.ds-suggest-item i { width: 16px; text-align: center; flex-shrink: 0; }
+.ds-suggest-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--surface-alt, #f4f6f4); }
+.ds-suggest-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-suggest-item:hover, .ds-suggest-item.is-active { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+.ds-suggest-footer {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; min-height: 40px; padding: 8px 10px;
+  margin-top: 4px; border: 0; border-top: 1px solid var(--border-light); border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-dark); cursor: pointer;
+}
+.ds-suggest-footer:hover { background: var(--primary-light); }
+
+.product-request-card {
+  margin-top: 16px; padding: 18px; text-align: left; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius); max-width: 520px; width: 100%;
+}
+.product-request-header h4 { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+.product-request-header p { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.product-request-fields { display: grid; gap: 10px; }
+.product-request-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.product-request-success { display: flex; align-items: flex-start; gap: 12px; border-color: var(--primary); background: var(--primary-light); }
+.product-request-success i { color: var(--primary-dark); font-size: 20px; margin-top: 2px; }
+.product-request-success h4 { margin: 0 0 4px; font-size: 15px; color: var(--primary-dark); }
+.product-request-success p { margin: 0; font-size: var(--fs-sm); color: var(--text); }
 
 .ds-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .ds-pagination-status { margin: 0; font-size: var(--fs-md); color: var(--text-secondary); }

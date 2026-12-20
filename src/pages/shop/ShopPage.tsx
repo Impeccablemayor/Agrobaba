@@ -6,6 +6,7 @@ import { useStates } from '../../hooks/queries/useLocations';
 import { useProductsPage } from '../../hooks/queries/useProducts';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ProductCard } from '../../components/ProductCard';
+import { ProductRequestForm } from '../../components/ProductRequestForm';
 import { SearchSuggest } from '../../components/SearchSuggest';
 import { CategorySidebar } from '../../components/CategorySidebar';
 import { Breadcrumb } from '../../components/Breadcrumb';
@@ -60,6 +61,7 @@ export default function ShopPage() {
   const [submittedQuery, setSubmittedQuery] = useState(urlSearch);
   const [sort, setSort] = useState('newest');
   const [noResultsHints, setNoResultsHints] = useState<SuggestGroup[]>([]);
+  const [requestOpen, setRequestOpen] = useState(false);
   const [filters, setFilters] = useState<MarketplaceFilters>(DEFAULT_MARKETPLACE_FILTERS);
   const [minPriceInput, setMinPriceInput] = useState('');
   const [maxPriceInput, setMaxPriceInput] = useState('');
@@ -118,6 +120,7 @@ export default function ShopPage() {
   // Reset to page 0 whenever query, category, sort, or refinements change.
   useEffect(() => {
     setPage(0);
+    setRequestOpen(false);
   }, [activeCategoryId, submittedQuery, sort, deferredFilters]);
 
   const {
@@ -288,10 +291,11 @@ export default function ShopPage() {
     );
   } else if (resultCount === 0) {
     const hints = noResultsHints.flatMap((g) => g.items).slice(0, 6);
+    const trimmedSearch = submittedQuery.trim();
     results = (
       <EmptyState
         icon="fa-magnifying-glass"
-        title={submittedQuery.trim() ? `No listings match “${submittedQuery.trim()}”` : 'No listings match these filters'}
+        title={trimmedSearch ? `No products found for “${trimmedSearch}”` : 'No listings match these filters'}
         action={(
           <div className="shop-empty-actions">
             {hints.length > 0 && (
@@ -304,13 +308,28 @@ export default function ShopPage() {
               </div>
             )}
             <div className="shop-empty-buttons">
+              <button
+                type="button"
+                onClick={() => setRequestOpen((open) => !open)}
+                className="btn-primary"
+              >
+                <i className="fa-solid fa-plus" aria-hidden="true"></i> {requestOpen ? 'Hide request form' : 'Request this product'}
+              </button>
               <button type="button" onClick={resetFilters} className="btn-outline">Clear search and filters</button>
               <Link to="/demands/new" className="btn-secondary">Post a buyer demand</Link>
             </div>
+            {requestOpen && (
+              <ProductRequestForm
+                initialQuery={trimmedSearch}
+                onCancel={() => setRequestOpen(false)}
+              />
+            )}
           </div>
         )}
       >
-        Try another spelling or a wider category. Still can’t find it? Post a demand and let sellers come to you.
+        {trimmedSearch
+          ? 'Can’t find what you’re looking for? Request this product and our team will help source it.'
+          : 'Try another spelling or a wider category. Still can’t find it? Request the product or post a buyer demand.'}
       </EmptyState>
     );
   } else {

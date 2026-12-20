@@ -25,6 +25,7 @@ const GROUP_CONFIG: Record<SuggestGroupType, { icon: string; color: string }> = 
 export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope = 'products', placeholder, inputClassName, autoFocus, ariaLabel }: SearchSuggestProps) {
   const [groups, setGroups] = useState<SuggestGroup[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const listId = useId();
   const [highlighted, setHighlighted] = useState(-1);
 
@@ -32,12 +33,16 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
   const abortRef = useRef<AbortController | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const trimmed = value.trim();
   const visibleGroups = groups.filter((g) => g.items.length > 0);
   const flatItems = visibleGroups.flatMap((g) => g.items.map((item) => ({ item, groupType: g.type })));
+  const showNoMatchFooter = hasLoaded && trimmed.length >= 3 && visibleGroups.length === 0;
 
   useEffect(() => {
-    if (value.trim().length < 2) {
+    if (trimmed.length < 2) {
+      abortRef.current?.abort();
       setGroups([]);
+      setHasLoaded(false);
       setIsOpen(false);
       return;
     }
@@ -46,15 +51,19 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
     debounceRef.current = setTimeout(() => {
       const controller = new AbortController();
       abortRef.current = controller;
-      void getSearchSuggestions(value.trim(), scope, controller.signal).then((result) => {
+      void getSearchSuggestions(trimmed, scope, controller.signal).then((result) => {
         if (controller.signal.aborted) return;
         setGroups(result);
-        setIsOpen(result.some((g) => g.items.length > 0));
+        setHasLoaded(true);
+        setIsOpen(result.some((g) => g.items.length > 0) || trimmed.length >= 3);
         setHighlighted(-1);
       });
-    }, 200);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [value, scope]);
+    }, 300);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      abortRef.current?.abort();
+    };
+  }, [trimmed, scope]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -76,7 +85,10 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (!isOpen || flatItems.length === 0) {
-      if (e.key === 'Enter') onSubmit(value);
+      if (e.key === 'Enter') {
+        setIsOpen(false);
+        onSubmit(value);
+      }
       return;
     }
     if (e.key === 'ArrowDown') {
@@ -106,17 +118,17 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
         aria-label={ariaLabel}
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded={isOpen && visibleGroups.length > 0}
-        aria-controls={isOpen && visibleGroups.length > 0 ? listId : undefined}
+        aria-expanded={isOpen && (visibleGroups.length > 0 || showNoMatchFooter)}
+        aria-controls={isOpen && (visibleGroups.length > 0 || showNoMatchFooter) ? listId : undefined}
         aria-activedescendant={isOpen && highlighted >= 0 ? `${listId}-${highlighted}` : undefined}
         value={value}
         autoFocus={autoFocus}
         autoComplete="off"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        onFocus={() => { if (visibleGroups.length > 0) setIsOpen(true); }}
+        onFocus={() => { if (visibleGroups.length > 0 || showNoMatchFooter) setIsOpen(true); }}
       />
-      {isOpen && visibleGroups.length > 0 && (
+      {isOpen && (visibleGroups.length > 0 || showNoMatchFooter) && (
         <div className="ds-suggest" id={listId} role="listbox">
           {visibleGroups.map((group) => (
             <div key={group.type}>
@@ -137,13 +149,37 @@ export function SearchSuggest({ value, onChange, onSubmit, onSelectResult, scope
                     className={`ds-suggest-item${idx === highlighted ? ' is-active' : ''}`}
                     onMouseDown={(e) => { e.preventDefault(); selectItem(item, group.type); }}
                   >
-                    <i className={`fa-solid ${GROUP_CONFIG[group.type].icon}`} style={{ color: GROUP_CONFIG[group.type].color }} aria-hidden="true"></i>
-                    {item.label}
+                    {item.image ? (
+                      <img src={item.image} alt="" className="ds-suggest-thumb" loading="lazy" />
+                    ) : (
+                      <i className={`fa-solid ${GROUP_CONFIG[group.type].icon}`} style={{ color: GROUP_CONFIG[group.type].color }} aria-hidden="true"></i>
+                    )}
+                    <span className="ds-suggest-label">{item.label}</span>
                   </button>
                 );
               })}
             </div>
           ))}
+          {visibleGroups.length > 0 && trimmed.length >= 2 && (
+            <button
+              type="button"
+              className="ds-suggest-footer"
+              onMouseDown={(e) => { e.preventDefault(); setIsOpen(false); onSubmit(trimmed); }}
+            >
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <span>See all results for “{trimmed}”</span>
+            </button>
+          )}
+          {showNoMatchFooter && (
+            <button
+              type="button"
+              className="ds-suggest-footer"
+              onMouseDown={(e) => { e.preventDefault(); setIsOpen(false); onSubmit(trimmed); }}
+            >
+              <i className="fa-solid fa-plus-circle" aria-hidden="true"></i>
+              <span>No quick matches for “{trimmed}” — search all or request product</span>
+            </button>
+          )}
         </div>
       )}
     </div>

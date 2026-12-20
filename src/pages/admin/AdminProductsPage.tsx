@@ -9,6 +9,7 @@ import { formatDate, formatPrice, timeAgo } from '../../lib/format';
 import { PageLoadingSpinner } from '../../components/LoadingSpinner';
 import { ActionMenu } from '../../components/ActionMenu';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { AdminProductRequestsPanel } from '../../components/admin/AdminProductRequestsPanel';
 import {
   suspendAdminProduct,
   restoreAdminProduct,
@@ -44,6 +45,7 @@ export default function AdminProductsPage() {
 
   // Active image index for drawer gallery
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showRequestsPanel, setShowRequestsPanel] = useState(false);
 
   // Edit form state
   const [editForm, setEditForm] = useState({
@@ -208,11 +210,21 @@ export default function AdminProductsPage() {
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={() => setShowRequestsPanel((v) => !v)}
+            style={{ fontSize: 13, padding: '7px 12px' }}
+          >
+            {showRequestsPanel ? 'Hide Product Requests' : 'Product Requests'}
+          </button>
           <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             <strong>{totalElements.toLocaleString()}</strong> total listings
           </span>
         </div>
       </div>
+
+      {showRequestsPanel && <AdminProductRequestsPanel />}
 
       {/* Filter and Search Bar */}
       <div className="admin-panel" style={{ padding: '16px 18px', marginBottom: 0 }}>
