@@ -349,6 +349,13 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
             </div>
           )}
         </div>
+        {!isEdit && (
+          <div className="form-group">
+            <label htmlFor="pl-min">Minimum order <span className="label-optional">(optional)</span></label>
+            <input id="pl-min" type="number" inputMode="numeric" min="1" placeholder="e.g. 10" value={minOrderQuantity} onChange={(e) => setMinOrderQuantity(e.target.value)} aria-describedby="pl-min-help" />
+            <p className="form-help" id="pl-min-help">The least a buyer can order. Leave blank if there is no minimum.</p>
+          </div>
+        )}
         <div className="form-group">
           <label htmlFor="pl-discount">Discount (%) <span className="label-optional">(optional)</span></label>
           <input id="pl-discount" type="number" inputMode="numeric" min="0" max="90" value={discount} onChange={(e) => setDiscount(e.target.value)} aria-describedby="pl-discount-help" />
@@ -357,8 +364,8 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
 
         {!isEdit && (
           <details className="listing-more">
-            <summary>Bulk order rules <span className="label-optional">(optional)</span></summary>
-            <p className="form-help">For items sold in bulk with a minimum order, e.g. fingerlings sold 1,000 at a time. Leave blank for a simple listing.</p>
+            <summary>More bulk order rules <span className="label-optional">(optional)</span></summary>
+            <p className="form-help">For bulk listings that need a unit type, order steps, or a maximum order. Leave blank for a simple listing.</p>
             <div className="acct-grid-2">
               <div className="form-group">
                 <label htmlFor="pl-unittype">Unit type</label>
@@ -370,10 +377,6 @@ function ListingForm({ user, edit }: { user: SafeUser; edit?: ListingEditTarget 
               <div className="form-group">
                 <label htmlFor="pl-step">Order in steps of</label>
                 <input id="pl-step" type="number" inputMode="numeric" min="1" value={incrementQuantity} onChange={(e) => setIncrementQuantity(e.target.value)} />
-              </div>
-              <div className="form-group">
-                <label htmlFor="pl-min">Minimum order</label>
-                <input id="pl-min" type="number" inputMode="numeric" min="1" value={minOrderQuantity} onChange={(e) => setMinOrderQuantity(e.target.value)} />
               </div>
               <div className="form-group">
                 <label htmlFor="pl-max">Maximum order</label>
