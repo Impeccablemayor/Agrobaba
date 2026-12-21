@@ -75,9 +75,12 @@
 .hp-hero { background: var(--bg); padding: 0; border-bottom: 1px solid var(--border); }
 .hp-hero > .container { padding-block: 28px 32px; }
 .hp .hp-hero .hp-h1 { color: var(--text); }
-.hp-hero-grid { display: grid; gap: 28px; align-items: center; }
-.hp-hero-copy { display: grid; gap: 16px; min-width: 0; }
-.hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; }
+/* Reserve the hero's occupied height up front. The LCP heading and search sit in a
+   JavaScript-rendered shell, so without a floor the first paint is short and then jumps
+   when React mounts (the main CLS contributor in Lighthouse). */
+.hp-hero-grid { display: grid; gap: 28px; align-items: center; min-height: 720px; }
+.hp-hero-copy { display: grid; gap: 16px; min-width: 0; grid-auto-rows: min-content; }
+.hp-lede { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 54ch; min-height: 54px; }
 
 .hp-search {
   position: relative; display: flex; align-items: center; gap: 8px;
@@ -102,7 +105,7 @@
 .hp-popular {
   display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
   overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  margin: 0 -16px; padding: 2px 16px;
+  margin: 0 -16px; padding: 2px 16px; min-height: 44px;
 }
 .hp-popular::-webkit-scrollbar { display: none; }
 .hp-popular > * { flex-shrink: 0; }
@@ -114,7 +117,7 @@
 }
 .hp-chip:hover { border-color: var(--primary); background: var(--primary-subtle); color: var(--primary-dark); }
 
-.hp-hero-actions { display: grid; gap: 10px; }
+.hp-hero-actions { display: grid; gap: 10px; min-height: 106px; }
 .hp-pay-note {
   margin: 0; display: flex; gap: 10px; align-items: flex-start;
   font-size: 14px; line-height: 1.5; color: var(--text-secondary);

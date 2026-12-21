@@ -1,0 +1,17 @@
+{
+  "label": "after4",
+  "url": "http://127.0.0.1:4173/",
+  "performance": 92,
+  "fcp": "1.2 s",
+  "lcp": "1.2 s",
+  "tbt": "330 ms",
+  "cls": "0.001",
+  "speedIndex": "2.8 s",
+  "totalTransferKb": 670.9,
+  "requests": 62,
+  "fontTransferKb": 342,
+  "thirdPartyRequests": 0,
+  "unusedCss": "Est savings of 56 KiB",
+  "clsItems": [],
+  "failedRequests": []
+}

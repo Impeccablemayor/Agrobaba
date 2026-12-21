@@ -8,13 +8,15 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <!-- Leaf & Loam typeface (OFL): covers the naira sign and Yoruba, Hausa and Igbo letters.
-         Only downloaded where it is used (the homepage theme for now). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS was removed: every utility class used in the app is already defined
+         locally in src/styles/base.css, so this was a duplicate render-blocking request. -->
+    <!-- Self-hosted display font (single variable file, latin subset) — preloaded so the
+         hero heading paints without waiting on a third-party stylesheet. -->
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Font Awesome CSS is self-hosted locally: only solid, regular and brands families are
+         used in the app (light/thin/duotone/sharp are not). -->
+    <link href="/fonts/fontawesome.min.css" rel="stylesheet">
+    <link rel="preload" href="/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
   </head>
   <body>
     <div id="root"></div>

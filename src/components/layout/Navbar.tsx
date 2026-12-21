@@ -86,7 +86,7 @@ export function Navbar() {
 
           {/* Logo */}
           <Link className="navbar-brand" to="/" aria-label="AgroBaba home">
-            <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" />
+            <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" width={586} height={336} />
           </Link>
 
           {/* Primary Nav Links (Desktop) */}
@@ -310,7 +310,7 @@ export function Navbar() {
           <div className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-header">
               <Link className="navbar-brand" to="/" onClick={() => setMobileMenuOpen(false)} aria-label="AgroBaba home">
-                <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" />
+                <img src="/agrobaba-logo.png" alt="AgroBaba" className="navbar-brand-logo-img" width={586} height={336} />
               </Link>
               <button
                 type="button"

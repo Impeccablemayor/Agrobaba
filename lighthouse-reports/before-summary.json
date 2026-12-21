@@ -1,0 +1,17 @@
+{
+  "label": "before",
+  "url": "http://127.0.0.1:4173/",
+  "performance": 62,
+  "fcp": "2.2 s",
+  "lcp": "2.2 s",
+  "tbt": "1,940 ms",
+  "cls": "0.114",
+  "speedIndex": "4.9 s",
+  "totalTransferKb": 840.8,
+  "requests": 65,
+  "fontTransferKb": 341.6,
+  "thirdPartyRequests": 0,
+  "unusedCss": "Est savings of 54 KiB",
+  "clsItems": [],
+  "failedRequests": []
+}

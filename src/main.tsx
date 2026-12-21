@@ -15,9 +15,11 @@ import { initSentry } from './lib/sentry';
 import App from './App.tsx';
 
 initSentry();
-// IndexedDB-backed persistence for the TanStack cache. Strict allowlist in queryPersist.ts;
-// never serialises auth, cart, orders, admin or user-specific /me endpoints.
-startQueryPersistence(queryClient);
+// IndexedDB restore is non-critical: defer it past first paint so it cannot compete with
+// hero rendering on low-end phones. Strict allowlist in queryPersist.ts (no auth/cart/orders).
+const defer = window.requestIdleCallback?.bind(window)
+  ?? ((cb: IdleRequestCallback) => window.setTimeout(cb, 1));
+defer(() => startQueryPersistence(queryClient), { timeout: 2000 });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

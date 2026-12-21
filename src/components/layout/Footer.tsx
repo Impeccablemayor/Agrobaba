@@ -21,7 +21,7 @@ export function Footer() {
           <div className="footer-brand-col">
             <Link to="/" className="footer-brand-logo" aria-label="AgroBaba home">
               <span className="footer-logo-badge">
-                <img src="/agrobaba-logo.png" alt="AgroBaba" className="footer-brand-logo-img" />
+                <img src="/agrobaba-logo.png" alt="AgroBaba" className="footer-brand-logo-img" width={586} height={336} />
               </span>
             </Link>
             <p className="footer-tagline">

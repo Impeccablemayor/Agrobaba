@@ -1,5 +1,10 @@
 /* ===== SERVER UNAVAILABLE BANNER ===== */
 .server-unavailable-banner {
+  /* Fixed overlay: when the backend is slow/offline this appears after first paint.
+     Keeping it out of normal flow prevents it from pushing the hero down (CLS). */
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10000;
   background: var(--danger);
   color: #fff;
   font-size: 12.5px;
@@ -11,6 +16,7 @@
   gap: 16px;
   flex-wrap: wrap;
   text-align: center;
+  contain: layout style;
 }
 
 .server-unavailable-banner button {
@@ -89,6 +95,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* Fixed overlays must never contribute to document layout/CLS. */
+  contain: layout style;
 }
 
 .app-toast {
