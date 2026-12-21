@@ -6,6 +6,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { showToast } from '../../lib/toastBus';
 import { api } from '../../lib/api';
+import { BrandLogoPicker } from '../../components/brands/BrandLogoPicker';
 import type { Product } from '../../types';
 
 /** Post-approval brand owner's management dashboard: edit storefront fields and link your own
@@ -116,6 +117,8 @@ function StorefrontForm({ brand, onSaved }: { brand: BrandDetail; onSaved: (b: B
         categories: form.categories || null,
       });
       onSaved(saved);
+      // Replace the prepared data URL with the hosted URL so a second save doesn't re-upload it.
+      setForm((prev) => ({ ...prev, logoUrl: saved.logoUrl ?? null }));
       showToast('Storefront updated.', 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not save.';
@@ -140,11 +143,11 @@ function StorefrontForm({ brand, onSaved }: { brand: BrandDetail; onSaved: (b: B
         <textarea rows={4} maxLength={10000} value={form.description ?? ''}
           onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </label>
-      <label>
-        <span>Logo URL</span>
-        <input type="url" maxLength={2000} value={form.logoUrl ?? ''}
-          onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
-      </label>
+      <BrandLogoPicker
+        value={form.logoUrl ?? null}
+        onChange={(logoUrl) => setForm({ ...form, logoUrl })}
+        brandName={brand.name}
+      />
       <label>
         <span>Cover image URL</span>
         <input type="url" maxLength={2000} value={form.coverImageUrl ?? ''}

@@ -16,9 +16,12 @@ export function readAsDataUrl(file: Blob): Promise<string> {
   });
 }
 
+/** Logos render at 48-88px, so cap uploads much lower than product photos. */
+const MAX_LOGO_EDGE_PX = 512;
+
 /** Phone cameras routinely produce 4-12MB photos, above the backend's ~5MB per-image limit.
  *  Large or non-web formats are redrawn on a canvas as a JPEG instead of being rejected. */
-export async function prepareImage(file: File): Promise<string> {
+export async function prepareImage(file: File, maxEdgePx: number = MAX_EDGE_PX): Promise<string> {
   if (ACCEPTED.includes(file.type) && file.size <= PASSTHROUGH_BYTES) {
     return readAsDataUrl(file);
   }
@@ -30,7 +33,7 @@ export async function prepareImage(file: File): Promise<string> {
       el.onerror = () => reject(new Error('decode'));
       el.src = url;
     });
-    const scale = Math.min(1, MAX_EDGE_PX / Math.max(img.naturalWidth, img.naturalHeight));
+    const scale = Math.min(1, maxEdgePx / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(img.naturalWidth * scale);
     canvas.height = Math.round(img.naturalHeight * scale);
@@ -43,4 +46,10 @@ export async function prepareImage(file: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** Small, upload-friendly data URL for a brand logo. The backend hosts it on Cloudinary,
+ *  where the public storefront requests an auto-formatted, auto-compressed derivative. */
+export function prepareLogo(file: File): Promise<string> {
+  return prepareImage(file, MAX_LOGO_EDGE_PX);
 }

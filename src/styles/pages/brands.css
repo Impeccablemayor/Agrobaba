@@ -190,6 +190,15 @@
 .dashboard-form label { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .dashboard-form label input, .dashboard-form label textarea { font-weight: 400; }
 .dashboard-form-note { color: var(--text-secondary); font-size: var(--fs-sm); margin: 0; }
+.brand-logo-picker { display: grid; gap: 10px; }
+.brand-logo-label { font-size: var(--fs-sm); font-weight: 600; }
+.brand-logo-picker-row { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.brand-logo-preview { width: 88px; height: 88px; border-radius: 16px; background: #fff; border: 1px solid var(--border); object-fit: contain; padding: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
+.brand-logo-preview-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: 32px; color: var(--text-secondary); }
+.brand-logo-picker-controls { display: grid; gap: 8px; min-width: 200px; }
+.brand-logo-picker-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.brand-logo-url { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
+.brand-logo-url input { font-weight: 400; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text); max-width: 100%; }
 .dashboard-actions { display: flex; gap: 10px; }
 .dashboard-section { background: var(--surface, #fafafa); border: 1px solid var(--border, #e5e5e5); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
 .dashboard-product-list { list-style: none; padding: 0; margin: 10px 0 0 0; display: grid; gap: 8px; }
@@ -215,9 +224,22 @@
 .admin-brand-app-status-upheld { background: #ffebee; color: #b71c1c; }
 .admin-brand-app-status-dismissed { background: #e0e0e0; color: #555; }
 
+/* OptimizedImage renders its placeholders with .card-img-inner (absolute, 100% width/height).
+   Scope it back to the logo chip so missing logos don't stretch across the card or header. */
+.brand-card .brand-card-logo.card-img-inner,
+.brand-header .brand-header-logo.card-img-inner,
+.brand-logo-picker .brand-logo-preview.card-img-inner { position: static; inset: auto; flex-shrink: 0; background: #fff; }
+.brand-card .brand-card-logo.card-img-inner { width: 48px; height: 48px; }
+.brand-header .brand-header-logo.card-img-inner { width: 88px; height: 88px; }
+.brand-logo-picker .brand-logo-preview.card-img-inner { width: 88px; height: 88px; }
+.brand-card-logo-placeholder.card-img-inner i,
+.brand-header-logo-placeholder.card-img-inner i,
+.brand-logo-preview-fallback.card-img-inner i { font-size: inherit; color: inherit; opacity: 1; }
+
 @media (max-width: 860px) {
   .brand-body { grid-template-columns: 1fr; }
   .brand-header-logo { width: 64px; height: 64px; }
+  .brand-header .brand-header-logo.card-img-inner { width: 64px; height: 64px; }
   .brand-header-inner { padding: 16px; }
   .apply-docs-list li { grid-template-columns: 1fr; }
   .apply-doc-upload { grid-template-columns: 1fr; }

@@ -4,6 +4,8 @@ import { brandsApi, splitCategories, type BrandSummary } from '../../lib/brands'
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { OptimizedImage } from '../../components/common/OptimizedImage';
+import { buildOptimizedImageUrl } from '../../lib/cloudinary';
 import { showToast } from '../../lib/toastBus';
 
 /** Public directory of verified corporate brands.
@@ -88,17 +90,24 @@ export default function BrandsDirectoryPage() {
 
 function BrandCard({ brand }: { brand: BrandSummary }) {
   const cats = splitCategories(brand.categories).slice(0, 3);
+  const coverUrl = brand.coverImageUrl
+    ? buildOptimizedImageUrl(brand.coverImageUrl, { width: 640, quality: 'auto', format: 'auto' })
+    : null;
   return (
     <li className="brand-card">
       <Link to={`/brands/${brand.slug}`} className="brand-card-link" aria-label={`Open ${brand.name} storefront`}>
-        <div className="brand-card-cover" style={brand.coverImageUrl ? { backgroundImage: `url(${brand.coverImageUrl})` } : undefined}>
-          {brand.logoUrl ? (
-            <img src={brand.logoUrl} alt="" className="brand-card-logo" loading="lazy" />
-          ) : (
-            <div className="brand-card-logo brand-card-logo-placeholder" aria-hidden="true">
-              <i className="fa-solid fa-building"></i>
-            </div>
-          )}
+        <div className="brand-card-cover" style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
+          <OptimizedImage
+            src={brand.logoUrl}
+            alt=""
+            className="brand-card-logo"
+            wrapperClassName="brand-card-logo brand-card-logo-placeholder"
+            targetWidth={96}
+            targetHeight={96}
+            crop="limit"
+            fallbackIcon="fa-building"
+            loading="lazy"
+          />
           {brand.featured && <span className="brand-card-featured">Featured</span>}
         </div>
         <div className="brand-card-body">

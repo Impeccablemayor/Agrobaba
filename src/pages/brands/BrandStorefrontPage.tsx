@@ -5,6 +5,8 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { ProductCard } from '../../components/ProductCard';
+import { OptimizedImage } from '../../components/common/OptimizedImage';
+import { buildOptimizedImageUrl } from '../../lib/cloudinary';
 import { ReportBrandModal } from '../../components/brands/ReportBrandModal';
 
 type CatalogueTab = 'brand' | 'resellers';
@@ -63,6 +65,9 @@ export default function BrandStorefrontPage() {
   }
 
   const categories = splitCategories(brand.categories);
+  const coverUrl = brand.coverImageUrl
+    ? buildOptimizedImageUrl(brand.coverImageUrl, { width: 1600, quality: 'auto', format: 'auto' })
+    : null;
 
   return (
     <section className="section brand-storefront">
@@ -73,15 +78,18 @@ export default function BrandStorefrontPage() {
           { label: brand.name },
         ]} />
 
-        <header className="brand-header" style={brand.coverImageUrl ? { backgroundImage: `url(${brand.coverImageUrl})` } : undefined}>
+        <header className="brand-header" style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
           <div className="brand-header-inner">
-            {brand.logoUrl ? (
-              <img src={brand.logoUrl} alt={brand.name} className="brand-header-logo" />
-            ) : (
-              <div className="brand-header-logo brand-header-logo-placeholder" aria-hidden="true">
-                <i className="fa-solid fa-building"></i>
-              </div>
-            )}
+            <OptimizedImage
+              src={brand.logoUrl}
+              alt={brand.name}
+              className="brand-header-logo"
+              wrapperClassName="brand-header-logo brand-header-logo-placeholder"
+              targetWidth={176}
+              targetHeight={176}
+              crop="limit"
+              fallbackIcon="fa-building"
+            />
             <div className="brand-header-text">
               <h1>
                 {brand.name}
