@@ -31,14 +31,17 @@ export function Footer() {
               <i className="fa-solid fa-lock"></i> Payment is processed securely
             </div>
             <div className="footer-social-links">
-              <a href="https://facebook.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">
+              <a href="https://www.facebook.com/share/1HLf2Y46kc/" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">
                 <i className="fa-brands fa-facebook-f"></i>
               </a>
-              <a href="https://twitter.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Twitter / X" aria-label="Twitter">
+              <a href="https://x.com/agrobaba001" target="_blank" rel="noopener noreferrer" title="X" aria-label="X">
                 <i className="fa-brands fa-x-twitter"></i>
               </a>
-              <a href="https://instagram.com/agrobaba" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
+              <a href="https://www.instagram.com/agrobaba_ng?cnvx=Z2gzZGMwOHo5aGtl" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
                 <i className="fa-brands fa-instagram"></i>
+              </a>
+              <a href="https://www.tiktok.com/@agrobaba6?_r=1&_t=ZS-9CRVDsRhDV6" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok">
+                <i className="fa-brands fa-tiktok"></i>
               </a>
               <a href="https://wa.me/2349112144007" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp">
                 <i className="fa-brands fa-whatsapp"></i>
