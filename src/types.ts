@@ -868,8 +868,7 @@ export interface AdminProductDetail {
   negotiated: boolean;
   priceTiers?: Array<{
     minQuantity: number;
-    maxQuantity?: number | null;
-    unitPrice: number;
+    pricePerUnit: number;
   }>;
   tags?: string[];
   relatedOrders: AdminProductRelatedOrder[];

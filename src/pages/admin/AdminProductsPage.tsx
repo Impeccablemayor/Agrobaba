@@ -896,7 +896,7 @@ export default function AdminProductsPage() {
                                   fontSize: 12,
                                 }}
                               >
-                                {tier.minQuantity}{tier.maxQuantity ? ` - ${tier.maxQuantity}` : '+'} units: <strong>{formatPrice(tier.unitPrice)}</strong>
+                                {tier.minQuantity}+ units: <strong>{formatPrice(tier.pricePerUnit)}</strong>
                               </span>
                             ))}
                           </div>
