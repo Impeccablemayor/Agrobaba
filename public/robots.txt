@@ -1,0 +1,26 @@
+﻿User-agent: *
+Allow: /
+
+# Private/authenticated areas
+Disallow: /account
+Disallow: /account/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment/
+Disallow: /messages
+Disallow: /messages/
+Disallow: /onboarding
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /portal-77x-admin
+Disallow: /demands/new
+Disallow: /demands/mine
+Disallow: /corporate/apply
+Disallow: /corporate/dashboard
+
+Sitemap: https://agro-baba.com/sitemap.xml
